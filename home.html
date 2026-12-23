@@ -23,6 +23,8 @@ h2{margin-top:4px}.part{background:var(--line);color:#FFF4DC;padding:6px 12px;ma
 .pal{background:var(--card);box-shadow:var(--px);padding:12px;display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center}.pal>img{width:66px;image-rendering:pixelated}.pal small{display:block;margin-top:3px}.pal .two{grid-column:1/3;display:grid;grid-template-columns:2fr 1fr;gap:8px}.onl{font-weight:400;color:#2f7a3c}.dot{display:inline-block;width:8px;height:8px;background:#FF7A6B;margin-left:3px;vertical-align:top}.thin{opacity:.75;font-size:13px}.grid button.f.on{box-shadow:0 0 0 3px #C0332B}.code{user-select:text}
 p.lead{background:#FFC93C;color:#3a2230;text-align:center;justify-content:center}.grid.lead button{animation:nudge 1s steps(2) infinite}@keyframes nudge{50%{box-shadow:0 0 0 4px #EE8434}}
 
+.seg.tri{display:grid;grid-template-columns:repeat(3,1fr)}
+.seg.top{position:sticky;top:-16px;z-index:6;background:var(--bg);margin:-16px -16px 0;padding:14px 16px 10px}
 /* 도트 모양: 모서리 한 칸을 깎고 아래는 그늘, 위는 빛 */
 button{box-shadow:var(--px),var(--up)}button.f{box-shadow:var(--px),var(--up)}button:active:not(:disabled){translate:0 3px;box-shadow:var(--px),inset 0 3px 0 #3a223033}button:disabled{box-shadow:var(--px)}
 .seg{gap:10px}.grid,.six,.irons{gap:11px}.pal .two{gap:11px}.feel .bar{clip-path:none;height:11px}
