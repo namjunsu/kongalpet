@@ -1,0 +1,19 @@
+// 함께한 날로 자라는 규칙. 날짜를 바꾸고 싶으면 이 숫자만 고친다.
+export const STAGE = ['콩알', '꼬물이', '어린이', '어른', '변신', '다 자람']
+export const CRAWL = 72e5, KID = 3, EVOLVE = 21, GROWN = 30 // 꼬물이까지 두 시간, 나머지는 함께한 날
+export const JOBDAY = [7, 14, 28, 38], TRAITDAY = [3, 5, 10, 17, 25, 35, 45, 55, 65, 80, 95, 110, 125, 140, 155, 170, 185, 200, 220, 240, 260, 280] // 재주와 버릇을 고르는 날
+const MILE = [[KID, '어린이가 돼요'], [5, '버릇을 하나 배워요'], [7, '무엇이 될지 골라요'], [10, '버릇을 하나 배워요'], [14, '두 번째 재주를 골라요'], [EVOLVE, '변신해요'], [28, '솜씨가 늘어요'], [GROWN, '다 자라요'], [60, '함께 60일'], [100, '함께 100일'], [365, '함께 1년']]
+/** 다음에 생길 일: [며칠째, 무슨 일, 앞의 날] */
+export const nextMile = s => { const i = MILE.findIndex(m => m[0] > s.days); return i < 0 ? null : [...MILE[i], i ? MILE[i - 1][0] : 0] }
+const mid = t => new Date(t).setHours(0, 0, 0, 0), sum = o => Object.values(o).reduce((a, b) => a + b, 0)
+/** 오늘 처음 만났으면 며칠이 더해지나. 못 온 날은 이틀에 하루, 많아야 사흘까지 쳐 준다 */
+export const plus = (at, now) => { const d = Math.round((mid(now) - mid(at)) / 864e5); return d < 1 ? 0 : 1 + Math.min(3, d - 1 >> 1) }
+export const jobDue = s => { const n = Object.keys(s.jobs).length, have = n < 2 ? n : 2 + Object.values(s.jobs).filter(r => r > 2).length; return s.stage > 1 && (n < 2 || s.stage > 3) && s.days >= (JOBDAY[have] ?? Infinity) }
+export const traitDue = s => s.stage > 1 && sum(s.traits) < TRAITDAY.filter(d => d <= s.days).length
+/** 다음 모습이 될 때가 됐나. 첫 진화(어른)는 재주를 고를 때 된다 */
+export const ripe = (s, now) => s.stage === 0 ? now - s.born >= CRAWL || s.days > 1 : s.stage === 1 ? s.days >= KID : s.stage === 3 ? s.days >= EVOLVE && Object.keys(s.jobs).length === 2 : s.stage === 4 && s.days >= GROWN
+/** 날짜로 자라기 전 저장. 다 큰 모습 그대로 두고, 이미 한 만큼 날을 쳐 준다 */
+export function legacy(o) {
+  const j = Object.values(o.jobs ?? {}), combo = j.length === 2 && j.every(r => r > 1), from = +o.born || 0, d = from > 1e11 ? Math.round((mid(o.last ?? from) - mid(from)) / 864e5) + 1 : 1
+  return { stage: combo ? 5 : 3, days: Math.min(9999, Math.max(combo ? GROWN : JOBDAY[Math.max(0, j.length - 1)], d)), metAt: o.last ?? from, grewAt: 0 }
+}

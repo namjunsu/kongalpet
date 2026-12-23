@@ -1,0 +1,153 @@
+import { DISHART } from './kitchenart.js'; import { ANIMALS } from './pets.js'; import { TAIL2 } from './breeds.js'; import './breeds2.js'; import { HELD, KIDS, KTAIL, sprout, SUITS } from './grow.js'; import { PROP3 } from './furniture.js'; import { GOODS, HAT2, SITE, TOOL2 } from './gear.js'; import { PALF, BAG, BITS, HATS, MINE, ORE, PICK, PROPS, SEAS, TREES } from './pix.js'
+export const P = { o: '#3a2230', r: '#D9483F', R: '#A8322C', y: '#F6C945', Y: '#FFE9A0', g: '#5FA05A', G: '#3f7a45', b: '#3E7CB1', B: '#8CC4E8', w: '#FFF8E8', t: '#A9774A', T: '#7A4A24', l: '#D9AE7A', p: '#F39AB0', s: '#8a8596', S: '#c4c0cf', k: '#4a3560', n: '#EE8434', N: '#FFC27A' }
+const cv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c }
+const put = (g, rows, pal, x0 = 0, y0 = 0) => rows.forEach((r, y) => [...r].forEach((q, x) => { if (pal[q]) { g.fillStyle = pal[q]; g.fillRect(x + x0, y + y0, 1, 1) } }))
+export const bake = (rows, pal = P) => { const c = cv(Math.max(...rows.map(r => r.length)), rows.length); put(c.getContext('2d'), rows, pal); return c.toDataURL() }
+
+const FISH = ['............', '............', '....oooo...o', '..ooaaaaooAo', '.oaaaaaaaaAo', '.oawaaAaaAAo', '.oaoaAaaaaAo', '..ooccccooAo', '....oooo...o', '............']
+const SUSHI = ['............', '............', '..oooooooo..', '.oaaAaaAaao.', 'oaaAaaAaaaao', 'oaAaaAaaaAao', 'owwwwwwwwwwo', '.owwwwwwwwo.', '..oooooooo..', '............']
+const BOWL = c => ['...w..w.....', '..w..w......', '............', '.oooooooooo.', c[0], c[1], 'obbbbbbbbbbo', '.obBBBBBBbo.', '..obbbbbbo..', '...oooooo...']
+const MELON = ['...oooooo...', '..oaaAaaAo..', '.oaAaaAaaAo.', 'oaaAaaAaaAao', 'oaAaaaAaaaAo', 'oaAaaaAaaaAo', 'oaaAaaAaaAao', '.oaAaaAaaAo.', '..oaaAaaAo..', '...oooooo...']
+const F = {
+  leaf: [['.....oo.....', '....orro....', '.oo.orro.oo.', '.orrorrorro.', '..orrRrrro..', 'oorrrRrrrroo', 'orrRrRrRrrro', '.oorrRrrroo.', '...ooRooo...', '.....t......']],
+  stone: [['............', '............', '....oooo....', '..ooSSSSoo..', '.oSSwSSSSSo.', '.oSwSSSSsSo.', 'oSSSSSSSssSo', 'osSSSsssssso', '.oooooooooo.', '............']],
+  feather: [['.........oo.', '.......oowo.', '.....oowwSo.', '....owwwSwo.', '...owwSSwo..', '..owwSwwo...', '..owSwwo....', '..oSooo.....', '.oo.........', 'oo..........']],
+  cap: [['............','..oo.oo.oo..','.oAAoAAoAAo.','.oAaaaaaaAo.','ooaaAAAaaaoo','.oaaAaaaaao.','ooaaaaaaaaoo','.oAaaaaaaAo.','.oAAoAAoAAo.','..oo.oo.oo..'],{'a':'#F6C945','A':'#FFE9A0','o':'#8a5a12'}], button: [['............','...oooooo...','..oAAAAAAo..','.oAaaaaaaBo.','.oAaoaaoaBo.','.oAaaaaaaBo.','.oAaoaaoaBo.','.oAaaaaaaBo.','..oBBBBBBo..','...oooooo...'],{'a':'#5FA0D0','A':'#A9D8F0','B':'#3E7CB1'}],
+  anchovy: [['............','............','............','..ooooooo.oo','.oAAAAAAAoAo','owoaaaaaaAo.','.occccccaoAo','..ooooooo.oo','............','............'],{'a':'#B9C6D6','A':'#7f8fa5','c':'#eef3f8'}], crucian: [FISH, { a: '#A98B54', A: '#7d6236', c: '#EBD9A8' }], koi: [FISH, { a: '#FFC93C', A: '#EE8434', c: '#FFF3B8' }],
+  boot: [['...ooooo....', '..ottttto...', '..otTttto...', '..otTttto...', '..otTttto...', '..otTtttooo.', '..otttttttto', '..otttttttto', '..oTTTTTTTTo', '..oooooooooo']],
+  sock: [['....ooooo...', '...owwwwwo..', '...orrrrro..', '...owwwwwo..', '...orrrrro..', '..oowwwwwo..', '.owwwwwwwo..', 'orrwwwwwo...', 'orrwwwoo....', '.ooooo......']],
+  remote: [['....ooooo...', '...okkkkko..', '...okrkgko..', '...okkkkko..', '...okSkSko..', '...okkkkko..', '...okSkSko..', '...okkkkko..', '...okkkkko..', '....ooooo...']],
+  gem: [['............', '..oooooooo..', '.oBBwwBBbbo.', 'oBBwBBBbbbbo', 'oooooooooooo', '.oBBBbbbbbo.', '..oBBbbbbo..', '...oBbbbo...', '....oBbo....', '.....oo.....']],
+  rice: [['.....oo.....', '....owwo....', '...owwwwo...', '...owwwwo...', '..owwwwwwo..', '..owwwwwwo..', '.owwooooswo.', '.owwokkowwo.', '.owwokkowwo.', '..oooooooo..']],
+  egg: [['............', '............', '.oooooooooo.', 'oyyYyyyyyyyo', 'oyYYyyyyyyYo', 'oyyyygyyyyyo', 'oYYwYYYwYYYo', 'oyYYYyyYYYyo', '.oooooooooo.', '............']],
+  tteok: [BOWL(['orwwrrwwrryo', 'orrrwwrrwwro'])], ramen: [BOWL(['onyyYnwyoYno', 'onYyynyoyYno'])], stew: [BOWL(['otlwwtlgtlto', 'otlwwltttgto'])],
+  carrot: [['.......g..g.', '......Ggg.g.', '.......Ggg..', '.....oonGgg.', '....onnnnG..', '...onNnnno..', '..onnnNno...', '.onNnnoo....', '.onnoo......', '..oo........']],
+  berry: [['....g.g.....', '...ggGgg....', '..oogggoo...', '.orrrgrrro..', '.orYrrrYro..', '.orrrYrrro..', '.orYrrrYro..', '..orrYrro...', '...orrro....', '....ooo.....']],
+  pumpkin: [['.....GG.....', '.....Go.....', '..ooooooooo.', '.onnNnnNnnno', 'onnNnnnnNnno', 'onnNnnnnNnno', 'onnNnnnnNnno', 'onnNnnnnNnno', '.onnNnnNnno.', '..oooooooo..']],
+  clover: [['...oo.oo....', '..oggoggo...', '..ogGgGgo...', '.ooggGggoo..', 'oggGGgGGggo.', 'oggGgGgGggo.', '.ooggGggoo..', '..oggoggoG..', '...oo.oo.GG.', '..........G.']],
+  map: [['............', '.oooooooooo.', '.oYYYoYYYYo.', '.oYYYoYYrYo.', '.oYtYoYrYro.', '.oYYtoYYrYo.', '.oYYYtYtYYo.', '.oYYYoYYYYo.', '.oooooooooo.', '............']],
+  chest: [['............', '..oooooooo..', '.ottttttttTo', '.otYyYyYyTo.', 'oooooyyooooo', 'ottttoyttTTo', 'ottttyyttTTo', 'otttttttTTTo', 'ottttttTTTTo', 'oooooooooooo']],
+  salmon: [SUSHI, { a: '#F58A5B', A: '#FFD0B0' }], eggsushi: [SUSHI, { a: '#F6C945', A: '#FFE27A' }],
+  lotus: [['............', '.....oo.....', '....oppo....', '.oo.oppo.oo.', '.oppowwoppo.', '.opwpwwpwpo.', '..opwyywpo..', 'gggopyypoggg', '.gGGGGGGGGg.', '...gggggg...']],
+  frog: [['............', '..oo....oo..', '.owoo..oowo.', '.ogggooggGo.', '.oggggggggo.', 'ogggggggggGo', 'oggooooooggo', '.oYYYYYYYYo.', '.oggYYYYggo.', '..oo.oo.oo..']],
+  chicken: [['.....oooo...', '...oottttoo.', '..ottNtttTo.', '..otNtttTTo.', '..otttttTTo.', '...ottTTTo..', '...owoooo...', '.oowwo......', '.owwo.......', '..oo........']],
+  cake: [['......rr....', '.....orro...', '...oowwwwoo.', '.oowwwwwwwwo', 'owwwwwwwwwwo', 'oppppppppppo', 'oYYYYYYYYYYo', 'oppppppppppo', 'oYYYYYYYYYYo', 'oooooooooooo']],
+  melon: [MELON, { a: '#5FA05A', A: '#2f5e38' }], chamoe: [MELON, { a: '#FFD23F', A: '#FFF8E8' }],
+  potato: [['............', '....ooooo...', '..oolllllo..', '.ollYlllllo.', 'ollYlllttllo', 'ollllllllllo', 'olttlllllllo', '.ollllttllo.', '..olllllloo.', '...oooooo...']],
+}
+export const finds = Object.fromEntries(Object.entries({ ...F, ...DISHART, ...GOODS, ...SEAS, ...ORE, ...PALF }).map(([k, [r, p]]) => [k, bake(r, { ...P, ...p })]))
+
+export const props = {
+  office: bake(SITE.office), dream: bake(SITE.dream), ...Object.fromEntries(Object.entries(PROP3).map(([k, r]) => [k, bake(r)])),
+  mine: bake(MINE), bag: bake(BAG), dish: bake(['..oooooooooo..', '.oBwBBBBBBBBo.', 'oobbbbbbbbbboo', 'orrrrrrrrrrRRo', '.orrrwwrrrRRo.', '..oooooooooo..']),
+  pond: bake(['....oooooooooooooooo....', '..ooBBBBBBBBBBBBBBBBoo..', '.oBBBwwBBBBBBBBBBwBBBBo.', 'obbBBBBBBBBwwBBBBBBBBbbo', 'obbbbbBBBBBBBBBBBBbbbbbo', '.obbbbbbbbbbbbbbbbbbbbo.', '..oobbbbbbbbbbbbbbbboo..', '....oooooooooooooooo....']),
+  pot: bake(['....oooooooo....', '...oSSSSSSSSo...', '..oooooooooooo..', '.ooskkkkkkkkSoo.', 'o.osssssssssSo.o', '.ooskkkkkkkkSoo.', '..osssssssssSo..', '..okssssssssko..', '...oooooooooo...', '...o.r.yr.r.o...', '..oTryyrryyrTo..', '..TTtTTtTTtTTt..']),
+  plot: [['................'], ['.......gg.......'], ['......g..g......', '.......gg.......'], ['.....gg.gg......', '....g.gGg.g.....', '......gGg.......'], ['.....gg.gg.g....', '...gg.rGggr.....', '....grgGgg.g....', '......gGg.......']].map(t => bake([...Array(5 - t.length).fill('................'), ...t, '.oooooooooooooo.', 'oTtTTTtTTTTtTTto', 'oTTTtTTTTtTTTTTo', '.oooooooooooooo.'])),
+  gift: bake(['...oo..oo...', '..oyyooyyo..', '...oyyyyo...', 'oooooyyooooo', 'orrrryyrrrro', 'orrrryyrrrro', '.orrryyrrro.', '.oyyyyyyyyo.', '.orrryyrrro.', '.oooooooooo.']),
+  cushion: bake(['...oooooooooooooo...', '.oopppppppppppppppoo'.slice(0, 20), 'opppwppppppppppwpppo', 'opppppppwwpppppppppo', '.ooRRRRRRRRRRRRRRoo.', '...oooooooooooooo...']),
+  lamp: bake(['.....oo.....', '....oTTo....', '..oooooooo..', '.oTTTTTTTTo.', '..orrrrrro..', '..orYYYYro..', '..orYYYYro..', '..orYYYYro..', '..orrrrrro..', '...oooooo...', '.....TT.....', '.....TT.....', '.....TT.....', '.....TT.....', '....oTTo....', '...oTTTTo...']),
+  flower: bake(['....rr..yy..', '...rYYryYYy.', '...rYYryrry.', '....rr..yy..', '....g...g...', '..g..g.g....', '...g.gg..g..', '....gGg.g...', '..oooooooo..', '.onnnnnnnno.', '..oNnnnnno..', '..onnnnnno..', '...oooooo...']),
+  post: bake(['..oooooooo..','.orrrrrrrro.','orrrrrrrrrro','orkkkkkkkkro','orrrrrrrrrro','.oRrrrrrrRo.','.oRwwwwwwRo.','.oRSwwwwSRo.','.oRwSwwSwRo.','.oRwwSSwwRo.','.oRwwwwwwRo.','.oRrrrrrrRo.','oRRRRRRRRRRo','oooooooooooo']),
+  snow: bake(['....kkkkk...', '....kkkkk...', '..kkkkkkkkk.', '...owwwwwo..', '...owowowo..', '...owwnnwo..', '...rrrrrrr..', '..owwwwrrwo.', '.owwwwkwrwwo', '.owwwwwwwwSo', '.owwwwkwwwSo', '..owwwwwwSo.', '...ooooooo..']),
+  house: bake(['..........oooooooo..........', '.......oookkkkkkkkooo.......', '....oookkskkskkskkskkooo....', '.oookkskkskkskkskkskkskkooo.', 'okkskkskkskkskkskkskkskkskko', '.oooooooooooooooooooooooooo.', '...oTwwwwwwoooooowwwwwwTo...', '...oTwwoowwoTTTTowwoowwTo...', '...oTwoYYowoTTTTowoYYowTo...', '...oTwoYYowoTTTyowoYYowTo...', '...oTwwoowwoTTTTowwoowwTo...', '...oTwwwwwwoTTTTowwwwwwTo...', '..osssssssssSSSSsssssssssso.', '..oooooooooooooooooooooooo..']),
+}
+for (const k in props) finds['d:' + k] = props[k] // 가구 선물도 같은 자리에서 찾는다
+// 모자: [그림, 머리 줄에서 얼마나 올릴지]
+const HAT = {
+  fish: [['...ooooo...', '..olllllo..', '..obbbbbo..', 'oollllllloo', 'ollllllllLo', '.ooooooooo.'], 4],
+  cook: [['..ooooooo..', '.owwwwwwwo.', '.owwSwSwwo.', '..owwwwwo..', '..oSSSSSo..', '..ooooooo..'], 5],
+  garden: [['....oo.oo..', '...oggogGo.', '....ogGGo..', '.....oGo...', '.....oGo...'], 4],
+  pirate: [['...ooooo...', '..okkkkko..', '.okwwwwwko.', 'okkwowowkko', 'okkkwwwkkko', 'ooooooooooo'], 4],
+  sushi: [['..ooooooo..', '.owwwwwwwo.', '.obbbbbbbo.', '.oowwwwwoo.', '..ooooooo..'], 2],
+  pond: [['.....G.....', '..ooogooo..', '.ogggGgggo.', 'oggGgGgGggo', 'ogGggGggGgo', '.ooooooooo.'], 4],
+  night: [['..ooooooo..', '..okkkkko..', '..okkkkko..', '..okkkkko..', '..orrrrro..', '.okkkkkkko.', '.ooooooooo.'], 5],
+  melon: [['...ooooo...', '..ogGgGgo..', '.oggGgGggo.', '.ogGggGggo.', 'ooooooooooo'], 3],
+  diner: [['..ooooooo..', '.owrrwrrwo.', '.orrwrrwro.', 'oorwrrwrroo', 'oo.ooooo...'], 3], ...HAT2,
+}
+for (const k in PROPS) props[k] = bake(PROPS[k][0], { ...P, ...PROPS[k][1] }); export const trees = Object.fromEntries(Object.entries(TREES).map(([k, [r, p]]) => [k, bake(r, { ...P, ...p })])); props.tree = trees.summer
+export const bits = Object.fromEntries(Object.entries(BITS).map(([k, r]) => [k, bake(r, k === 'z' ? { ...P, w: '#8CC4E8' } : P)]))
+const mid = r => { const a = r.search(/[^.]/), b = r.length - [...r].reverse().join('').search(/[^.]/); return (a + b) / 2 }
+const COAT = [null, ['#F7E3C0', '#DDB982'], ['#F1F5FF', '#C9D3EA'], ['#A9ABB8', '#7F8296'], ['#A06A48', '#7A4A30'], ['#F9C3CF', '#E8929F'], ['#BFE5D0', '#86C2A4'], ['#D6C8F0', '#A994D6'], ['#5C638F', '#434973'], ['#FBEB9A', '#E3C258'], ['#FFD9E6', '#C9B2F2'], ['#A5F0DC', '#8D9BF0'], ['#FFD75A', '#F0983A']], BAND = [null, '#D9483F', '#3E7CB1', '#4f9250', '#7d5bb0', '#F08AA5', '#7CC3E6', '#3b3350']
+/** 털에 무늬를 넣는다. m = 무늬 색 */
+function marked(A, k) {
+  if (!k) return A.rows; const last = A.rows.findLastIndex(r => /[^.]/.test(r)), hm = Math.floor(mid(A.rows[A.head + 1]))
+  return A.rows.map((r, y) => [...r].map((q, x) => { if (k === 6 && 'bwd'.includes(q)) { const X = x - Math.floor(mid(A.rows[A.neck])), Y = y - Math.min(A.neck + 1, last - 3); return ['.h.h.', 'hhhhh', '.hhh.', '..h..'][Y]?.[X + 2] === 'h' ? 'h' : q } if (q !== 'b' && q !== 'd') return q
+    if (k === 5) return y > A.head && y < last - 1 && y % 2 && (x < 4 || x > 10) || y > A.head && y < A.head + 3 && Math.abs(x - hm) < 4 && x % 2 ? 'm' : q
+    if (k === 1) return [[3, A.head + 1], [10, A.head + 2], [11, 11], [2, 11]].some(([a, b]) => (x === a || x === a + 1) && (y === b || y === b + 1)) ? 'm' : q
+    if (k === 2) return x > hm && y < A.neck ? 'm' : q; if (k === 3) return y >= last - 2 ? 'm' : q; return y > A.head && y < A.head + 3 && Math.abs(x - hm) < 2 ? 'm' : q }).join(''))
+}
+const mix = (a, b, t) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join(''), hex = c => c.length === 4 ? '#' + [...c.slice(1)].map(q => q + q).join('') : c
+/** 왼쪽 위에서 빛이 온다. 오른쪽과 아래 테두리 안쪽은 그늘(u), 머리 왼쪽 위는 밝게(i), 흰 배 끝은 옅은 그늘(v) */
+function light(rows, head, neck) {
+  const at = (x, y) => rows[y]?.[x] ?? '.', edge = q => q === 'o' || q === '.'
+  return rows.map((r, y) => { const a = r.search(/[^.]/); return [...r].map((q, x) => { if (q === 'w' && y >= neck && edge(at(x + 1, y))) return 'v'; if (q !== 'b') return q; if (y > head && (edge(at(x + 1, y)) || y > neck && edge(at(x, y + 1)))) return 'u'; return (y === head + 1 && x > a + 1 && x < a + 5 || y === head + 2 && x === a + 1 + (y > head + 2) && at(x + 1, y) === 'b') && at(x, y + 1) !== 'e' ? 'i' : q }).join('') })
+}
+// [몸 줄에서 시작하는 높이, 가만히, 흔들기]
+const TAIL = {
+  rat: [9, ['oo....', 'opo...', '.opo..', '..opoo', '...opp', '....oo'], ['......', '.oo...', 'oppo..', '.ooppo', '...opp', '....oo']],
+  cat: [6, ['.oo...', 'oddo..', 'obbo..', 'obbo..', 'obbbo.', '.obbbo', '..oobb', '....oo'], ['......', '......', 'ooo...', 'oddbo.', 'oobbbo', '..obbb', '...obb', '....oo']],
+  dog: [8, ['.oo...', 'oddo..', 'oddo..', 'odddo.', '.odddo', '..oooo'], ['......', '......', 'oooo..', 'oddddo', '.odddd', '..oooo']],
+  rabbit: [10, ['.oo...', 'obbo..', 'obbbo.', '.ooo..'], ['.oo...', 'obbo..', 'obbbo.', '.ooo..'].map((r, i, a) => a[i + 1] ?? '......')],
+  hamster: [11, ['..oo..', '.oppo.', '..oo..'], ['.oppo.', '..oo..', '......']],
+  chick: [8, ['oo....', 'odo...', 'oddo..', '.oddo.', '..ooo.'], ['......', 'ooo...', 'oddo..', 'odddo.', '.oooo.']],
+  maltese: [7, ['.ooo..', 'obbbo.', 'obdbbo', '.obdbo', '..obbb', '...ooo'], ['......', 'oooo..', 'obbbbo', 'obddbb', '.obbbb', '..oooo']],
+  fox: [7, ['.oo...', 'owwo..', 'owwwo.', 'obwbbo', 'obbbbo', 'obbbbb', '.obbbb', '..oooo'], ['......', '......', '.ooo..', 'owwwoo', 'owwbbb', 'obbbbb', '.obbbb', '..oooo']],
+}
+const W = 22, H = 24, OX = 3, OY = 8
+/** 재주에 따라 달라지는 펫. face: open·shut·happy / legs: 걷는 발 */
+const SHELL = ['....oooooo....', '...oYwwwwYo...', '..oYwwwwwwYo..', '..owwppwwwwo..', '.oYwwppwwwwYo.', '.owwwwwwwBwwo.', 'oYwwwwwwBBBwYo', 'owwYYwwwwBwwwo', 'owwYYwwwwwwwwo', 'oYwwwwwwwppwYo', '.oYwBwwwwppYo.', '.ollwwwwwwwllo', '..olllllllllo.', '...ooooooooo..'], CRACK = [[], [[6, 4], [7, 5], [6, 6]], [[6, 4], [7, 5], [6, 6], [4, 6], [5, 7], [8, 6], [9, 5], [10, 4]]]
+/** 알. n은 금이 간 정도(0~2) */
+export const egg = n => { const c = cv(22, 22), g = c.getContext('2d'); put(g, SHELL, P, 4, 7); g.fillStyle = P.o; for (const [x, y] of CRACK[n]) g.fillRect(x + 4, y + 8, 1, 1); return c.toDataURL() }
+export function pet(id, { look = null, mask = 0, sack = 0, gold = 0, face = 'open', legs = 0, coat = 0, mark = 0, collar = 0, tail = 0, hat = 'job', acc = 'none', suit = 'job', stage = 5 } = {}) {
+  const kid = stage === 2, A0 = kid ? { ...ANIMALS[id], ...KIDS[id] } : ANIMALS[id], A = { ...A0, ...(COAT[coat] && { natural: COAT[coat][0], shade: COAT[coat][1] }), rows: marked(A0, mark) }, c = cv(W, H), g = c.getContext('2d'), pal = { o: '#2b1c2c', b: A.natural, d: A.shade, w: '#fff', m: mark !== 3 && (coat === 2 || !coat && A0.pale) ? '#D9C3A8' : mark === 3 ? (coat === 2 || !coat && A0.pale ? '#B9C2DC' : '#fff') : A.shade, p: '#F5A0B4', h: '#EE6A8A', q: A.q, Q: A.Q, l: A.l, e: coat === 8 ? '#FFF3C4' : A.eye ?? '#2b1c2c', k: '#F8A8A0', t: '#F3CDAA', u: mix(hex(A.natural), hex(A.shade), .5), i: mix(hex(A.natural), '#ffffff', .45), v: '#E4DCEB', n: A.nose ?? '#E88A3A' }
+  if (stage < 2) { sprout(id, stage, face, legs, A, put, g, pal); return c.toDataURL() } if (kid) look = null, mask = sack = gold = 0
+  const ey = A.rows.map((r, i) => r.includes('e') ? i : -1).filter(i => i >= 0)
+  const under = A.rows[ey[0]][A.rows[ey[0]].indexOf('e') + 1]; { const [y, ...t] = kid ? KTAIL[id] : TAIL[id] ?? TAIL[TAIL2[id]] ?? TAIL2[id]; put(g, t[tail], pal, kid ? 2 : 0, OY + y - (sack ? 4 : 0)) }
+  if (acc === 'cape') for (let y = A.neck; y < 15; y++) { const r = A.rows[A.neck], a = r.search(/[^.]/), b = r.length - [...r].reverse().join('').search(/[^.]/), q = 1 + (y - A.neck >> 1); g.fillStyle = P.o; g.fillRect(OX + a - q - 1, OY + y, b - a + 2 * q + 2, 1); g.fillStyle = y === 14 ? P.R : P.r; g.fillRect(OX + a - q, OY + y, b - a + 2 * q, 1) }
+  if (acc === 'wings') { const w = ['.ooo..', 'owwwoo', 'owwwww', '.oSwww', '..oSww', '...ooo'], y = OY + A.neck - 3; put(g, w, P, 0, y); put(g, w.map(r => [...r].reverse().join('')), P, 16, y) }
+  if (sack) put(g, ['..oo..', '.otto.', 'ollllo', 'olllto', 'olltto', '.oooo.'], P, 0, OY + 7)
+  const rows = A.rows.map((r, i) => face !== 'open' && i === ey[0] ? r.replaceAll('e', under) : r)
+  if (legs) { const n = rows.length, l = rows.findLastIndex(r => /[^.]/.test(r)), r = rows[l], m = r.length >> 1; const q = rows[l - 1], e = '.'.repeat(n); if (legs === 1) { rows[l] = r.slice(0, m) + e.slice(m); rows[l - 1] = q.slice(0, m) + r.slice(m) } else { rows[l] = e.slice(0, m) + r.slice(m); rows[l - 1] = r.slice(0, m) + q.slice(m) } }
+  put(g, light(rows, A.head, A.neck), pal, OX, OY); if (suit === 'job' && SUITS[look]) dress(g, A, look)
+  const ex = [...A.rows[ey[0]]].map((q, i) => q === 'e' ? i : -1).filter(i => i >= 0)
+  if (mask) { const r = A.rows[ey[0]], a = r.search(/[^.]/) + 1, b = r.length - [...r].reverse().join('').search(/[^.]/) - 1; g.fillStyle = '#3b3350'; g.fillRect(OX + a, OY + ey[0] - 1, b - a, 3); for (const x of ex) g.fillRect(OX + x - 1, OY + ey[1] + 1, 3, 1); for (const x of ex) { g.fillStyle = '#fff'; if (face === 'open') g.fillRect(OX + x, OY + ey[0], 1, 2); else if (face === 'happy') { g.fillRect(OX + x, OY + ey[0], 1, 1); g.fillRect(OX + x - 1, OY + ey[1], 1, 1); g.fillRect(OX + x + 1, OY + ey[1], 1, 1) } else g.fillRect(OX + x - 1, OY + ey[1], 3, 1) } }
+  else if (face !== 'open') for (const x of ex) { g.fillStyle = pal.e; g.fillRect(OX + x - 1, OY + ey[1], 3, 1); if (face === 'happy') { g.fillStyle = pal[under]; g.fillRect(OX + x - 1, OY + ey[1], 3, 1); g.fillStyle = pal.e; g.fillRect(OX + x, OY + ey[0], 1, 1); g.fillRect(OX + x - 1, OY + ey[1], 1, 1); g.fillRect(OX + x + 1, OY + ey[1], 1, 1) } }
+  const worn = suit === 'job' && SUITS[look]; if (collar && worn) { g.fillStyle = '#F6C945'; g.fillRect(OX + Math.floor(mid(A.rows[A.neck])), OY + A.neck, 1, 1) } else if (collar) { const n = A.neck, r = A.rows[n], a = r.search(/[^.]/) + 1, b = r.length - [...r].reverse().join('').search(/[^.]/) - 1; g.fillStyle = BAND[collar]; g.fillRect(OX + a, OY + n, b - a, 1); if (id === 'maltese') put(g, ['s.s', 'sss', '.s.'], { s: '#9fa3b8' }, OX + Math.floor(mid(r)) - 1, OY + n + 1); else { g.fillStyle = '#F6C945'; g.fillRect(OX + Math.floor(mid(r)), OY + n, 1, 2) } }
+  if (gold) { const n = A.neck, r = A.rows[n], a = r.search(/[^.]/) + 1, b = r.length - [...r].reverse().join('').search(/[^.]/) - 1; const x = OX + Math.floor(mid(r)) - 1; if (!collar) { g.fillStyle = '#D9483F'; g.fillRect(OX + a, OY + n, b - a, 1) } put(g, ['oYo', 'yYy', 'oyo'], { o: '#8a5a12', y: '#F6C945', Y: '#fff3b0' }, x, OY + n) }
+  if (acc === 'scarf' || acc === 'bow') { const n = A.neck, r = A.rows[n], a = r.search(/[^.]/) + 1, b = r.length - [...r].reverse().join('').search(/[^.]/) - 1, m = OX + Math.floor(mid(r)); if (acc === 'bow') put(g, ['oo.oo', 'oropo'.replace('p', 'r'), 'oo.oo'].map((q, i) => i === 1 ? 'orRro' : q), P, m - 2, OY + n - 1); else { for (let i = a; i < b; i++) for (const j of [0, 1]) { g.fillStyle = (i + j >> 1) % 2 ? P.w : P.r; g.fillRect(OX + i, OY + n - 1 + j, 1, 1) } put(g, ['rrw', 'wrr', 'rwr'], P, m + 2, OY + n + 1) } }
+  if (acc === 'glasses' || acc === 'shades') { const y = OY + ey[0], [l, r] = [Math.min(...ex), Math.max(...ex)]; g.fillStyle = '#3b3350'; g.fillRect(OX + l + 2, y, r - l - 3, 1); for (const x of ex) if (acc === 'shades') { g.fillStyle = '#2f2838'; g.fillRect(OX + x - 1, y - 1, 3, 3); g.fillStyle = '#8CC4E8'; g.fillRect(OX + x - 1, y - 1, 1, 1) } else { g.fillStyle = '#7A4A24'; g.fillRect(OX + x - 1, y - 2, 3, 1); g.fillRect(OX + x - 1, y + 3, 3, 1); g.fillRect(OX + x - 2, y - 1, 1, 4); g.fillRect(OX + x + 2, y - 1, 1, 4) } }
+  const cap = hat === 'job' ? HAT[look] ?? (id === 'maltese' ? HATS.clips : id === 'capybara' && !kid && HATS.mandarin) : HATS[hat] ?? HAT2[hat]; if (cap) { const [h, up, own] = cap; if (id === 'rabbit') { g.clearRect(0, 0, W, OY + A.head); put(g, A.rows.slice(0, A.head), pal, OX, OY - (look === 'garden' && hat === 'job' || ['halo', 'clips', 'phones', 'wreath', 'ribbon'].includes(hat) ? 0 : up - 1 - (up < 5))) } put(g, h, { ...P, L: P.t, ...own }, OX + Math.round(mid(A.rows[A.head]) - h[0].length / 2), OY + A.head - up); if (!A.flop && id !== 'rabbit') put(g, A.rows.slice(0, A.head), pal, OX, OY) }
+  if (suit === 'job' && HELD[look]) { const [h, dy, own] = HELD[look], r = A.rows[A.neck + 1], b = r.length - [...r].reverse().join('').search(/[^.]/); put(g, h, { ...P, ...own }, Math.min(W - h[0].length, OX + b - 1), OY + A.neck + dy) }
+  if (look === 'pirate' && !mask) { const x = OX + Math.max(...ex), y = OY + ey[0]; g.fillStyle = '#2b1c2c'; g.fillRect(x - 1, y, 3, 2) }
+  return c.toDataURL()
+}
+/** 옷은 목 아래 몸에만 칠한다. 테두리와 발은 그대로 둔다 */
+function dress(g, A, k) {
+  const last = A.rows.findLastIndex(r => /[^.]/.test(r)) - 2, m = Math.floor(mid(A.rows[A.neck + 1])), h = last - A.neck + 1
+  for (let y = 0; y < h; y++) { const r = A.rows[A.neck + y], a = r.search(/[^.]/), b = r.length - 1 - [...r].reverse().join('').search(/[^.]/), e = Math.min(m - a, b - m) - 1; for (let x = a + 1; x < b; x++) if (r[x] !== 'o' && r[x] !== '.') { const c = SUITS[k](x - m, y, h, e); if (c) { g.fillStyle = c; g.fillRect(OX + x, OY + A.neck + y, 1, 1) } } }
+}
+
+export const tools = { ...Object.fromEntries(Object.entries(TOOL2).map(([k, r]) => [k, bake(r, { ...P, a: '#C9BDF2' })])), pick: bake(PICK), can: bake(['...oooo.....','..o....o....','..oooooo..oo','.oBBBBBBooSo','.oBwBBBbbSo.','.oBBBBBbbo..','.obbbbbbo...','..oooooo....']), ladle: bake(['..........oo','.........oTo','........oTo.','.......oTo..','......oTo...','.oooooTo....','.oSSSSo.....','..oSSo......','...oo.......']) }
+// 작은 일에 나오는 손님들
+export const minis = {
+  diary: bake(['.oooooooooo.', 'orrrRrrrrrro', 'orrrRwwwwwro', 'orrrRwooowro', 'orrrRwwwwwro', 'orrrRrrrrrro', 'orrrRrrrrrro', 'orrrRrrrrrro', 'owwwwwwwwwwo', '.oooooooooo.']),
+  butterfly: bake(['.oo.....oo.', 'opnoo.oonpo', 'opnnpopnnpo', '.opnnonnpo.', '..oppopp o.'.replace(' ', ''), '.opnpopnpo.', '.oppo.oppo.', '..oo...oo..']),
+  ladybug: bake(['...oooo...', '..okkkko..', '.orrkrrro.', 'orkrkrkrro', 'orrrkrrrro', 'orkrkrkrro', '.orrkrrro.', '..oooooo..']),
+  bird: bake(['....oooo..', '...oBBBBo.', '..oBBoBBno', '.oBBBBBBnn', 'obBBBBBBo.', 'obbBBwwBo.', '.obbwwwo..', '..ooooo...', '...n.n....']),
+  snail: bake(['....oooo....', '...ottTto...', '..otToToto.o', '..otTtTtoo.o', '..ottTttolol', '.oollllllllo', 'olllllllllo.', '.ooooooooo..']),
+  plane: bake(['oo........', 'owoo......', 'owwwoo....', '.owwwwoo..', '.oSwwwwwoo', '..oSSwwwwo', '..owSSooo.', '...oo.....']),
+  star: bake(['.....o.....', '....oYo....', '....oYo....', 'ooooyYyoooo', 'oyYYYYYyyo.', '.oyYYYyyo..', '..oyYyyo...', '..oyyoyyo..', '.oyo...oyo.', '.oo.....oo.']),
+  note: bake(['...ooooooo', '...oyyyyyo', '...oyoooyo', '...oyo.oyo', '...oyo.oyo', '.oooyo.oyo', 'oyyyoooooyo'.slice(0, 10), 'oyyyoyyyyo', '.ooo.oooo.']),
+  letter: bake(['oooooooooooo', 'oSwwwwwwwwSo', 'owSwwwwwwSwo', 'owwSwwwwSwwo', 'owwwSrrSwwwo', 'owwwwrrwwwwo', 'owwwwwwwwwwo', 'oooooooooooo']),
+}
+
+/** 아래 줄 단추 그림 (10×10) */
+export const tabs = Object.fromEntries(Object.entries({
+  pet: ['..oo..oo..', '.oNNooNNo.', '.oNNooNNo.', 'oo.o..o.oo', 'oNo.oo.oNo', 'oNooNNooNo', '.ooNNNNoo.', '.oNNNNNNo.', '.oNNooNNo.', '..oo..oo..'],
+  job: ['...oooo...', '..oT..To..', 'oooooooooo', 'otttttttto', 'ottttttTto', 'ooooyyoooo', 'oTTTyyTTTo', 'oTTTTTTTTo', 'oTTTTTTTTo', 'oooooooooo'],
+  book: ['.oooooooo.', 'orrrrrrrwo', 'orYYYYrrwo', 'orYrrYrrwo', 'orYYYYrrwo', 'orrrrrrrwo', 'orrrrrrrwo', 'oRRRRRRRwo', 'oRwwwwwwwo', '.oooooooo.'],
+  deco: ['.ooo..ooo.', 'oBBBooBBBo', 'oBBBBBBBBo', 'ooBBBBBBoo', '.oBBYYBBo.', '.oBBYYBBo.', '.oBBBBBBo.', '.oBBBBBBo.', '.obbbbbbo.', '.oooooooo.'],
+  pals: ['..oo..oo..', '.oppoorro.', 'opwpprrrro', 'opwpprrrro', 'opppprrrro', '.oppprrro.', '..opprro..', '...oproo..', '....oo....', '..........'],
+  memo: ['.oooooooo.', '.oYYYYYYo.', '.oYooooYo.', '.oYYYYYYo.', '.oYooooYo.', '.oYYYYYYo.', '.oYoooYYo.', '.oYYYYyyo.', '.oYYYYyo..', '.oooooo...'],
+  set: ['...oooo...', '.oooSSooo.', '.oSSSSSSo.', 'ooSSooSSoo', 'oSSo..oSSo', 'osso..osso', 'oossooSsoo', '.osssssso.', '.ooossooo.', '...oooo...']
+}).map(([k, v]) => [k, bake(v)]))

@@ -1,0 +1,37 @@
+// 펫은 늘 한 곳에만 있다. PC가 받는 말: look 보기 · take 데려가기 · back 돌려보내기 · give 폰 펫을 PC로
+import * as E from './engine.js'
+/** 화면에서 온 일. PC와 폰이 같은 것을 쓴다. */
+export function act(S, n, a, now) { if (S.egg) return n === 'stroke' ? E.warm(S, now) : QUIET.includes(n) ? one(S, n, a, now) : []; if (S.visit?.st === 'on' && AWAY.includes(n)) return []; const ev = one(S, n, a, now); if (n === 'how' || n !== 'feed' || ev.some(e => e.k === 'eat' || e.k === 'full')) ev.push(...E.how(S, n, a)); ev.push(...E.care(S, n, a, now)); return QUIET.includes(n) ? ev : [...ev, ...E.meet(S, now), ...E.settle(S, now)] }
+const QUIET = ['openall', 'boo', 'rtset', 'rtdel', 'how', 'opt', 'seen', 'spot', 'call', 'rename', 'palnew', 'paladd', 'palcut', 'visit', 'write', 'treat', 'pat', 'mailseen', 'pageseen', 'cardseen'], AWAY = ['stroke', 'feed', 'focus', 'did'] // 놀러 가 있는 동안에는 못 하는 일
+function one(S, n, a, now) {
+  switch (n) {
+    case 'palnew': case 'paladd': case 'palcut': case 'visit': case 'write': case 'pat': case 'treat': case 'mailseen': return E.pals(S, n, a, now)
+    case 'pick': return E.pick(S, Number(a[0]), now); case 'buy': return E.buy(S, String(a[0]), now); case 'luck': return E.luck(S, now); case 'fetch': return E.swap(S, String(a[0]), now); case 'deed': return E.deed(S, a[0], a[1], now); case 'openall': S.open = 1; return []; case 'help': return E.help(S); case 'boo': return E.boo(S, String(a[0]), a[1]); case 'bop': return E.bop(S, String(a[0]), now); case 'cook': return E.cook(S, String(a[0]), String(a[1]), a[2] | 0, now); case 'rt': return E.routine(S, a[0], a[1], now); case 'rtset': return E.rtSet(S, a[0]); case 'rtdel': return E.rtDel(S, String(a[0])); case 'stow': return E.stow(S, String(a[0])); case 'gift': return E.takeGift(S, now)
+    case 'stroke': return E.stroke(S, now); case 'feed': return E.feed(S, String(a[0]), now); case 'look': { const o = JSON.stringify(S.look); E.setLook(S, String(a[0]), a[1]); if (o !== JSON.stringify(S.look)) S.today.dress++; return [] } case 'focus': return E.focus(S, a[0], now, a[1]); case 'wage': return E.wage(S); case 'chore': return E.chore(S, String(a[0]), a[1], now); case 'room': { const r = E.room(S, String(a[0]), String(a[1])); if (r.length) S.today.dress++; return r } case 'snack': return E.snack(S, String(a[0])); case 'did': return E.did(S, a[0]); case 'spot': return E.spot(S, a[0], a[1])
+    case 'call': S.call = String(a[0]).trim().slice(0, 8); return []; case 'rename': S.name = String(a[0]).trim().slice(0, 8) || S.name; return []
+    case 'opt': E.setOpt(S, a[0], a[1]); return []; case 'seen': S.away = null; return []; case 'pageseen': S.page = 0; return []; case 'cardseen': S.cardNew = 0; return []
+  } return []
+}
+const AFAR = ['openall', 'help', 'boo', 'bop', 'cook', 'treat', 'rt', 'rtset', 'rtdel', 'pick', 'deed', 'fetch', 'luck', 'buy', 'gift', 'stroke', 'feed', 'look', 'call', 'rename', 'stow', 'did', 'focus', 'wage', 'chore', 'room', 'snack', 'palnew', 'paladd', 'palcut', 'visit', 'write', 'pat', 'mailseen', 'pageseen', 'cardseen']
+/** 그 펫에게 한 일. 그사이 다른 펫이 나와 있으면 전하지 않는다 */
+const HIS = ['deed', 'stroke', 'feed', 'pick', 'look', 'rename', 'pat']
+export const VER = 6 // 주고받는 말의 판. 규칙이 바뀌면 올린다
+export const newLink = () => ({ on: 0, secret: '', n: 0, out: null, done: [], ops: [], seen: 0, two: 0, here: 0, me: '', rev: 0 })
+/** L: 잇기 기록, box.S: 펫. 같은 부탁이 두 번 와도 결과는 한 번이다. */
+export function handle(L, box, m, now) {
+  if (!m || typeof m.n !== 'number' || !(m.n > L.n)) return { err: 'old', last: L.n }; L.n = m.n; L.seen = now; const id = String(m.id ?? '').slice(0, 40), ev = []
+  const fin = m.trip ? L.done.includes(m.trip) : undefined, R = o => ({ n: m.n, v: VER, fin, out: L.out ? L.out.id : null, S: L.out ? null : box.S, ...o })
+  if (m.v !== VER && (m.k === 'take' || m.k === 'give')) return R({ err: 'what', S: null })
+  const ops = () => {
+    if (box.S && !L.out) for (const o of Array.isArray(m.ops) ? m.ops.slice(0, 60) : []) {
+      if (!o || !AFAR.includes(o.c) || !Array.isArray(o.a) || L.ops.includes(o.id)) continue; L.ops.push(String(o.id)); if (o.pid && o.pid !== box.S.pid && HIS.includes(o.c)) continue; if (o.c === 'pick' && o.for !== JSON.stringify(box.S.offer)) continue; ev.push(...act(box.S, o.c, o.a, now)) }
+    L.ops = L.ops.slice(-200)
+  }
+  if (m.k === 'look') { ops(); return R({ ev }) }
+  if (m.k === 'take') { if (!box.S || !id) return R({ err: 'none' }); if (L.done.includes(id)) return R({ err: 'done' }); if (L.out && L.out.id !== id) return R({ err: 'busy' }); if (!L.out) { ops(); box.S.hide = 0; box.S.today.trip = 1; L.out = { id, at: now } } return R({ S: box.S, ok: 1, ev }) }
+  if (m.k === 'back') { if (L.done.includes(id)) return R({ ok: 1 }); if (L.out?.id !== id) return R({ err: 'unknown' }); const B = box.S, same = B && m.S?.born === B.born, s = E.clean(m.v === VER || !B ? m.S : { ...m.S, rev: 2, pid: same ? B.pid : undefined, pets: same ? B.pets : [...B.pets, B], ...(same && { stage: B.stage, days: B.days, metAt: B.metAt, grewAt: B.grewAt }), opt: B.opt, stow: B.stow, small: B.small, tips: B.tips, wear: B.wear, badge: B.badge, wants: B.wants, pouch: B.pouch, dug: B.dug, earned: B.earned, best: B.best, own: B.own, room: B.room, focused: B.focused, spot: B.spot, rare: B.rare, hatched: B.hatched, mood: B.mood, uid: B.uid, pals: B.pals, mail: B.mail, mailNew: B.mailNew, care: B.care, look: { ...B.look, ...m.S?.look } }); if (!s) return R({ err: 'bad' }); s.last = now; box.S = s; home(L); return R({ ok: 1, ev: [{ k: 'born', again: 1 }] }) }
+  if (m.k === 'give') { if (L.done.includes(id)) return R({ ok: 1 }); if (box.S) return R({ err: 'have' }); const s = E.clean(m.S); if (!s) return R({ err: 'bad' }); s.last = now; box.S = s; L.done.push(id); return R({ ok: 1, ev: [{ k: 'born', again: 1 }] }) }
+  return { err: 'what' }
+}
+/** 펫이 집에 왔다. 되찾기도 같다. 끝난 나들이로는 다시 못 덮어쓴다. */
+export function home(L) { if (L.out) { L.done.push(L.out.id); L.done = L.done.slice(-50); L.out = null } }

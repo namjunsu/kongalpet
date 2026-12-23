@@ -1,0 +1,50 @@
+// 일터와 살림: 펫의 광산, 집사의 일거리, 간식 가게, 방 꾸미기. 숫자와 규칙만 있다.
+import { ROOM3 } from './furniture.js'
+import { atWork } from './more.js'
+export const ORES = { coal: ['석탄', 'mine', 0], copper: ['구리', 'mine', 0], amber: ['호박석', 'mine', 1], silver: ['은 조각', 'mine', 2], starore: ['별빛 원석', 'mine', 3] }
+const PAY = { coal: 2, copper: 3, amber: 6, silver: 12, starore: 40 }, ODDS = [['coal', 46], ['copper', 32], ['amber', 15], ['silver', 6], ['starore', 1]]
+export const MINE = { stage: 2, full: 60, bring: 20 } // 어린이부터, 주머니는 60까지, 20이 모이면 가져온다
+export const canMine = s => !!s.opt.duty && s.stage >= MINE.stage && s.pouch < MINE.full
+/** 광산에서 하나 캔다. 돈은 바로 들어오지 않고 주머니에 모인다 */
+export function dig(s, rnd) { let r = rnd() * 100, id = 'coal'; for (const [k, p] of ODDS) { id = k; if ((r -= p) < 0) break } const a = Math.max(1, PAY[id] >> ((s.today.dug ?? 0) >= 12 && PAY[id] < 12 ? 1 : 0)), fresh = !s.finds[id]; s.finds[id] = (s.finds[id] ?? 0) + 1; s.dug++; s.today.dug++; s.pouch = Math.min(MINE.full, s.pouch + a); return { k: 'find', id, src: 'mine', fresh, a: 0, pay: a } }
+/** 벌어 온 주머니를 받는다 */
+export function wage(s) { const a = s.pouch; if (!a) return []; s.pouch = 0; s.acorn += a; s.earned += a; return [{ k: 'wage', a }] }
+// 집사의 일거리. 오늘 벌 수 있는 만큼이 정해져 있고, 다 벌어도 놀 수는 있다
+export const CHORES = {
+  crack: { name: '도토리 까기', d: '콕콕 눌러서 껍질을 까요. 전화 받으면서도 할 수 있어요', max: 5, unit: '개' },
+  bread: { name: '붕어빵 굽기', d: '노릇할 때 뒤집고, 노릇할 때 꺼내요. 40초', max: 20, unit: '마리' },
+  lunch: { name: '도시락 싸기', d: '쪽지를 보고 같은 반찬을 담아요. 40초', max: 20, unit: '개' },
+}
+export const DAILY = 60
+/** n: 만든 개수. 도토리 까기는 다섯 개 깔 때마다 하나, 나머지는 두 개에 셋 */
+export function chore(s, k, n, now) {
+  if (!Object.hasOwn(CHORES, k) || !Number.isInteger(n) || n < 1) return []; const C = CHORES[k]; n = Math.min(n, C.max); const gap = k === 'crack' ? 1500 : 25e3; if (now - (s.choreAt ?? 0) < gap && now >= s.choreAt) return []; s.choreAt = now
+  const a = Math.min(DAILY - s.today.earn, k === 'crack' ? n / 5 | 0 : Math.ceil(n * 1.5)), best = k !== 'crack' && n > (s.best[k] ?? 0); if (best) s.best[k] = n; s.today.earn += a; s.today.chore++; s.acorn += a; return [{ k: 'chore', id: k, a, best: best ? n : 0 }]
+}
+// 간식 가게: 한 번이라도 찾아본 것만 산다
+
+export const SNACK = { rice: 8, anchovy: 8, carrot: 8, egg: 10, berry: 10, crucian: 10, tteok: 18, pumpkin: 18, bungeo: 25 }
+// 방
+const ROOM1 = {
+  wall: { name: '벽', plain: ['크림 벽', 0], stripe: ['줄무늬 벽지', 120], flower: ['꽃무늬 벽지', 220], brick: ['벽돌 벽', 300], hanok: ['한지 벽', 420], night: ['별밤 벽지', 700] },
+  floor: { name: '바닥', wood: ['나무 마루', 0], tile: ['체크 타일', 150], jang: ['노란 장판', 200], grass: ['잔디 바닥', 350], marble: ['대리석', 800] },
+  win: { name: '창문', none: ['창문 없음', 0], square: ['네모 창', 0], round: ['동그란 창', 250], hanok: ['한옥 창', 450], big: ['통유리창', 900] },
+  left: { name: '왼쪽 가구', none: ['비우기', 0], plant: ['큰 화분', 150], shelf: ['책장', 380], bed: ['폭신 침대', 600], chest: ['자개장', 1500] },
+  right: { name: '오른쪽 가구', none: ['비우기', 0], stool: ['작은 탁자', 120], desk: ['책상과 노트북', 450], tv: ['텔레비전', 700], fire: ['벽난로', 1600] },
+  hang: { name: '벽 장식', none: ['비우기', 0], frame: ['액자', 0], clock: ['벽시계', 200], flags: ['가랜드', 260], lights: ['꼬마전구', 500] },
+  rug: { name: '깔개', none: ['비우기', 0], round: ['동그란 러그', 0], paw: ['발바닥 러그', 400], minhwa: ['조각보', 650] },
+}
+export const ROOM = Object.fromEntries(Object.entries(ROOM1).map(([p, o]) => [p, { ...o, ...ROOM3[p] }]))
+export const pure = r => { const o = { ...BARE }; for (const p in ROOM) if (typeof r?.[p] === 'string' && r[p] !== 'name' && Object.hasOwn(ROOM[p], r[p])) o[p] = r[p]; return o }
+const BARE = { wall: 'plain', floor: 'wood', win: 'none', left: 'none', right: 'none', hang: 'none', rug: 'none' }
+/** 처음 방. 창문·액자·러그는 누구나 거저 갖는다 */
+export const HOME = { ...BARE, win: 'square', hang: 'frame', rug: 'round' }
+/** 한 번도 안 꾸민 예전 빈 방에 처음 살림을 놓아 준다 */
+export const furnish = s => { if (!s.own.length && Object.keys(BARE).every(p => s.room[p] === BARE[p])) s.room = { ...HOME } }
+const real = (p, id) => Object.hasOwn(ROOM, p) && Object.hasOwn(ROOM[p], id) && Array.isArray(ROOM[p][id])
+export const hasRoom = (s, p, id) => real(p, id) && (!ROOM[p][id][1] || s.own.includes(p + '.' + id))
+/** 가진 것이면 놓고, 없으면 산다 */
+export function room(s, p, id) { if (!real(p, id)) return []; if (!hasRoom(s, p, id)) { const c = ROOM[p][id][1]; if (s.acorn < c) return []; s.acorn -= c; s.own.push(p + '.' + id); s.room[p] = id; return [{ k: 'room', id: p + '.' + id, name: ROOM[p][id][0] }] } s.room[p] = id; return [] }
+export const cleanRoom = (b, s) => { b.own = [...new Set(Array.isArray(s.own) ? s.own : [])].filter(k => typeof k === 'string' && real(...k.split('.'))).slice(0, 200); for (const p in ROOM) if (hasRoom(b, p, s.room?.[p])) b.room[p] = s.room[p] }
+/** 지금 일하러 갈 만한가. 근무 시간에는 펫도 조금 더 부지런하다 */
+export const shift = (s, now, rnd) => (atWork(s.opt, now) ? 420 : 540) + rnd() * 240

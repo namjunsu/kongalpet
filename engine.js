@@ -1,0 +1,293 @@
+// 규칙만 있는 파일. 화면·시계·저장을 모른다. 일기 그림은 page.js가 그린다.
+import * as P from './pals.js'; import { goodSecret, newSecret, readCode } from './link.js'; export { online, PALS, parcels, posted, talk, TEXT, VISIT } from './pals.js'
+import { jobDue, legacy, plus, ripe, STAGE, traitDue } from './days.js'; export { nextMile, STAGE } from './days.js'
+import { isOpen } from './opens.js'; export { allOpen, isOpen, opened, OPENS } from './opens.js'
+import { cleanHelp } from './shelter.js'; export { FRIENDS, help, homes, now1, STEP } from './shelter.js'
+import { bop, cleanMon, soothe } from './monster.js'; export { bop, bops, boo, FEAR, MON } from './monster.js'
+import { BASIC, cook as cook1, COFFEE, COOKFOOD, DISHES, dishes, gain } from './kitchen.js'; export { BASIC, CHEER, COFFEE, DISH, dishes, recipe, STUFF } from './kitchen.js'
+import { cardOf, cleanCards, snap } from './cards.js'; export { CARD, CARD2, cardKey, cardOf, CMAX, daysOf, faceOf, SHINE, shine } from './cards.js'
+import { cleanRout, first as firstRout, rtMark } from './routine.js'; export { clock, RMAX, RT, rtDel, rtDue, rtSay, rtSet, runs } from './routine.js'
+import { draw, found, HIDDEN, LUCK, pool, SECRETS } from './luck.js'; export { GRADE, HIDDEN, LUCK, odds, SECRETS } from './luck.js'; import { ache, HEALED, housed, news, ROOM_FOR } from './lonely.js'; export { ACHE, ache, BACK, HEALED, housed, ROOM_FOR, WEAK } from './lonely.js'; import { DECOR3 } from './furniture.js'; import { answer, cleanDeeds, DEEDS, depth, happen, HEART, lean, words } from './deeds.js'; export { DEEDS, depth, HEART, lean, words }; import { chapters } from './story.js'; export { chapters, STORY } from './story.js'
+import { LITTLE as LITTLE1 } from './little.js'; import { COMBOS2, EASY3, FINDS3, FOOD3, JOBS2, LITTLE2, START, TRAITS2 } from './jobs.js'; export const LITTLE = { ...LITTLE1, ...LITTLE2 }
+import { ROOM, canMine, chore, cleanRoom, dig, furnish, HOME, MINE, ORES, pure, room, shift, SNACK, wage } from './town.js'; export { canMine, chore, MINE, room, SNACK, wage }; export { CHORES, DAILY, hasRoom, ROOM } from './town.js'
+import { care, EGG, fade, FEEL, feel, letter, TIER, rollRare } from './heart.js'; export { care, EGG, FEEL, feel, letter, TIER }
+import { atWork, BADGES, DECOR2, DEF, FINDS2, isNight, OPTS, SEASON, seasonOf, WANTS, WEAR } from './more.js'; export { atWork, BADGES, DEF, isNight, OPTS, SEASON, seasonOf, WANTS, WEAR }
+export const PETS = { cat: '고양이', dog: '강아지', rabbit: '토끼', hamster: '햄스터', chick: '병아리', fox: '여우', maltese: '말티즈', shiba: '시바견', jindo: '진돗개', husky: '허스키', corgi: '웰시코기', retriever: '리트리버', poodle: '푸들', bichon: '비숑', pome: '포메라니안', beagle: '비글', cheese: '치즈냥이', tabby: '고등어냥이', tuxedo: '턱시도냥이', calico: '삼색냥이', siamese: '샴고양이', russian: '러시안블루', blackcat: '까만고양이', capybara: '카피바라', hedgehog: '고슴도치', penguin: '펭귄', dachs: '닥스훈트', chihuahua: '치와와', pug: '퍼그', frenchie: '프렌치불독', bulldog: '불독', schnauzer: '슈나우저', westie: '웨스티', yorkie: '요크셔테리어', shihtzu: '시츄', sapsal: '삽살개', collie: '보더콜리', samoyed: '사모예드', dalmatian: '달마시안', doberman: '도베르만', shepherd: '셰퍼드', cocker: '코카스파니엘', bernese: '버니즈', papillon: '파피용', greyhound: '그레이하운드', bullterrier: '불테리어', fold: '스코티시폴드', british: '브리티시', munchkin: '먼치킨', persian: '페르시안', norway: '노르웨이숲', mainecoon: '메인쿤', ragdoll: '랙돌', bengal: '벵갈', sphynx: '스핑크스', abyssinian: '아비시니안', angora: '앙고라', cowcat: '젖소냥이', tortie: '카오스냥이', snowcat: '하얀고양이', raccoon: '너구리', redpanda: '레서판다', panda: '판다', quokka: '쿼카', squirrel: '다람쥐', chinchilla: '친칠라', blackrabbit: '까만토끼', brownrabbit: '갈색토끼', fennec: '사막여우', arcticfox: '북극여우', duck: '오리', parrot: '앵무새', owl: '부엉이', turtle: '거북이' }
+export const KIND = { 강아지: ['dog', 'maltese', 'shiba', 'jindo', 'husky', 'corgi', 'retriever', 'poodle', 'bichon', 'pome', 'beagle', 'dachs', 'chihuahua', 'pug', 'frenchie', 'bulldog', 'schnauzer', 'westie', 'yorkie', 'shihtzu', 'sapsal', 'collie', 'samoyed', 'dalmatian', 'doberman', 'shepherd', 'cocker', 'bernese', 'papillon', 'greyhound', 'bullterrier'], 고양이: ['cat', 'cheese', 'tabby', 'tuxedo', 'calico', 'siamese', 'russian', 'blackcat', 'fold', 'british', 'munchkin', 'persian', 'norway', 'mainecoon', 'ragdoll', 'bengal', 'sphynx', 'abyssinian', 'angora', 'cowcat', 'tortie', 'snowcat'], '다른 친구': ['rabbit', 'hamster', 'chick', 'fox', 'capybara', 'hedgehog', 'penguin', 'raccoon', 'redpanda', 'panda', 'quokka', 'squirrel', 'chinchilla', 'blackrabbit', 'brownrabbit', 'fennec', 'arcticfox', 'duck', 'parrot', 'owl', 'turtle'] }
+export const JOBS = {
+  fish: { name: '낚시', d: ['화면 아래에 연못이 생겨요', '낚시 솜씨가 늘어 황금잉어가 물어요', '낚시 달인. 귀한 것을 더 자주 낚아요'] },
+  thief: { name: '슬쩍', d: ['마우스 근처에서 무언가를 슬쩍해요', '보석을 노리기 시작해요', '슬쩍 달인. 귀한 것을 더 자주 챙겨요'] },
+  cook: { name: '요리', d: ['냄비를 걸고 요리를 시작해요', '전설의 라면을 끓일 수 있어요', '요리 달인. 귀한 요리를 더 자주 해요'] },
+  garden: { name: '텃밭', d: ['텃밭을 일구고 물을 줘요', '네잎클로버를 찾기 시작해요', '텃밭 달인. 귀한 것을 더 자주 거둬요'] }, ...JOBS2,
+}
+export const TRAITS = {
+  quick: { name: '빠른 발', d: ['물건을 15% 더 자주 찾아요', '물건을 30% 더 자주 찾아요'] },
+  busy: { name: '부지런함', d: ['광산 일을 15% 더 빨리 해요', '광산 일을 30% 더 빨리 해요'] },
+  eye: { name: '눈썰미', d: ['귀한 것이 조금 더 나와요', '귀한 것이 훨씬 더 나와요'] },
+  save: { name: '저금통', d: ['물건마다 도토리 +1', '물건마다 도토리 +2'] },
+  nap: { name: '낮잠 천재', d: ['자면서도 가끔 물건을 찾아요', '자면서도 물건을 자주 찾아요'] }, ...TRAITS2,
+}
+export const COMBOS = {
+  'fish+thief': { id: 'pirate', name: '해적', d: '연못 바닥에서 보물을 건져요' },
+  'cook+fish': { id: 'sushi', name: '초밥 장인', d: '낚은 생선으로 초밥을 쥐어요' },
+  'fish+garden': { id: 'pond', name: '연못지기', d: '연못에 연꽃을 피워요' },
+  'cook+thief': { id: 'night', name: '야식 괴도', d: '밤참을 멋지게 가로채요' },
+  'garden+thief': { id: 'melon', name: '서리 대장', d: '달고 큰 것만 골라 와요' },
+  'cook+garden': { id: 'diner', name: '시골 밥집 주인', d: '기른 것으로 한 상 차려요' }, ...COMBOS2,
+}
+// [이름, 나오는 곳, 귀함 0~3]
+export const FINDS = {
+  leaf: ['단풍잎', 'base', 0], stone: ['예쁜 조약돌', 'base', 0], feather: ['하얀 깃털', 'base', 1], cap: ['반짝 병뚜껑', 'base', 2],
+  anchovy: ['멸치', 'fish', 0], crucian: ['붕어', 'fish', 0], boot: ['낡은 장화', 'fish', 1], koi: ['황금잉어', 'fish', 3],
+  button: ['단추', 'thief', 0], sock: ['양말 한 짝', 'thief', 0], remote: ['리모컨', 'thief', 1], gem: ['파란 보석', 'thief', 3],
+  rice: ['주먹밥', 'cook', 0], egg: ['계란말이', 'cook', 0], tteok: ['떡볶이', 'cook', 1], ramen: ['전설의 라면', 'cook', 3],
+  carrot: ['당근', 'garden', 0], berry: ['딸기', 'garden', 0], pumpkin: ['호박', 'garden', 1], clover: ['네잎클로버', 'garden', 3],
+  map: ['보물 지도', 'pirate', 1], chest: ['금화 상자', 'pirate', 3], salmon: ['연어 초밥', 'sushi', 1], eggsushi: ['달걀 초밥', 'sushi', 2],
+  lotus: ['연꽃', 'pond', 1], frog: ['개구리 친구', 'pond', 3], chicken: ['치킨 다리', 'night', 1], cake: ['케이크 한 조각', 'night', 2],
+  melon: ['수박', 'melon', 1], chamoe: ['참외', 'melon', 2], stew: ['된장찌개', 'diner', 1], potato: ['찐 감자', 'diner', 2], ...FINDS2, ...FINDS3, ...DISHES, ...ORES, ...P.KEEPS,
+}
+export const RARE = ['흔함', '가끔', '귀함', '아주 귀함'], VALUE = [1, 2, 5, 20], WEIGHT = [60, 24, 6, .7]
+export const DECOR = {
+  cushion: { name: '폭신 방석', c: 30, d: '여기서 자요' }, lamp: { name: '등불', c: 150, d: '저녁이면 켜져요' }, flower: { name: '화분', c: 500, d: '햇볕을 좋아해요' },
+  post: { name: '빨간 우체통', c: 1200, d: '편지를 기다려요' }, snow: { name: '눈사람', c: 2400, d: '겨울 친구' }, house: { name: '작은 기와집', c: 4500, d: '우리 집이 생겨요' }, ...DECOR2, ...DECOR3,
+}
+export const NATURES = {
+  sweet: { name: '애교쟁이', d: '자꾸 마우스 곁으로 와요' }, slow: { name: '느긋이', d: '틈만 나면 꾸벅꾸벅 졸아요' }, curious: { name: '호기심쟁이', d: '화면 끝까지 다 가 봐야 해요' },
+  foodie: { name: '먹보', d: '하루에 두 번 더 먹을 수 있어요' }, proud: { name: '새침데기', d: '좋으면서 안 좋은 척해요' },
+}
+export const COATS = ['기본색', '크림', '눈송이', '잿빛', '초코', '벚꽃', '민트', '라벤더', '밤하늘', '레몬'], MARKS = ['무늬 없음', '점박이', '반반', '양말', '이마 점', '줄무늬', '하트'], COLLARS = ['없음', '빨강', '파랑', '초록', '보라', '분홍', '하늘', '검정']
+export const BOND = [[0, '서먹해요', '아직 낯을 가려요'], [10, '눈을 맞춰요', '가끔 마우스 쪽을 바라봐요'], [30, '나를 불러요', '정해 준 말로 나를 불러요'], [90, '졸졸 따라와요', '마우스를 따라올 때가 있어요'], [200, '자랑하러 와요', '귀한 것을 찾으면 곁으로 들고 와요'], [380, '단짝이에요', '가까이 와서 자요']]
+const BOND1 = [0, 10, 30, 70, 130, 220] // 첫 판의 단계. 이미 친해진 사이가 멀어지지 않게 옮길 때만 쓴다
+const rebond = b => { const i = BOND1.findLastIndex(v => b >= v); return i < 0 ? 0 : i === 5 ? BOND[5][0] + b - 220 : BOND[i][0] + (b - BOND1[i]) / (BOND1[i + 1] - BOND1[i]) * (BOND[i + 1][0] - BOND[i][0]) }
+export const bondLv = s => BOND.findLastIndex(b => s.bond >= b[0])
+export const FOOD = [...COOKFOOD, 'anchovy', 'crucian', 'koi', 'rice', 'egg', 'tteok', 'ramen', 'carrot', 'berry', 'pumpkin', 'salmon', 'eggsushi', 'chicken', 'cake', 'melon', 'chamoe', 'stew', 'potato', ...FOOD3]
+const EASY = ['anchovy', 'crucian', 'rice', 'egg', 'tteok', 'carrot', 'berry', 'pumpkin']
+export const FULL = s => (s.nature === 'foodie' ? 5 : 3) + (s.traits?.belly ?? 0)
+const from = (n, k) => { let h = n >>> 0; for (const c of k) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; return h }
+const born = (n, id) => ({ nature: Object.keys(NATURES)[from(n, id + '성격') % 5], fav: EASY[from(n, id + '간식') % EASY.length] })
+const fresh = t => ({ day: day(t), met: 0, near: 0, finds: 0, secs: 0, pet: 0, fed: 0, ate: null, best: null, big: null, hid: 0, gift: 0, lift: 0, ball: 0, dress: 0, focus: 0, dug: 0, earn: 0, chore: 0, went: 0, came: 0, alone: 0, pal: null, trip: 0, deed: 0, want: null, paid: [], small: null, rt: {}, deco: 0, duo: 0, bop: 0, help: 0, auto: 0, by: {}, at: 900 + from(t, '작은 일') % 3600 })
+const day = t => { const d = new Date(t); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}` }
+export const josa = (w, a, b) => { const c = w.charCodeAt(w.length - 1) - 0xAC00; return w + (c >= 0 && c < 11172 && c % 28 ? a : b) }
+export const combo = s => { const j = Object.keys(s.jobs ?? {}).sort(); return j.length === 2 && j.every(k => s.jobs[k] >= 2) ? COMBOS[j.join('+')] : null }
+/** 만나 본 동물. 처음부터 아는 아이들, 같이 산 아이들, 친구네 아이들, 산책길에 본 아이들 */
+export const known = s => new Set(s ? [...START, ...(s.met ?? []), ...(s.egg ? [] : [s.pet]), ...(s.pets ?? []).filter(p => !p.egg).map(p => p.pet), ...(s.album ?? []).map(a => a.pet), ...(s.pals ?? []).map(p => p.card?.egg ? null : p.card?.pet).filter(Boolean)] : START)
+/** 본 적 있는 변신 */
+export const formed = s => new Set([...forms(s), ...(s.album ?? []).map(a => a.combo).filter(Boolean), ...(s.pets ?? []).map(p => combo(p)?.id).filter(Boolean)])
+/** 갈아입을 수 있는 변신 옷. 다 자란 뒤 두 주에 하나씩 열린다. 재주는 바뀌지 않는다 */
+export const forms = s => { const c = combo(s); return c ? [c.id, ...Object.values(COMBOS).map(o => o.id).filter(id => id !== c.id).slice(0, Math.max(0, Math.floor((s.days - 30) / 14)))] : [] }
+export const title = s => { if (s.stage < 3) return STAGE[s.stage]; const c = combo(s); if (c) return c.name; const j = Object.entries(s.jobs).sort((a, b) => b[1] - a[1])[0]; return j ? { fish: '꼬마 낚시꾼', thief: '꼬마 도둑', cook: '꼬마 요리사', garden: '꼬마 농부' }[j[0]] ?? JOBS2[j[0]].kid : '아직 아무것도 몰라요' }
+
+/** 저장 한 칸 한 칸이 펫 것인지 집 것인지. 바꿔 데려올 때는 펫 것만 바뀐다. create에 칸을 더하면 한쪽에 꼭 적는다 */
+export const OF_PET = ['pid', 'pet', 'name', 'lv', 'xp', 'picks', 'offer', 'jobs', 'traits', 'born', 'nature', 'fav', 'favOn', 'bond', 'petAt', 'look', 'rare', 'egg', 'hatched', 'mood', 'care', 'sulk', 'lifts', 'wait', 'shift', 'stage', 'days', 'metAt', 'grewAt', 'heart', 'deeds', 'deed', 'left', 'weak', 'healed', 'fear']
+export const OF_HOME = ['v', 'rev', 'homey', 'uid', 'pets', 'acorn', 'finds', 'decor', 'stow', 'small', 'tips', 'album', 'log', 'last', 'secs', 'petted', 'gift', 'giftOn', 'away', 'wear', 'badge', 'wants', 'spot', 'focus', 'focused', 'pouch', 'dug', 'earned', 'best', 'own', 'room', 'choreAt', 'pals', 'mail', 'mailNew', 'page', 'visit', 'guest', 'call', 'diary', 'hide', 'hidGot', 'today', 'opt', 'met', 'cured', 'dia', 'luck', 'secrets', 'forms', 'rout', 'cards', 'cardNew', 'mons', 'monN', 'bopAt', 'help', 'open']
+const rest = s => Object.fromEntries(OF_PET.map(k => [k, s[k]])), PID = v => typeof v === 'string' && /^[\w-]{1,40}$/.test(v)
+/** 번호가 없던 예전 펫은 어느 기기에서 옮겨도 같은 번호를 받는다 */
+export const pidOf = o => PID(o.pid) ? o.pid : `old-${Math.floor(+o.born) || 0}-${o.pet}`
+export const create = (pet, name, now) => ({ v: 1, pid: crypto.randomUUID(), pets: [], met: [], heart: {}, deeds: {}, deed: null, left: 0, weak: 0, healed: 0, fear: 0, mons: {}, monN: '', bopAt: 0, help: { n: 0, st: 0 }, open: 0, cards: [], cardNew: 0, cured: 0, dia: LUCK.start, luck: { n: 0, miss: 0, last: null }, secrets: {}, forms: [], stage: 0, days: 1, metAt: now, grewAt: now, rev: 2, homey: 1, small: {}, stow: [], tips: { food: 0, hide: 0, how: 1, gift: 0 }, pet: PETS[pet] ? pet : 'cat', name: String(name || '콩알').trim().slice(0, 8) || '콩알', lv: 1, xp: 0, acorn: 0, picks: 0, offer: null, jobs: {}, traits: {}, finds: {}, decor: [], album: [], log: [], born: now, last: now, secs: 0, petted: 0, wait: 20, gift: 300, giftOn: 0, away: null, ...born(now, pet), favOn: 0, bond: 0, petAt: 0, look: { coat: 0, mark: 0, collar: 1, hat: 'job', acc: 'none', suit: 'job' }, wear: [], badge: {}, wants: 0, spot: {}, focus: 0, focused: 0, rare: 0, egg: 0, hatched: 0, mood: 60, care: now, sulk: 0, lifts: [], pouch: 0, dug: 0, earned: 0, shift: 180, best: {}, own: [], room: { ...HOME }, choreAt: 0, uid: crypto.randomUUID(), pals: [], mail: [], mailNew: 0, page: 0, visit: null, guest: null, call: '', diary: [], hide: 0, hidGot: 0, today: fresh(now), opt: { ...DEF }, rout: firstRout() })
+const note = (s, now, t) => { s.log.unshift({ t: now, m: t }); s.log.length = Math.min(s.log.length, 40) }
+
+export function options(s) {
+  const o = [], own = Object.keys(s.jobs)
+  for (const k in JOBS) if (own.includes(k) ? s.jobs[k] < 3 : own.length < 2) o.push({ t: 'job', k, r: (s.jobs[k] ?? 0) + 1 })
+  for (const k in TRAITS) if ((s.traits[k] ?? 0) < 2) o.push({ t: 'trait', k, r: (s.traits[k] ?? 0) + 1 })
+  return o
+}
+const shuffle = (a, rnd) => { for (let i = a.length - 1; i > 0; i--) { const j = rnd() * (i + 1) | 0;[a[i], a[j]] = [a[j], a[i]] } return a }
+function deal(s, rnd, ev) {
+  if (s.offer) return; const J = jobDue(s); if (!J && !traitDue(s)) return; let all = options(s)
+  all = all.filter(o => J ? o.t === 'job' && (Object.keys(s.jobs).length < 2 ? o.r === 1 : o.r === 3) : o.t === 'trait'); if (all.length) { s.offer = J ? shuffle(all, rnd) : shuffle(all, rnd).slice(0, 3); ev.push({ k: 'offer', job: J ? 1 : 0 }) }
+}
+/** 오늘 처음 만난 날을 센다. 하루에 한 번, 시계를 되돌려도 늘지 않는다 */
+export function meet(s, now, rnd = Math.random) {
+  if (s.egg) return []; turn(s, now); if (s.today.met) return []; s.today.met = 1; const n = plus(s.metAt, now); if (!n) return []; const had = forms(s).length, tale = chapters(s); s.metAt = now; s.days += n; soothe(s, 15 * n); { const g = LUCK.day + (Math.floor(s.days / 7) > Math.floor((s.days - n) / 7) ? LUCK.week : 0); s.dia += g } const F = forms(s), ev = [{ k: 'day', n: s.days, plus: n }]; if (chapters(s) > tale) ev.push({ k: 'story', n: chapters(s) }); if (had && F.length > had) ev.push({ k: 'form', id: F.at(-1), name: Object.values(COMBOS).find(c => c.id === F.at(-1)).name }); note(s, now, `함께한 지 ${s.days}일째예요`); if (s.days % 2 === 0 || n > 1) { const K = known(s), l = Object.keys(PETS).filter(k => !K.has(k)); if (l.length) { const id = l[rnd() * l.length | 0]; s.met = [...s.met, id]; note(s, now, `산책길에 ${josa(PETS[id], '을', '를')} 만났어요`); ev.push({ k: 'met', id }) } } if (s.weak) { s.weak--; if (!s.weak) { s.healed = 1; s.cured++; note(s, now, HEALED); ev.push({ k: 'healed' }) } } const W = news(s, now, rnd, josa); if (W) { ev.push(W); note(s, now, W.t) } const H = lean(s); if (H) { const g = depth(s); if (H === 'just') { s.acorn += 3 * g; ev.push({ k: 'kind', h: H, a: 3 * g }) } if (H === 'sly') { const id = FOOD[rnd() * FOOD.length | 0]; s.finds[id] = (s.finds[id] ?? 0) + g; ev.push({ k: 'kind', h: H, id, a: g }) } if (H === 'warm') ev.push({ k: 'kind', h: H, a: 0 }, ...closer(s, 3 * g, now)) } deal(s, rnd, ev); return ev
+}
+/** 보고 있을 때만, 한 번에 한 단계씩 자란다 */
+function ripen(s, now, rnd, ev) {
+  if (now - s.grewAt < 6e4 && now >= s.grewAt || !ripe(s, now)) return; s.stage++; s.grewAt = now; ev.push({ k: 'grow', stage: s.stage })
+  if (s.stage === 4) { for (const k in s.jobs) s.jobs[k] = Math.max(2, s.jobs[k]); const c = combo(s); note(s, now, `${josa(c.name, '이', '가')} 됐어요!`); s.wait = 12; s.today.big = `나는 이제 ${josa(c.name, '이다', '다')}!`; ev.push({ k: 'evolve', id: c.id, name: c.name }) }
+  else { note(s, now, s.stage === 5 ? '다 자랐어요!' : `${josa(STAGE[s.stage], '이', '가')} 됐어요`); s.today.big = s.stage === 5 ? '오늘 나는 다 자랐다. 그래도 계속 여기 있을 거다.' : `나는 이제 ${josa(STAGE[s.stage], '이다', '다')}!` } deal(s, rnd, ev)
+}
+export function roll(s, rnd, now = s.last) {
+  const c = combo(s), src = [['base', 1], [seasonOf(now), 1], ...(isNight(now) ? [['moon', .8]] : []), ...Object.entries(s.jobs).map(([k, r]) => [k, 1 + r]), ...(c ? [[c.id, 3]] : [])]
+  let x = rnd() * src.reduce((a, b) => a + b[1], 0), from = src[0][0]; for (const [k, w] of src) { from = k; if ((x -= w) < 0) break }
+  const r = s.jobs[from] ?? (c?.id === from ? 3 : 1), luck = 1 + .35 * (s.traits.eye ?? 0) + (r === 3 ? .5 : 0)
+  const pool = Object.keys(FINDS).filter(k => FINDS[k][1] === from && !(FINDS[k][2] === 3 && r < 2 && from !== 'moon')).map(k => [k, WEIGHT[FINDS[k][2]] * (FINDS[k][2] > 1 ? luck : 1) * (s.finds[k] ? 1 : 1 + .5 * (s.traits.nose ?? 0))])
+  x = rnd() * pool.reduce((a, b) => a + b[1], 0); for (const [k, w] of pool) if ((x -= w) < 0) return { id: k, src: from }
+  return { id: pool[0][0], src: from }
+}
+const hours = n => n < 3600 ? `${Math.max(1, Math.round(n / 60))}분` : `${Math.floor(n / 3600)}시간${n % 3600 >= 1800 ? ' 반' : ''}`
+/** 그날 정말 있었던 일로만 펫이 일기를 쓴다 */
+export function diary(s) {
+  const T = s.today, me = s.call || '집사', L = [], P = s.nature === 'proud'
+  L.push(T.secs >= 60 ? `${josa(me, '이랑', '랑')} ${hours(T.secs)} 같이 있었다.` : '오늘은 거의 못 만났다.')
+  const M = []; if (T.big) M.push(T.big); if (T.pal) M.push(T.pal.w === 'went' ? `${T.pal.card.name}네 놀러 갔다 왔다. ${P ? '뭐, 나쁘지 않았다.' : '또 가고 싶다.'}` : `${josa(T.pal.card.name, '이', '가')} 놀러 왔다. ${P ? '내 방석은 안 빌려줬다.' : '내 방석을 빌려줬다.'}`)
+  if (T.small && LITTLE[T.small]) M.push(LITTLE[T.small][4]); if (T.trip) M.push('폰에도 다녀왔다. 주머니 속은 생각보다 아늑했다.'); if (T.best) M.push(`${josa(FINDS[T.best][0], '을', '를')} 찾은 게 제일 자랑스럽다.`); if (T.focus) M.push(`${josa(me, '이', '가')} 집중하는 동안 옆에서 조용히 있었다. 나도 잘했다.`); if (T.dug) M.push(`광산에서 ${T.dug}번 캤다. 발이 까매졌다.`); L.push(...M.slice(0, 3))
+  L.push(T.pet > 1 ? `${T.pet}번이나 쓰다듬어 줬다. ${P ? '딱히 좋진 않았다. 조금 좋았다.' : '따뜻했다.'}` : T.pet ? '한 번 쓰다듬어 줬다. 내일은 더 해 주면 좋겠다.' : P ? '쓰다듬어 주지 않았다. 흥. 하나도 안 서운하다.' : '쓰다듬어 달라고 말할 걸 그랬다.')
+  if (T.ate) L.push(T.ate === s.fav ? `${josa(FINDS[T.ate][0], '을', '를')} 줬다! 내가 제일 좋아하는 건데 어떻게 알았지.` : `${josa(FINDS[T.ate][0], '을', '를')} 얻어먹었다.`); if (T.hid) L.push('숨바꼭질도 했다. 나는 아주 잘 숨는다.')
+  L.push({ sweet: '내일도 옆에 붙어 있어야지.', slow: '졸려서 그만 쓴다.', curious: '내일은 화면 저쪽 끝을 조사할 거다.', foodie: '내일은 뭘 먹을까.', proud: '이 일기는 아무도 보지 마.' }[s.nature]); return L.join(' ')
+}
+/** 그날 일기에 붙는 그림. 누가 어떤 방에서 무엇을 들고 누구와 있었나 */
+export const sketch = s => ({ me: P.card(s), pal: s.today.pal?.card ?? null, went: s.today.pal?.w === 'went' ? 1 : 0, item: s.today.best ?? s.today.ate, room: { ...s.room }, joy: s.today.pet > 1 || s.today.pal ? 1 : 0 })
+function pic(p) { const me = washed(p?.me), I = p?.item; return me ? { me, pal: washed(p.pal), went: p.went ? 1 : 0, item: typeof I === 'string' && Object.hasOwn(FINDS, I) ? I : null, room: pure(p.room), joy: p.joy ? 1 : 0 } : null }
+function turn(s, now) { if (s.today.day === day(now)) return; if (s.today.secs >= 60) { s.page = 1; s.diary = s.diary.filter(d => d.day !== s.today.day || d.name !== s.name); s.diary.unshift({ day: s.today.day, name: s.name, m: diary(s), p: sketch(s) }); s.diary.length = Math.min(s.diary.length, 60); for (const d of s.diary.slice(20)) delete d.p } s.today = fresh(now) }
+/** 켜 두기만 해도 쌓이는 것은 하루 이만큼까지. 그 뒤로는 물건만 모이고, 귀한 것과 처음 보는 것은 언제나 쳐 준다 */
+export const AUTO = 60, GIFTS1 = 8
+function find(s, now, rnd, ev) {
+  const f = roll(s, rnd, now), I = FINDS[f.id], fresh = !s.finds[f.id]
+  s.finds[f.id] = (s.finds[f.id] ?? 0) + 1; s.today.finds++; if (s.hide) s.hidGot++; if (!s.today.best || I[2] > FINDS[s.today.best][2]) s.today.best = f.id; const a0 = VALUE[I[2]] + (s.traits.save ?? 0) + (new Date(now).getHours() >= 18 ? 2 * (s.traits.leave ?? 0) : 0) + (fresh ? 5 : 0), a = a0 && (fresh || I[2] > 1 || (s.today.auto ?? 0) < AUTO) ? a0 : 0; if (I[2] < 2) s.today.auto = (s.today.auto ?? 0) + a; s.acorn += a; const two = I[2] < 3 && s.traits.twin && rnd() < .12 * s.traits.twin ? 1 : 0; s.finds[f.id] += two
+  if (fresh || I[2] > 2) note(s, now, `${josa(I[0], '을', '를')} ${fresh ? '처음 찾았어요' : '또 찾았어요'}`)
+  ev.push({ k: 'find', ...f, fresh, a, ...(two && { two }) }); if (!s.tips.food && FOOD.includes(f.id) && s.finds[f.id] > 1) { s.tips.food = 1; ev.push({ k: 'tip', id: 'food' }) }
+}
+/** 오늘의 작은 일. 덜 겪은 것부터, 가진 재주와 놓은 물건에 맞춰 하나만 생긴다. */
+export const littles = (s, now) => Object.keys(LITTLE).filter(k => { const n = LITTLE[k][0], h = new Date(now).getHours(); if (LITTLE[k][5] && h >= 6 && h < 17) return false; return !n || s.jobs[n] || s.decor.includes(n) && !s.stow.includes(n) })
+function little(s, now, rnd, ev) {
+  if (s.today.small) return; const l = littles(s, now), m = Math.min(...l.map(k => s.small[k] ?? 0)), c = l.filter(k => (s.small[k] ?? 0) === m), own = c.filter(k => LITTLE[k][0]), p = own.length && rnd() < .6 ? own : c, id = p[rnd() * p.length | 0]
+  const fresh = !s.small[id]; s.small[id] = (s.small[id] ?? 0) + 1; s.today.small = id; note(s, now, LITTLE[id][2]); ev.push({ k: 'small', id, fresh })
+}
+/** 폰을 닫아 둔 동안의 산책. 20분에 하나, 열두 개까지 가방에 담아 온다. */
+export function stroll(s, now, rnd = Math.random) {
+  const sec = (now - s.last) / 1000; if (sec < 0) { s.last = now; return { ev: [], bag: [] } } const ev = away(s, sec, now, rnd), bag = []; s.away = null
+  const nap = s.traits.nap ?? 0; for (let i = Math.min(12, Math.floor(sec / (1200 - 200 * nap))); i > 0; i--) { const e = []; find(s, now, rnd, e); bag.push(e.find(x => x.k === 'find')); ev.push(...e.filter(x => x.k !== 'find')) } if (sec > 1200) little(s, now, rnd, ev); return { ev: ev.filter(e => e.k !== 'back'), bag, sec }
+}
+/** 꺼져 있던 동안. 최대 10시간까지만 쳐 준다. */
+export function away(s, sec, now, rnd = Math.random) {
+  if (s.egg) { s.egg = Math.max(1, s.egg - sec); s.last = now; return [] }
+  const ev = []
+  if (sec > 1800) { s.away = { sec: Math.round(sec) }; note(s, now, `${josa(s.name, '이', '가')} 푹 자고 일어났어요`); ev.push({ k: 'back' }) }
+  fade(s, sec, true); turn(s, now); s.last = now; ev.push(...P.social(s, now, 999, rnd)); return ev
+}
+/** 1초쯤마다 부른다. idle: 사람이 손을 뗀 지 몇 초인지 */
+export function tick(s, now, idle = 0, rnd = Math.random) {
+  const sec = (now - s.last) / 1000; if (sec < 0) { s.last = now; return [] } if (sec > 120) return away(s, sec, now, rnd)
+  if (s.egg) { s.last = now; s.egg = Math.max(0, s.egg - sec); return s.egg ? [] : hatch(s, now) }
+  const ev = [], sleep = idle > 300; fade(s, sec * (s.opt.duty ? 1 : .5), sleep); s.last = now; s.secs += sec
+  turn(s, now)
+  s.today.secs += sec; if (!sleep && !s.hide) { if (idle < 60) s.today.near += sec; if (s.today.near >= 600) ev.push(...meet(s, now, rnd)); if (idle < 60 && !s.visit && !s.focus) ripen(s, now, rnd, ev); deal(s, rnd, ev) }
+  if (s.focus) for (const p of s.pals) if (p.fo > now && P.online(p, now)) (s.today.fw ??= {})[p.id] = (s.today.fw[p.id] ?? 0) + sec
+  if (s.focus && now >= s.focus) { const W = s.pals.find(p => s.today.fw?.[p.id] >= 300), b = W && (s.today.duo ?? 0) < 4 ? 6 : 0; s.today.fw = {}; if (W) { s.today.duo = (s.today.duo ?? 0) + 1; s.acorn += b; ev.push({ k: 'duo', name: W.name, a: b }); note(s, now, `${josa(W.name, '과', '와')} 같이 집중했어요`) } s.focus = 0; s.focused++; const a = s.today.focus++ < 4 ? 8 : 0; s.acorn += a; note(s, now, '같이 집중했어요'); ev.push({ k: 'focus', a }) }
+  const so = P.social(s, now, idle, rnd), hf = so.find(e => e.k === 'homefrom'); ev.push(...so); if (hf && (!s.deeds.steal || rnd() < .7)) { if (!s.deeds.steal && !s.deed && s.stage > 0) s.deed = { id: 'steal', f: hf.name }; else happen(s, 'trip', hf.name, rnd) }
+  if (!sleep && !s.hide && !s.visit && !s.focus && s.tips.how > 8 && !s.today.deed && s.today.near >= 1200 && rnd() < sec / 900) { s.today.deed = 1; happen(s, 'home', '', rnd) }
+  if (sleep) { const n = s.traits.nap ?? 0; if (n && (s.wait -= sec * .25 * n) <= 0) { s.wait = 150 + rnd() * 120; find(s, now, rnd, ev) } return ev } ev.push(...settle(s, now), ...secrets(s, now), ...cards(s, now))
+  if ((s.wait -= sec) <= 0) {
+    s.wait = (s.secs < 3600 ? 45 + rnd() * 50 : 150 + rnd() * 120) * (1 - .15 * (s.traits.quick ?? 0)) * (isNight(now) ? 1 - .15 * (s.traits.owl ?? 0) : 1); find(s, now, rnd, ev)
+  }
+  if (canMine(s) && (s.shift -= sec * (1 + .15 * (s.traits.busy ?? 0))) <= 0) { s.shift = shift(s, now, rnd); const f = dig(s, rnd); if (f.fresh) note(s, now, `${josa(FINDS[f.id][0], '을', '를')} 처음 캤어요`); ev.push(f); if (s.pouch >= MINE.bring) ev.push({ k: 'bag' }) }
+  if (s.hide) return ev
+  if (s.today.secs >= s.today.at) little(s, now, rnd, ev)
+  if (s.giftOn > 0) { if ((s.giftOn -= sec) <= 0) { s.giftOn = 0; ev.push({ k: 'giftoff' }) } } else if ((s.gift -= sec) <= 0) { s.gift = 420 + rnd() * 420; s.giftOn = 120; ev.push({ k: 'gift' }) }
+  return ev
+}
+/** 재주 둘로는 구할 수 없는 간식을 좋아하면 영영 못 찾는다. 배운 것 안에서 다시 고른다. */
+function refav(s) { if (s.favOn || Object.keys(s.jobs).length < 2 || s.jobs[FINDS[s.fav][1]] || s.finds[s.fav] > 1) return; const l = [...EASY, ...EASY3].filter(k => s.jobs[FINDS[k][1]]); if (l.length) s.fav = l[from(s.born, 'f') % l.length] }
+export function pick(s, i, now, rnd = Math.random) {
+  const o = s.offer?.[i]; if (!o) return []; const bag = o.t === 'job' ? s.jobs : s.traits, I = (o.t === 'job' ? JOBS : TRAITS)[o.k]
+  bag[o.k] = o.r; refav(s); s.offer = null; note(s, now, `${josa(I.name, '을', '를')} ${o.r > 1 ? '더 익혔어요' : '배웠어요'}`); const ev = [{ k: 'learn', t: o.t, id: o.k, r: o.r }]
+  if (o.t === 'job' && o.r === 1) s.wait = Math.min(s.wait, 8)
+  if (o.t === 'job' && s.stage === 2) { s.stage = 3; s.grewAt = now; s.today.big = `나는 이제 ${josa(title(s), '이다', '다')}!`; ev.push({ k: 'grow', stage: 3, name: title(s) }) } deal(s, rnd, ev); return ev
+}
+export function takeGift(s, now, rnd = Math.random) { if (!s.giftOn) return []; s.giftOn = 0; s.today.gift++; const a = s.today.gift > GIFTS1 ? 1 : 5; s.acorn += a; const ev = [{ k: 'got', a }, ...closer(s, 2, now)]; return ev }
+export function buy(s, id, now) { const w = Object.hasOwn(WEAR, id) && WEAR[id]; if (w) { if (!w.c || s.wear.includes(id) || s.acorn < w.c) return []; s.acorn -= w.c; s.wear.push(id); s.look[w.s] = id; s.today.dress++; note(s, now, `${josa(w.name, '을', '를')} 마련했어요`); return [{ k: 'wear', id }] } const D = Object.hasOwn(DECOR, id) && DECOR[id]; if (!D || s.decor.includes(id) || s.acorn < D.c) return []; s.acorn -= D.c; s.decor.push(id); note(s, now, `${josa(D.name, '을', '를')} 놓았어요`); return [{ k: 'decor', id }] }
+/** 간식 사기: 도감에 있는 것만 */
+export function snack(s, id) { if (!Object.hasOwn(SNACK, id) || !s.finds[id] && !BASIC.includes(id) || s.acorn < SNACK[id]) return []; s.acorn -= SNACK[id]; s.finds[id] = (s.finds[id] ?? 1) + 1; return [{ k: 'snack', id }] }
+export function stow(s, id) { if (!s.decor.includes(id)) return []; s.stow = s.stow.includes(id) ? s.stow.filter(k => k !== id) : [...s.stow, id]; return [] }
+/** 알. 누가 태어날지는 이때 정해지고 깰 때 드러난다 */
+export function lay(name, album, now, rnd = Math.random) { const k = Object.keys(PETS), s = create(k[Math.min(k.length - 1, Math.floor(rnd() * k.length))], name, now); s.rare = rollRare(album, rnd); s.egg = EGG; s.hatched = 1; s.days = 0; if (s.rare) s.look.coat = 9 + s.rare; return s }
+export const first = (pet, name, now, rnd) => pet === 'egg' ? lay(name, [], now, rnd) : create(pet, name, now)
+function hatch(s, now) { s.egg = 0; s.born = s.care = s.metAt = s.grewAt = now; s.days = 1; s.today = fresh(now); note(s, now, `${josa(s.name, '이', '가')} 알에서 태어났어요`); return [{ k: 'hatch', rare: s.rare }] }
+export function warm(s, now) { s.egg = Math.max(0, s.egg - 10); return s.egg ? [{ k: 'egg' }] : hatch(s, now) }
+export const grown = s => !s.egg && s.stage === 5, canLeave = grown
+/** 다 키운 펫은 앨범에 남기고 새 펫을 들인다. 도감·도토리·꾸미기는 이어진다. */
+/** stay: 지금 펫은 집에서 쉬고 새 아이도 같이 산다. 아니면 두고 온다 */
+export function graduate(s, pet, name, now, rnd = Math.random, stay = 0) {
+  if (stay && housed(s) >= ROOM_FOR) return null
+  if (!canLeave(s) || pet !== 'egg' && !Object.hasOwn(PETS, pet)) return null; const card = { pet: s.pet, name: s.name, combo: combo(s)?.id ?? null, lv: s.lv, days: s.days, born: s.born, to: now, look: { ...s.look }, nature: s.nature, rare: s.rare, egg: s.hatched, pets: s.petted, fav: s.favOn ? FINDS[s.fav][0] : '' }
+  const n = pet === 'egg' ? lay(name, [...s.album, card], now, rnd) : create(pet, name, now); n.album = stay ? s.album : [...s.album, card]
+  for (const k of ['acorn', 'finds', 'decor', 'opt', 'petted', 'secs', 'today', 'log', 'call', 'diary', 'small', 'stow', 'tips', 'wear', 'badge', 'wants', 'spot', 'focused', 'pouch', 'dug', 'earned', 'best', 'own', 'room', 'uid', 'pals', 'mail', 'mailNew', 'page', 'met', 'cured', 'dia', 'luck', 'secrets', 'forms', 'rout', 'cards', 'cardNew', 'mons', 'monN', 'bopAt', 'help', 'open']) n[k] = s[k]
+  n.pets = [...s.pets, { ...rest(s), left: stay ? 0 : now }] // 떠난 펫도 통째로 남겨 둔다. 다시 데려올 수 있게
+  note(n, now, stay ? `${josa(s.name, '과', '와')} ${josa(n.name, '이', '가')} 같이 살아요` : `${josa(s.name, '을', '를')} 두고 ${josa(n.name, '을', '를')} 데려왔어요`); return n
+}
+/** 집에 있는 다른 펫과 바꾸기. 집 것은 그대로고, 쉬던 펫은 서운해하지 않는다 */
+export function swap(s, pid, now) {
+  const i = s.pets.findIndex(q => q.pid === pid); if (i < 0 || s.egg || s.visit || s.focus) return []; const old = { ...rest(s), left: 0 }, q = s.pets[i], w = ache(s, q, now)
+  s.pets = s.pets.map((p, j) => j === i ? old : p); Object.assign(s, q, { care: now, sulk: 0, lifts: [], left: 0, weak: Math.max(q.weak ?? 0, w > 0 ? w * 2 : 0) }); if (w >= 0) s.mood = Math.min(s.mood, 70 - 15 * w); note(s, now, w >= 0 ? `${josa(s.name, '을', '를')} 다시 데려왔어요` : `${josa(s.name, '이', '가')} 놀러 나왔어요`); return [{ k: 'swap', old: old.pid, w }]
+}
+const closer = (s, n, now) => { const a = bondLv(s); s.bond += n; const b = bondLv(s); if (b > a) { note(s, now, `더 친해졌어요: ${BOND[b][1]}`); return [{ k: 'bond', lv: b }] } return [] }
+/** 뽑기 한 번. 받은 소품은 주머니에 넣어 둔다 */
+export const pots = s => pool(s, DECOR, WEAR, ROOM)
+export function luck(s, now, rnd = Math.random) { const L = pots(s); if (s.dia < LUCK.cost || !L.length) return []; const [t, id, g] = draw(L, s.luck.miss, rnd), [p, r] = id.split('.'), name = t === 'decor' ? DECOR[id].name : t === 'wear' ? WEAR[id].name : ROOM[p][r][0]; s.dia -= LUCK.cost; if (t === 'decor') { s.decor.push(id); s.stow.push(id) } if (t === 'wear') s.wear.push(id); if (t === 'room') s.own.push(id); s.luck = { n: s.luck.n + 1, miss: g === 3 ? 0 : s.luck.miss + 1, last: { t, id, g, name } }; note(s, now, `뽑기에서 ${josa(name, '이', '가')} 나왔어요`); return [{ k: 'luck', t, id, g, name }] }
+/** 함께한 순간이 카드로 남는다 */
+export const cards = (s, now) => { const e = snap(s, now, { combo: combo(s), bond: bondLv(s), lean: lean(s), season: seasonOf(now), hour: new Date(now).getHours(), home: housed(s), dish: dishes(s) }); if (e.length) note(s, now, `카드 「${cardOf(e[0].id).n}」${e[0].n > 1 ? ` 말고도 ${e[0].n - 1}장이` : josa(cardOf(e[0].id).n, '이', '가').slice(-1)} 생겼어요`); return e }
+/** 숨은 것을 찾았나 */
+function secrets(s, now) { return found(s, now, { full: FULL(s) }).map(k => { const c = SECRETS[k]; s.secrets[k] = now; s.dia += 5; if (c.wear && !s.wear.includes(c.wear)) s.wear.push(c.wear); if (c.form && !s.forms.includes(c.form)) s.forms.push(c.form); note(s, now, `비밀 「${c.name}」을 찾았어요`); return { k: 'secret', id: k } }) }
+/** 펫이 저지른 일에 집사가 답한다. id가 다르면(이미 답했으면) 아무 일도 없다 */
+export function deed(s, id, i, now) { const e = answer(s, String(id), Number(i)); if (!e) return []; e.t = words(e.t, e.f, josa); note(s, now, e.t.slice(0, 78)); if (e.up) note(s, now, `${josa(s.name, '은', '는')} ${HEART[e.up].name}로 자라고 있어요`); return [e] }
+/** 내 루틴: 했다·조금 뒤에·오늘은 넘기기 */
+export function routine(s, id, how, now) { turn(s, now); const e = rtMark(s, String(id), how, now); if (!e) return []; s.acorn += e.a; return [e, ...(e.a ? closer(s, 2, now) : [])] }
+/** 쓰다듬기. 친해지는 건 3분에 한 번만 센다. */
+export function stroke(s, now) { s.petted++; s.today.pet++; const ok = now - s.petAt >= 180e3 || now < s.petAt; if (ok) s.petAt = now; return [{ k: 'heart' }, ...(ok ? closer(s, 2 + (s.traits.warm ?? 0), now) : [])] }
+export function feed(s, id, now) {
+  if (!FOOD.includes(id) || !(s.finds[id] > 1)) return []; if (s.today.fed >= FULL(s)) return [{ k: 'full' }]
+  s.finds[id]--; s.today.fed++; const fav = id === s.fav; if (!s.today.ate || fav) s.today.ate = id; const by = s.today.by?.[id] ?? '', dish = Object.hasOwn(DISHES, id); if (by) delete s.today.by[id]; const first = fav && !s.favOn; if (first) { s.favOn = 1; note(s, now, `제일 좋아하는 건 ${josa(FINDS[id][0], '이었어요', '였어요')}`) }
+  if (dish) s.mood = Math.min(100, s.mood + 8); return [{ k: 'eat', id, fav, first, by, dish }, ...closer(s, fav ? 8 : dish ? 5 : 3, now)]
+}
+/** 오늘의 부탁 셋. 날마다 다르고, 할 수 있는 것만 부탁한다 */
+export function wants(s) { const T = s.today; if (!T.want) { const food = FOOD.some(k => s.finds[k] > 1), l = Object.keys(WANTS).filter(k => isOpen(s, { chore: 'job', dress: 'deco.fur', went: 'pals' }[k] ?? k)).filter(k => !WANTS[k][3] || WANTS[k][3](s, food)); T.want = l.sort((a, b) => from(s.born, T.day + a) - from(s.born, T.day + b)).slice(0, 3) } return T.want }
+/** 들어준 부탁과 새 배지를 챙긴다 */
+export function settle(s, now) {
+  const ev = [], T = s.today; for (const id of wants(s)) if (!T.paid.includes(id) && WANTS[id][2](T) >= WANTS[id][1]) { T.paid.push(id); s.wants++; const all = T.paid.length === 3, a = 10 + (all ? 20 : 0); s.acorn += a; if (all) note(s, now, '오늘의 부탁을 다 들어줬어요'); ev.push({ k: 'want', id, a, all }) }
+  const X = { combo: combo(s), bond: bondLv(s) }, l = Object.keys(BADGES).filter(k => !s.badge[k] && BADGES[k].f(s, X) >= BADGES[k].to); let a = 0
+  for (const k of l) { const b = BADGES[k]; s.badge[k] = now; a += b.a; if (b.w && !s.wear.includes(b.w)) s.wear.push(b.w); note(s, now, `배지 「${b.name}」${josa(b.name, '을', '를').slice(b.name.length)} 받았어요`) } if (l.length) { s.acorn += a; ev.push({ k: 'badge', ids: l, a }) } return ev
+}
+/** 같이 집중하기. 0이면 그만둔다 */
+export function focus(s, min, now, id) { s.today.fw = {}; if (min === 'join') { const p = s.pals.find(p => p.id === id), l = p && P.online(p, now) ? p.fo - now : 0; if (!(l > 6e4 && l <= 50 * 6e4) || s.focus) return []; s.focus = p.fo; return [{ k: 'focusOn', min: Math.ceil(l / 6e4), name: p.name }] } s.focus = [15, 25, 50].includes(min) ? now + min * 6e4 : 0; return s.focus ? [{ k: 'focusOn', min }] : [] }
+/** 화면에서 논 것: 들어 올리기, 공 던지기 */
+export function did(s, k) { if (k === 'lift' || k === 'ball') s.today[k]++; return [] }
+const PLACES = k => Object.hasOwn(DECOR, k) || Object.hasOwn(JOBS, k) || k === 'mine'
+export function spot(s, k, v) { if (k === null) s.spot = {}; else if (PLACES(k) && typeof v === 'number' && v >= 0 && v <= 1) s.spot[k] = Math.round(v * 1e4) / 1e4; return [] }
+export const setOpt = (s, k, v) => { if (Object.hasOwn(OPTS, k) && OPTS[k].includes(v)) s.opt[k] = v }
+export const setLook = (s, k, v) => { if (k === 'suit') { if (v === 'job' || v === 'none' || typeof v === 'string' && Object.hasOwn(HIDDEN, v) && s.forms?.includes(v) || typeof v === 'string' && forms(s).includes(v)) s.look.suit = v; return } if (k === 'hat' || k === 'acc') { if (v === 'none' || k === 'hat' && v === 'job' || s.wear.includes(v) && WEAR[v].s === k) s.look[k] = v; return } const L = { coat: COATS, mark: MARKS, collar: COLLARS }; if (Object.hasOwn(L, k) && Number.isInteger(v) && v >= 0 && (v < L[k].length || k === 'coat' && s.rare > 0 && v === 9 + s.rare)) s.look[k] = v }
+/** 숨기. until: 다시 나올 시각, 부를 때까지면 Infinity 대신 아주 먼 때 */
+export const FAR = 8.64e15, LOOKS = ['coat', 'mark', 'collar', 'hat', 'acc', 'suit']
+/** 처음 안내. 1 누르기, 2 들기, 3 방 열기, 4 간식 주기, 9 끝. 시킨 것을 해 보면 다음으로 간다 */
+export function how(s, n, a = []) {
+  const k = s.tips.how; if (s.egg || k > 8 && n !== 'how') return []; const to = n === 'how' ? [1, 4, 9].includes(a[0]) && (a[0] !== 4 || k === 3) ? a[0] : 0 : { 1: n === 'stroke' && 2, 2: n === 'did' && a[0] === 'lift' && 3, 4: n === 'feed' && 9 }[k]
+  if (!to || to === k) return []; s.tips.how = to; if (to > 1 && to < 9 && !FOOD.some(f => s.finds[f] > 1)) { s.finds.rice = Math.max(1, s.finds.rice | 0) + 1; s.tips.food = 1 }
+  if (to < 9 || n === 'how') return []; const g = s.tips.gift ? 0 : 20; s.tips.gift = 1; s.acorn += g; return [{ k: 'howdone', g }]
+}
+export function hide(s, until, now) { if (!(until > now)) return []; if (!s.hide) { s.hidGot = 0; s.today.hid++ } s.hide = Math.min(until, FAR); s.giftOn = 0; const tip = s.tips.hide < 2; if (tip) s.tips.hide++; return [{ k: 'hide', tip }] }
+export function show(s) { if (!s.hide) return []; s.hide = 0; const n = s.hidGot; s.hidGot = 0; return [{ k: 'show', n }] }
+const grew = o => Number.isInteger(o.stage) ? null : legacy(o)
+export const load = o => { if (!o || o.v !== 1 || !PETS[o.pet] || typeof o.lv !== 'number') return null; const b = create(o.pet, o.name, o.born ?? 0); const s = { ...b, ...o, ...grew(o), open: o.open === 0 ? 0 : 1, rev: 2, pid: pidOf(o), pets: (Array.isArray(o.pets) ? o.pets : []).filter(q => PETS[q?.pet]).map(q => ({ ...rest(create(q.pet, q.name, q.born ?? 0)), ...q, ...grew({ last: o.last, ...q }), pid: pidOf(q) })), lifts: [], care: o.care ?? o.last ?? 0,  uid: o.uid ?? b.uid, pals: Array.isArray(o.pals) ? o.pals : [], mail: Array.isArray(o.mail) ? o.mail : [], small: { ...o.small }, stow: Array.isArray(o.stow) ? o.stow : [], tips: { ...b.tips, how: 9, ...o.tips }, opt: { ...b.opt, ...o.opt }, spot: { ...o.spot }, best: { ...o.best }, own: [...(o.own ?? [])], room: { ...b.room, ...o.room }, badge: { ...o.badge }, rout: Array.isArray(o.rout) ? o.rout : b.rout, cards: Array.isArray(o.cards) ? o.cards : [], today: { ...b.today, ...o.today, rt: { ...o.today?.rt }, paid: [...(o.today?.paid ?? [])] }, look: { ...b.look, ...o.look } }; if (s.picks) { s.acorn += 25 * Math.min(99, s.picks); s.picks = 0; s.offer = null } if (!o.homey) furnish(s); if (o.rev !== 2) s.bond = rebond(s.bond); if (EASY.includes(s.fav) && s.jobs && s.finds) refav(s); return s }
+/** 다른 기기에서 온 펫. 아는 칸만, 맞는 값만 옮겨 담는다. */
+export function clean(o) {
+  const s = load(o); if (!s) return null; const num = (v, a, b, d = 0) => typeof v === 'number' && v >= a && v <= b ? v : d, str = (v, n) => typeof v === 'string' ? v.slice(0, n) : '', has = Object.hasOwn, b = create(o.pet, str(o.name, 8), num(o.born, 0, FAR)), T = 1e9
+  const map = (x, L, m) => Object.fromEntries(Object.entries(x ?? {}).filter(([k, v]) => has(L, k) && Number.isInteger(v) && v > 0 && v <= m)), arr = (x, n) => Array.isArray(x) ? x.slice(0, n) : []
+  for (const k of ['acorn', 'bond', 'petted', 'secs', 'xp']) b[k] = num(s[k], 0, T); b.lv = Math.floor(num(s.lv, 1, 999, 1)); b.stage = Math.floor(num(s.stage, 0, 5, 3)); b.days = Math.floor(num(s.days, 0, 9999, 1)); b.metAt = num(s.metAt, 0, FAR); b.grewAt = num(s.grewAt, 0, FAR); b.wait = num(s.wait, 0, 999, 60); b.gift = num(s.gift, 0, 999, 300); b.petAt = num(s.petAt, 0, FAR); b.favOn = s.favOn ? 1 : 0
+  b.jobs = Object.fromEntries(Object.entries(map(s.jobs, JOBS, 3)).slice(0, 2)); b.traits = map(s.traits, TRAITS, 2); if (b.stage > 3 && !combo(b)) b.stage = 3; if (b.stage < 3) b.jobs = {}; b.finds = map(s.finds, FINDS, T); b.decor = [...new Set(arr(s.decor, 60))].filter(k => has(DECOR, k)); b.stow = [...new Set(arr(s.stow, 60))].filter(k => b.decor.includes(k)); b.small = map(s.small, LITTLE, T); b.tips = { food: s.tips.food ? 1 : 0, hide: num(s.tips.hide, 0, 9), how: num(s.tips.how, 1, 9, 9), gift: s.tips.gift ? 1 : 0 }; b.nature = has(NATURES, s.nature) ? s.nature : b.nature; b.fav = FOOD.includes(s.fav) ? s.fav : b.fav; b.call = str(s.call, 8)
+  b.pouch = Math.floor(num(s.pouch, 0, MINE.full, 0)); b.dug = Math.floor(num(s.dug, 0, T, 0)); b.earned = Math.floor(num(s.earned, 0, T, 0)); b.shift = num(s.shift, 0, 900, 180); for (const k of ['bread', 'lunch']) if (num(s.best?.[k], 1, 20, 0)) b.best[k] = Math.floor(s.best[k]); cleanRoom(b, s); P.cleanPals(b, s, washed, GIFTS, goodSecret)
+  b.rare = Math.floor(num(s.rare, 0, 3, 0)); b.egg = num(s.egg, 0, EGG, 0); b.hatched = s.hatched ? 1 : 0; b.mood = num(s.mood, 0, 100, 60); b.care = num(s.care, 0, FAR, b.last); b.sulk = num(s.sulk, 0, FAR, 0)
+  b.forms = [...new Set(arr(s.forms, 20))].filter(k => typeof k === 'string' && has(HIDDEN, k)); b.secrets = Object.fromEntries(Object.entries(s.secrets ?? {}).filter(([k, v]) => has(SECRETS, k) && num(v, 1, FAR))); b.dia = Math.floor(num(s.dia, 0, 1e6, LUCK.start)); b.cured = Math.floor(num(s.cured, 0, 9999, 0)); { const q = s.luck?.last, ok = q && ['decor', 'wear', 'room'].includes(q.t) && typeof q.id === 'string' && (q.t === 'decor' ? has(DECOR, q.id) : q.t === 'wear' ? has(WEAR, q.id) : has(ROOM, q.id.split('.')[0]) && has(ROOM[q.id.split('.')[0]], q.id.split('.')[1] ?? '')); b.luck = { n: Math.floor(num(s.luck?.n, 0, 1e6, 0)), miss: Math.floor(num(s.luck?.miss, 0, 99, 0)), last: ok ? { t: q.t, id: q.id, g: num(q.g, 0, 3), name: str(q.name, 20) } : null } } b.wear = [...new Set(arr(s.wear, 60))].filter(k => has(WEAR, k)); b.badge = Object.fromEntries(Object.entries(s.badge).filter(([k, v]) => has(BADGES, k) && num(v, 1, FAR))); b.focused = Math.floor(num(s.focused, 0, T)); b.focus = num(s.focus, 0, FAR); b.wants = Math.floor(num(s.wants, 0, T)); for (const k in s.spot) spot(b, k, s.spot[k]); for (const k of LOOKS) setLook(b, k, s.look?.[k]); for (const k in OPTS) setOpt(b, k, s.opt[k]); b.offer = null
+  const of = arr(s.offer, 9), okk = options(b); if (of.length && of.every(q => okk.some(p => p.t === q?.t && p.k === q.k && p.r === q.r))) b.offer = of.map(q => ({ t: q.t, k: q.k, r: q.r }))
+  b.log = arr(s.log, 40).map(l => ({ t: num(l?.t, 0, FAR), m: str(l?.m, 80) })); b.page = s.page ? 1 : 0; b.diary = arr(s.diary, 60).map((d, i) => { const p = i < 20 && d?.p ? pic(d.p) : null; return { day: str(d?.day, 10), name: str(d?.name, 8), m: str(d?.m, 600), ...(p && { p }) } }).filter(d => /^\d+-\d+-\d+$/.test(d.day))
+  b.album = (Array.isArray(s.album) ? s.album.slice(-200) : []).filter(x => has(PETS, x?.pet) && (x.combo === null || Object.values(COMBOS).some(c => c.id === x.combo))).map(x => { const q = { rare: Math.floor(num(x.rare, 0, 3, 0)), wear: Object.keys(WEAR), look: { coat: 0, mark: 0, collar: 1, hat: 'job', acc: 'none', suit: 'job' } }; for (const k of LOOKS) setLook(q, k, x.look?.[k]); return { pet: x.pet, name: str(x.name, 8), combo: x.combo, lv: num(x.lv, 1, 999, 1), days: Math.floor(num(x.days, 0, 9999, 0)), born: num(x.born, 0, FAR), to: num(x.to, 0, FAR), look: q.look, rare: q.rare, egg: x.egg ? 1 : 0, pets: Math.floor(num(x.pets, 0, T, 0)), fav: str(x.fav, 12), nature: has(NATURES, x.nature) ? x.nature : 'sweet' } })
+  const t = s.today; b.today = { bop: num(t.bop, 0, 999), help: t.help ? 1 : 0, auto: num(t.auto, 0, 9999), deco: t.deco ? 1 : 0, duo: num(t.duo, 0, 99), by: Object.fromEntries(Object.entries(t.by ?? {}).filter(([k, v]) => has(DISHES, k) && typeof v === 'string').map(([k, v]) => [k, v.slice(0, 8)])), day: str(t.day, 10), met: t.met ? 1 : 0, near: num(t.near, 0, 86400), finds: num(t.finds, 0, T), secs: num(t.secs, 0, T), pet: num(t.pet, 0, T), fed: num(t.fed, 0, 99), ate: has(FINDS, t.ate ?? '') ? t.ate : null, best: has(FINDS, t.best ?? '') ? t.best : null, big: t.big ? str(t.big, 40) : null, hid: num(t.hid, 0, T), small: has(LITTLE, t.small ?? '') ? t.small : null, at: num(t.at, 0, 86400, 1800), gift: num(t.gift, 0, T), lift: num(t.lift, 0, T), ball: num(t.ball, 0, T), dress: num(t.dress, 0, T), focus: num(t.focus, 0, T), dug: num(t.dug, 0, T), earn: num(t.earn, 0, 60), chore: num(t.chore, 0, T), went: num(t.went, 0, T), came: num(t.came, 0, T), alone: num(t.alone, 0, T), pal: washed(t.pal?.card) ? { w: t.pal.w === 'went' ? 'went' : 'came', card: washed(t.pal.card) } : null, trip: t.trip ? 1 : 0, deed: t.deed ? 1 : 0, want: Array.isArray(t.want) && t.want.length === 3 && t.want.every(k => has(WANTS, k)) ? [...new Set(t.want)] : null, paid: [...new Set(arr(t.paid, 3))].filter(k => has(WANTS, k)) }; b.last = num(s.last, 0, FAR); cleanRout(b, s); b.healed = s.healed ? 1 : 0; cleanMon(b, s); cleanHelp(b, s); b.open = s.open === 0 ? 0 : 1
+  { const id = v => typeof v === 'string' && (v === 'job' || v === 'none' || has(WEAR, v) || has(HIDDEN, v) || Object.values(COMBOS).some(c => c.id === v)), n = (v, m) => Number.isInteger(v) && v >= 0 && v < m ? v : 0; cleanCards(b, s, { pet: k => typeof k === 'string' && has(PETS, k), jobs: j => Object.fromEntries(Object.entries(map(j, JOBS, 3)).slice(0, 2)), look: k => { const a = arr(k, 6); return [n(a[0], COATS.length + 3), n(a[1], MARKS.length), n(a[2], COLLARS.length), id(a[3]) ? a[3] : 'job', id(a[4]) && a[4] !== 'job' ? a[4] : 'none', id(a[5]) ? a[5] : 'job'] } }) }
+  cleanDeeds(b, s); b.left = s.left === undefined ? -1 : num(s.left, -1, FAR, -1); b.weak = Math.floor(num(s.weak, 0, 6, 0)); b.met = [...new Set(arr(s.met, 200))].filter(k => typeof k === 'string' && has(PETS, k)); b.pid = s.pid; const seen = new Set([b.pid]); b.pets = s.pets.slice(-60).map(q => { const c = clean({ ...rest(q), v: 1, rev: 2, homey: 1, wear: b.wear, badge: b.badge, finds: b.finds, forms: b.forms }); return c && rest(c) }).filter(q => q && !seen.has(q.pid) && seen.add(q.pid)); return b
+}
+
+/** 친구에게 줄 수 있는 것: 찾은 것과 요리, 그리고 도토리로 사는 가구(d:이름) */
+export const GIFTS = { ...FINDS }; for (const k in DECOR) if (DECOR[k].c) { GIFTS['d:' + k] = [DECOR[k].name, 'shop', 0]; P.PRICE['d:' + k] = DECOR[k].c }
+export const canGive = P.canGive, SAME = P.SAME
+export const cook = (s, a, b, q, now) => { turn(s, now); const e = cook1(s, a, b, q); if (e[0]?.fresh) note(s, now, `처음으로 ${josa(FINDS[e[0].id][0], '을', '를')} 만들었어요`); return e }
+/** 친구 펫의 모습. 이름과 겉모습 말고는 아무것도 받지 않는다 */
+export function washed(c) { if (!c || !Object.hasOwn(PETS, c.pet ?? '')) return null; const q = { rare: [1, 2, 3].includes(c.rare) ? c.rare : 0, forms: Object.keys(HIDDEN), wear: Object.keys(WEAR), look: { coat: 0, mark: 0, collar: 1, hat: 'job', acc: 'none', suit: 'job' } }; for (const k of LOOKS) setLook(q, k, c.look?.[k]); const jobs = Object.fromEntries(Object.entries(c.jobs ?? {}).filter(([k, v]) => Object.hasOwn(JOBS, k) && [1, 2, 3].includes(v)).slice(0, 2)); return { name: String(c.name ?? '').replace(/[\u0000-\u001f\u200b-\u200f\u2028-\u202e]/g, '').trim().slice(0, 8) || '친구', pet: c.pet, stage: [0, 1, 2, 3, 4, 5].includes(c.stage) ? c.stage : 5, lv: Number.isInteger(c.lv) && c.lv > 0 && c.lv < 1000 ? c.lv : 1, rare: q.rare, jobs, look: q.look, egg: c.egg ? 1 : 0 } }
+export const unbox = (s, p, m, now) => P.unbox(s, p, m, now, washed, GIFTS)
+export const hear = (s, p, m, now) => P.hear(s, p, m, now, washed, GIFTS)
+/** 친구 화면에서 온 일 */
+export function pals(s, n, a, now) {
+  if (n === 'palnew') return P.addPal(s, newSecret(), now, 1); if (n === 'paladd') { const c = readCode(a[0]); return c ? P.addPal(s, c.secret, now, 0) : [{ k: 'palno', why: 'code' }] } if (n === 'palcut') return P.cutPal(s, String(a[0]))
+  if (n === 'visit') return P.visit(s, String(a[0]), a[1], a[2], now); if (n === 'write') return P.write(s, String(a[0]), a[1], now); if (n === 'treat') return P.treat(s, String(a[0]), a[1], now, COFFEE); if (n === 'pat') return P.pat(s); if (n === 'mailseen') s.mailNew = 0; return []
+}
+export const cant = P.cant, comeback = P.back
+/** 폰에는 마우스가 없다. 설명에 나오는 말을 손가락으로 바꾼다 */
+export function forPhone(...tables) { const f = o => { for (const k in o) if (typeof o[k] === 'string') o[k] = o[k].replaceAll('마우스를', '손가락을').replaceAll('마우스', '손가락'); else if (o[k] && typeof o[k] === 'object') f(o[k]) }; tables.forEach(f) }
