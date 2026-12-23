@@ -31,6 +31,8 @@ const plant = n => { grow = n; if (thing.garden) thing.garden.firstChild.src = p
 const rung = {}, sfx = n => { if (!S?.opt.snd || quiet() || !here || now() - (rung[n] ?? -1e4) < 250) return; rung[n] = now(); blip(n, S.pet) }
 let bub, bubT, rtE = null, rtK = '', rtQ = 0; function say(t, c = '', ms = 3200, keep = 0) { if ((now() < hold || teaching() || rtE) && !keep) return; hold = keep ? now() + ms : 0; // 한 번뿐인 안내는 다른 말이 덮지 않는다
   bub?.remove(); clearTimeout(bubT); bub = el('div', 'say ' + c, esc(t)); bubT = setTimeout(() => { bub?.remove(); bub = null }, ms) }
+/** 업데이트가 있으면 하루에 한 번 말해 준다. 말풍선을 누르면 「업데이트하기」가 있는 펫 방이 열린다 */
+let upSaid = ''; function upSay(u) { if (!u || u.p != null || SIDE || S.egg || S.out || S.hide || S.visit?.st === 'on' || teaching() || hush() || idle > 120 || now() < hold || cards) return; const k = u.v + new Date().toDateString(); if (k === upSaid) return; upSaid = k; sfx('win'); face = 'happy'; spark(5); say('새 업데이트가 나왔어요! 여기를 눌러 주세요', 'new long', 12000, 1); if (bub) { bub.classList.add('hit'); bub.onclick = () => { api.cmd('open', 'pet'); bub?.remove(); bub = null } } }
 const BIT = { '♥': 'heart', '★': 'star', '♪': 'note', '~': 'puff' }
 const bit = (k, px, py, c, ms = 1000, q = .6) => { const e = el('div', 'bit ' + c), i = pic(bits[k === 'star' && q <= .5 ? 'glint' : k], z); i.style.setProperty('--x', R(-14, 14).toFixed(0) + 'px'); e.append(i); at(e, px, py); setTimeout(() => e.remove(), ms); return e }
 const dust = n => { for (let i = 0; i < n; i++) bit('dust', x + (i % 2 ? 1 : -1) * R(2, 7) * z, base, 'dust', 500, .7) }, spark = n => { for (let i = 0; i < n; i++) setTimeout(() => bit('star', x + R(-10, 8) * z, y + base + R(6, 22) * z, 'pop', 700, .55), i * 90) }
@@ -369,7 +371,7 @@ api.on(m => {
   if (S.out) { postAt(); bang.remove(); if (cards) close(); return }
   if (!here) { for (const e of m.ev) { if (e.k === 'gift') giftAt(1); if (e.k === 'giftoff') giftAt(0); if (e.k === 'wage') bagAt() } return }
   img.classList.toggle('weak', S.weak > 0 || mood() === 'scared'); const U = up(); if (U && !bang.isConnected) W.append(bang); bang.textContent = S.offer ? '!' : '?'; bang.ariaLabel = S.offer ? '새로 배울 것 고르기' : '펫 이야기 듣기'; bang.classList.toggle('later', !!U && later === JSON.stringify(U)); if (!U) { bang.remove(); if (cards) close() } else if (cards && faceUp !== JSON.stringify(U)) open()
-  if (first && S.giftOn && !SIDE) giftAt(1)
+  if (first && S.giftOn && !SIDE) giftAt(1); if (!first) upSay(m.dev?.up)
   if (first && !S.away && m.ev.length === 0) { const d = nth(); if (d > 1) say(`${me()}반가워요!`, 'new', 4000) }
   if (SIDE) owe = 0; else if (S.egg || S.pouch < E.MINE.bring) { owe = 0; if (!S.pouch || S.egg) bagAt() } else if (!bag) owe = 1
   howAt()
