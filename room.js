@@ -3,7 +3,7 @@ import { P } from './art.js'; import { FLOOR3, FURN3, HANG3, RUG3, WALL3, WIN3 }
 export const RW = 104, RH = 60, FL = 41
 const C = { ...P, L: '#C98F55', D: '#5a3a26', W: '#FFF8E8', c: '#F4E3C3', x: '#E9D2A9' }
 const WALL = {
-  plain: g => { g('#F6E3C0', 0, 0, RW, FL) }, stripe: g => { g('#F3D7CF', 0, 0, RW, FL); for (let x = 4; x < RW; x += 10) g('#EBC0B8', x, 0, 4, FL) },
+  plain: g => { g('#F6E3C0', 0, 0, RW, FL); for (let y = 4; y < FL - 3; y += 7) for (let x = (y - 4) / 7 % 2 ? 3 : 9; x < RW; x += 12) { g('#EDD3A6', x, y, 1, 1); g('#EDD3A6', x - 1, y + 1, 3, 1); g('#EDD3A6', x, y + 2, 1, 1) } }, stripe: g => { g('#F3D7CF', 0, 0, RW, FL); for (let x = 4; x < RW; x += 10) g('#EBC0B8', x, 0, 4, FL) },
   flower: g => { g('#DDEBD8', 0, 0, RW, FL); for (let y = 5; y < FL; y += 9) for (let x = y % 2 ? 6 : 12; x < RW; x += 13) { g('#F39AB0', x - 1, y, 3, 1); g('#F39AB0', x, y - 1, 1, 3); g('#F6C945', x, y, 1, 1) } },
   brick: g => { g('#B9674E', 0, 0, RW, FL); for (let y = 0; y < FL; y += 5) { g('#9A4F3B', 0, y, RW, 1); for (let x = y % 2 ? 0 : 6; x < RW; x += 12) g('#9A4F3B', x, y, 1, 5) } g('#CB7C61', 14, 12, 8, 2); g('#CB7C61', 76, 27, 8, 2) },
   hanok: g => { g('#F7EFDC', 0, 0, RW, FL); for (const x of [0, 33, 68, 101]) g('#8A5A34', x, 0, 3, FL); g('#8A5A34', 0, 0, RW, 3); g('#A06C40', 0, 3, RW, 1); g('#EADFC6', 3, 30, 98, 1) },
@@ -45,9 +45,15 @@ const BEAM = { square: [42, 20], round: [44, 16], hanok: [45, 14], big: [30, 44]
 function beam(x, win, now) { const b = BEAM[win]; if (!b) return; const H = new Date(now).getHours(), n = isNight(now); x.fillStyle = n ? '#9FB4FF2e' : H >= 17 || H < 7 ? '#FFB36B4d' : '#FFF6C466'; for (let y = 0; y < 14; y++) { const l = b[0] - 4 - y, m = l + (b[1] >> 1) + 1; x.fillRect(l, FL + 3 + y, (b[1] >> 1) - 1, 1); x.fillRect(m, FL + 3 + y, (b[1] >> 1) - 1, 1) } }
 Object.assign(WALL, WALL3); Object.assign(FLOOR, FLOOR3); Object.assign(FURN, FURN3); Object.assign(HANG, HANG3); for (const k in WIN3) WIN[k] = (g, t) => WIN3[k](g, t, sky); for (const k in RUG3) RUG[k] = g => RUG3[k](g, oval); BEAM.arch = [44, 16]; BEAM.port = [45, 14]
 const memo = new Map()
-export function roomPic(r, now = Date.now()) {
-  const k = JSON.stringify(r) + (now / 6e4 | 0); if (memo.has(k)) return memo.get(k); const c = document.createElement('canvas'); c.width = RW; c.height = RH; const x = c.getContext('2d'), g = (col, a, b, w, h) => { x.fillStyle = col; x.fillRect(a, b, w, h) }
+/** 천장과 구석의 그늘, 굽도리, 가구 밑 그림자 */
+function shade(g, r) { const s = '#3a223016'; g(s, 0, 0, RW, 1); for (let x = 0; x < RW; x += 2) { g(s, x, 1, 1, 1); g(s, x + 1, 2, 1, 1) } for (let y = 1; y < FL - 3; y++) { const w = 3 + y % 2; g(s, 0, y, w, 1); g(s, RW - w, y, w, 1); g(s, 0, y, 1, 1); g(s, RW - 1, y, 1, 1) } g('#A97440', 0, FL - 3, RW, 1); g('#7A4A24', 0, FL - 2, RW, 2); g('#3a22302e', 0, FL, RW, 1); for (let x = 0; x < RW; x += 2) g('#3a22301c', x, FL + 1, 1, 1) }
+const under = (g, x, w) => { g('#3a223026', x, 47, w, 2); for (let i = 1; i < w; i += 2) g('#3a223020', x + i, 49, 1, 1) }
+/** 밤: 가운데는 스탠드 불빛으로 덜 어둡다. mode 2는 어두운 색을 고른 낮 */
+function dusk(g, mode) { if (mode === 2) return g('#2a25402e', 0, 0, RW, RH); for (let y = 0; y < RH; y++) for (let x = 0; x < RW; x++) { const d = Math.hypot(x - 52, (y - 46) * 1.35) + (x + y) % 2 * 3; g(d < 24 ? '#2a1c4a24' : d < 38 ? '#1d1a4a4a' : '#17174a60', x, y, 1, 1) } }
+export function roomPic(r, now = Date.now(), mode = 0) {
+  const k = mode + JSON.stringify(r) + (now / 6e4 | 0); if (memo.has(k)) return memo.get(k); const c = document.createElement('canvas'); c.width = RW; c.height = RH; const x = c.getContext('2d'), g = (col, a, b, w, h) => { x.fillStyle = col; x.fillRect(a, b, w, h) }
   g.clip = (cx, cy, r) => { x.save(); x.beginPath(); for (let y = -r; y <= r; y++) { const w = Math.round(Math.sqrt(r * r - y * y)); x.rect(cx - w, cy + y, w * 2, 1) } x.clip() }; g.open = () => x.restore()
-  WALL[r.wall](g); FLOOR[r.floor](g); g('#7A4A24', 0, FL - 2, RW, 2); g('#0002', 0, FL, RW, 1); WIN[r.win](g, now); HANG[r.hang](g, now); RUG[r.rug](g); beam(x, r.win, now); FURN[r.left](g, now, seasonOf(now)); FURN[r.right](g, now, seasonOf(now))
+  WALL[r.wall](g); FLOOR[r.floor](g); shade(g, r); WIN[r.win](g, now); HANG[r.hang](g, now); RUG[r.rug](g); beam(x, r.win, now); if (r.left !== 'none') under(g, 4, 28); if (r.right !== 'none') under(g, 73, 28); FURN[r.left](g, now, seasonOf(now)); FURN[r.right](g, now, seasonOf(now))
+  if (mode) { dusk(g, mode); if (mode === 1) { WIN[r.win](g, now); for (const [t, v] of [[HANG, 'hang'], [FURN, 'left'], [FURN, 'right']]) if (/^(lights|stars|fire|tv|tank|game)$/.test(r[v])) t[r[v]](g, now, seasonOf(now)); beam(x, r.win, now) } }
   if (memo.size > 60) memo.clear(); const u = c.toDataURL(); memo.set(k, u); return u
 }

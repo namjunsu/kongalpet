@@ -25,6 +25,9 @@ p.lead{background:#FFC93C;color:#3a2230;text-align:center;justify-content:center
 
 .seg.tri{display:grid;grid-template-columns:repeat(3,1fr)}
 .seg.top{position:sticky;top:-16px;z-index:6;background:var(--bg);margin:-16px -16px 0;padding:14px 16px 10px}
+.topbar{display:flex;gap:14px;align-items:center;background:var(--line);color:#FFF4DC;padding:5px 8px 5px 14px;flex:none}.topbar span{display:flex;gap:7px;align-items:center;font-size:16px}.topbar button{margin-left:auto;display:flex;gap:6px;align-items:center;padding:5px 9px;font-size:13px;box-shadow:none;background:var(--nav);color:#FFF4DC}.topbar button.on{background:var(--acc);color:var(--on)}
+.room.now{height:auto;padding:0}.live{display:flex;justify-content:center;width:100%;padding:0;background:none!important;box-shadow:none!important;overflow:hidden;translate:none!important}.live canvas{image-rendering:pixelated;flex:none;display:block}.chip{position:absolute;right:6px;top:6px;display:flex;gap:6px;align-items:center;background:#3a2230d9;color:#FFF4DC;padding:3px 8px;font-size:13px;pointer-events:none}.chip img{position:static!important}.chip small{opacity:.8;font-size:12px}.chip.lo{right:auto;left:6px}
+.acts{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px}.acts button{display:grid;justify-items:center;align-content:center;gap:4px;padding:9px 4px;font-size:15px;line-height:1.3}.acts img{image-rendering:pixelated}.acts small{display:block;font-size:12px;opacity:.75}
 /* 도트 모양: 모서리 한 칸을 깎고 아래는 그늘, 위는 빛 */
 button{box-shadow:var(--px),var(--up)}button.f{box-shadow:var(--px),var(--up)}button:active:not(:disabled){translate:0 3px;box-shadow:var(--px),inset 0 3px 0 #3a223033}button:disabled{box-shadow:var(--px)}
 .seg{gap:10px}.grid,.six,.irons{gap:11px}.pal .two{gap:11px}.feel .bar{clip-path:none;height:11px}

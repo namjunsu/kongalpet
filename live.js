@@ -1,0 +1,30 @@
+// 펫 방 안에서 움직이는 펫 (PC). 도트 한 칸 크기는 방과 펫이 같고, 화면이 펫을 따라 옆으로 움직인다
+import { finds } from './art.js'; import { looks } from './look.js'; import { isNight } from './more.js'; import { roomPic, RW } from './room.js'
+const VH = 54, OY = 4, FEET = 56, IM = new Map(), HEART = ['.o.o.', 'ohoho', 'ohhho', '.oho.', '..o..'], ZED = ['zzz', '.z.', 'zzz']
+const im = u => { let i = IM.get(u); if (!i) { if (IM.size > 200) IM.clear(); i = new Image(); i.src = u; IM.set(u, i) } return i.complete && i.naturalWidth ? i : null }
+export function live(get, stroke) {
+  const box = document.createElement('button'), c = document.createElement('canvas'), g = c.getContext('2d'); box.className = 'live'; box.ariaLabel = '펫 쓰다듬기'; box.append(c); c.height = VH
+  let VW = 88, x = 52, to = 52, dir = 1, y = 0, vy = 0, step = 0, cam = 8, t = 0, next = 30, joy = 0, blink = 25, idle = 0, bite = null, fly = [], bg = null, timer = 0
+  const R = (a, b) => a + Math.random() * (b - a), art = (rows, col, px, py) => rows.forEach((r, j) => [...r].forEach((q, i) => { if (col[q]) { g.fillStyle = col[q]; g.fillRect(px + i, py + j, 1, 1) } }))
+  const heart = n => { for (let i = 0; i < n; i++) fly.push({ k: 'h', x: x + R(-9, 6), y: 32 - R(0, 5), t: -i * 2 }) }
+  const api = {}; const love = () => { idle = 0; joy = 16; if (!y) vy = 2.2; heart(3) }, eat = id => { idle = 0; to = x; bite = { id, t: 0 } }
+  function tick() {
+    const S = get(); if (!box.isConnected) { clearInterval(timer); timer = 0; return } if (document.hidden || !S) return
+    const n = Date.now(), night = isNight(n), home = S.visit?.st !== 'on', still = S.focus || bite || joy > 0, nap = night && idle > 150 && home && !still; t++; idle++
+    if (!still && !nap && t > next) { next = t + R(35, 90); to = Math.random() < .3 ? x : Math.round(R(26, 78)) }
+    if (!still && !nap && Math.abs(to - x) > .9) { dir = to > x ? 1 : -1; x += dir * .9; step++ } else step = 0
+    if (y > 0 || vy > 0) { y = Math.max(0, y + vy); vy -= .55; if (!y) vy = 0 } if (joy > 0) joy--; if (t > blink + 1) blink = t + R(25, 60)
+    const want = Math.max(0, Math.min(RW - VW, Math.round(x - VW / 2))); if (t % 2 === 0) cam += Math.sign(want - cam)
+    if (bite && ++bite.t > 26) { bite = null; joy = 14; heart(2) }
+    const b = im(roomPic(S.room, n, night ? 1 : document.documentElement.dataset.t === '3' ? 2 : 0)); if (b) bg = b; if (!bg) return; g.imageSmoothingEnabled = false; g.drawImage(bg, cam, OY, VW, VH, 0, 0, VW, VH)
+    if (home) {
+      const px = Math.round(x) - cam, face = nap ? 'shut' : joy > 0 || bite && bite.t % 6 < 3 ? 'happy' : t >= blink ? 'shut' : S.mood >= 75 && t % 90 < 30 ? 'happy' : 'open', p = im(looks(S, face, step ? 1 + (step >> 1) % 2 : 0, joy > 0 ? (t >> 1) % 2 : t % 32 < 4 ? 1 : 0)) ?? im(looks(S))
+      g.fillStyle = '#2b1c2c33'; g.fillRect(px - 8, FEET - OY - 1, 16, 2); if (p) { g.save(); g.translate(px, 0); g.scale(dir, 1); g.drawImage(p, -11, FEET - OY - p.naturalHeight - Math.round(y)); g.restore() }
+      if (bite) { const f = im(finds[bite.id]); if (f) { const w = Math.max(0, 12 - Math.floor(bite.t / 7) * 4), fx = px + (dir > 0 ? 8 : -20); if (w) g.drawImage(f, dir > 0 ? 12 - w : 0, 0, w, 10, dir > 0 ? fx + 12 - w : fx, FEET - OY - 10, w, 10) } }
+      if (nap && t % 16 === 0) fly.push({ k: 'z', x: x + 8 * dir, y: 34, t: 0 })
+    }
+    fly = fly.filter(f => ++f.t < 13); for (const f of fly) if (f.t > 0) art(f.k === 'h' ? HEART : ZED, f.k === 'h' ? { o: '#3a2230', h: '#F0647F' } : { z: '#FFF8E8' }, Math.round(f.x) - cam, Math.round(f.y - f.t * 1.4) - OY)
+  }
+  box.onclick = () => { if (get()?.visit?.st !== 'on') { love(); api.mine = 1; stroke() } }
+  return Object.assign(api, { box, love, eat, size: w => { const d = devicePixelRatio || 1, k = Math.max(Math.round(5 * d), Math.ceil(w * d / RW)) / d; VW = Math.min(RW, Math.ceil(w / k)); if (c.width !== VW) c.width = VW; c.style.width = VW * k + 'px'; c.style.height = VH * k + 'px'; cam = Math.max(0, Math.min(RW - VW, Math.round(x - VW / 2))); if (!timer) timer = setInterval(tick, 100); setTimeout(tick) } })
+}
