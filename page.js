@@ -1,5 +1,5 @@
 // 그림일기 그림과, 친구에게 보낼 한 장짜리 사진. 모두 이 기기 안에서 그린다.
-import * as E from './engine.js'; import { finds } from './art.js'; import { looks } from './look.js'; import { roomPic, RW, RH } from './room.js'
+import * as E from './engine.js'; import { finds } from './art.js'; import { looks } from './look.js'; import { roomPic, RW, RH } from './room.js'; import { DOW, star } from './week.js'
 const load = u => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = u }), face = (c, f) => looks({ ...c, combo: E.combo(c) }, f), memo = new Map()
 const YARD = { wall: 'flower', floor: 'grass', win: 'none', left: 'none', right: 'none', hang: 'none', rug: 'none' }, noon = d => { const [y, m, t] = d.split('-'); return new Date(+y, m - 1, +t, 14).getTime() }
 /** 방 크기 그대로의 도트 그림 */
@@ -19,4 +19,14 @@ export async function photo(d) {
   box('#FBE8CB', 0, 0, W, H); box('#3a2230', 28, 28, W - 56, H - 56); box('#FFFBEF', 36, 36, W - 72, H - 72); x.textBaseline = 'alphabetic'; x.fillStyle = '#3a2230'; x.font = F(50); x.fillText(`${d.name}의 그림일기`, M, 128); x.font = F(36); x.fillStyle = '#7a4a34'; x.textAlign = 'right'; x.fillText(`${m}월 ${t}일`, W - M, 126); x.textAlign = 'left'
   box('#3a2230', M - 6, 172, IW + 12, IH + 12); x.imageSmoothingEnabled = false; x.drawImage(await load(await scene(d.day, d.p)), M, 178, IW, IH); L.forEach((s, i) => { box('#EADBBB', M, T + i * LH + 18, W - M * 2, 3); x.fillStyle = '#3a2230'; x.font = F(40); x.fillText(s, M, T + i * LH) })
   x.fillStyle = '#A9774A'; x.font = F(28); x.textAlign = 'right'; x.fillText('콩알펫', W - M, H - 62); return { u: c.toDataURL('image/png'), b: await new Promise(ok => c.toBlob(ok, 'image/png')) }
+}
+/** 한 주를 한 장으로. 제일 특별한 날은 크게, 나머지는 작게 */
+export async function weekPic(name, L) {
+  const W = 1080, M = 72, F = n => `${n}px Galmuri, sans-serif`, best = star(L), rest = L.filter((_, i) => i !== best), two = rest.length % 3 && rest.length < 5 ? 1 : 0, N = two ? 2 : 3, CW = two ? 456 : 312, CH = two ? 264 : 180, GX = two ? 24 : 18, LINE = CH + 106, rows = Math.ceil(rest.length / N), T = 178 + RH * 9, B = T + 122, H = B + rows * LINE + 84; await document.fonts.load(F(40), '가')
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'), box = (col, a, b, w, h) => { x.fillStyle = col; x.fillRect(a, b, w, h) }, txt = (s, n, col, a, b, w, al = 'left') => { x.font = F(n); x.fillStyle = col; x.textAlign = al; if (x.measureText(s).width > w) { while (s && x.measureText(s + '…').width > w) s = s.slice(0, -1); s += '…' } x.fillText(s, a, b) }, md = d => { const [, m, t] = d.split('-'); return `${m}월 ${t}일` }
+  const draw = async (d, a, b, w, h, e, near) => { box('#3a2230', a - e, b - e, w + e * 2, h + e * 2); x.imageSmoothingEnabled = false; const i = await load(await scene(d.day, d.p)); if (near) x.drawImage(i, i.width - 76 >> 1, i.height - 45, 76, 44, a, b, w, h); else x.drawImage(i, a, b, w, h) }
+  box('#FBE8CB', 0, 0, W, H); box('#3a2230', 28, 28, W - 56, H - 56); box('#FFFBEF', 36, 36, W - 72, H - 72); txt(`${name}의 한 주`, 50, '#3a2230', M, 128, 560); txt(L.length > 1 ? `${md(L[0].day)} ~ ${md(L.at(-1).day)}` : md(L[0].day), 32, '#7a4a34', W - M, 126, 370, 'right')
+  const b = L[best]; await draw(b, M, 172, RW * 9, RH * 9, 6); txt(DOW[b.w] + '요일', 32, '#A9774A', M, T + 58, 150); txt(b.t, 40, '#3a2230', M + 130, T + 60, W - M * 2 - 130)
+  for (const [i, d] of rest.entries()) { const r = i / N | 0, n = Math.min(N, rest.length - r * N), a = (W - n * CW - (n - 1) * GX) / 2 + i % N * (CW + GX), y = B + r * LINE; await draw(d, a, y, CW, CH, 4, two); txt(DOW[d.w], 28, '#A9774A', a, y + CH + 46, 40); txt(d.t, 28, '#3a2230', a + 40, y + CH + 46, CW - 40) }
+  txt('콩알펫', 28, '#A9774A', W - M, H - 58, 300, 'right'); return { u: c.toDataURL('image/png'), b: await new Promise(ok => c.toBlob(ok, 'image/png')) }
 }
