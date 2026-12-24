@@ -55,6 +55,10 @@ export const TALES = {
     { bg: 'lair', who: [['man', 84, 1, null, 'sleep']], me: 22, cage: 1, t: '{n이} 쇠창살에 갇혔어요! 다행히 수집가는 꾸벅꾸벅 졸아요. 열쇠를 찾아 주세요!', find: [['oldkey', 62, 32, '못에 걸린 것', '찰칵! 쇠창살이 열렸어요. 쉿, 조용히요!'], ['clip', 46, 74, '클립', '클립으로는 안 열려요. 영화에서는 됐는데요'], ['sock', 70, 76, '양말', '수집가의 양말이에요. 얼른 내려놔요']] },
     { bg: 'lair', who: [['man', 50, 1]], me: 12, t: '문은 저쪽이에요. 수집가가 조는 동안만 살금살금 걸어요. 눈을 뜨면 멈춰야 해요!', sneak: { n: 5, bye: '빠져나왔어요! 그런데 옆방에서 다른 친구들 소리가 들려요' } },
     { bg: 'road-night', who: [['man', 84, 1], ['hedgehog', 12], ['squirrel', 26]], me: 46, t: '뒤따라온 수집가가 훌쩍거려요. “나는 그냥... 같이 있어 줄 친구가 갖고 싶었어요.” 어떻게 할까요?', pick: [['다른 친구들도 구하자', '쇠창살을 전부 열었어요! 수집가도 미안하다며 마지막 문을 같이 열었어요', 0], ['친구가 되어 주자', '먼저 인사하고, 기다려 주기. 이제 수집가는 사진만 모은대요. 첫 장은 {n}!', 1]] }] },
+  buyout: { name: '다이아 백 개', d: '수집가가 큰 자루를 들고 {n을} 보러 왔대요', icon: 'man', grown: 1, ends: ['안 팔아요!', '세상에 하나뿐인 {n}'], S: [
+    { bg: 'yard-dusk', who: [['man', 70, 1]], me: 34, t: '“다 자랐군! 이렇게 잘 키운 건 처음 봤어요. 다이아 백 개를 줄 테니 나에게 넘기세요.” 자루가 묵직하게 짤랑거려요.' },
+    { bg: 'yard-dusk', who: [['man', 86, 1]], me: 14, t: '{n이} 말없이 집사 뒤에 숨었어요. 작은 보따리를 떨어뜨렸네요. 무엇이 들어 있을까요?', find: [['ribbon', 40, 72, '접어 둔 종이', '“집사가 필요하면 저 갈게요. 다이아 많이 받아요.” ...비뚤비뚤한 글씨예요'], ['button', 58, 78, '단추', '집사 옷에서 떨어진 단추예요. 여태 갖고 있었나 봐요'], ['clover', 26, 80, '네잎클로버', '언젠가 같이 찾은 거예요. 납작하게 눌러 뒀네요']] },
+    { bg: 'yard-dusk', who: [['man', 74, 1]], me: 34, t: '수집가가 펜을 내밀어요. “자, 여기에 이름만 쓰면 됩니다.” {n이} 고개를 숙이고 있어요.', pick: [['“안 팔아요!”', '수집가가 자루를 떨어뜨렸어요. 그 큰 소리에 {n}도 깜짝 놀랐다가, 집사 다리에 얼굴을 묻었어요', 0], ['{n을} 꼭 안아 주기', '아무 말도 하지 않았어요. 수집가는 한참 보다가 “...값을 매길 수 없는 거였군요.” 하고 돌아갔어요', 1]] }] },
 }
 export const QST = { stage: 2, days: 2, stay: 864e5, luck: .45, a: [12, 25], dia: 1 }, KEYS = Object.keys(TALES), ALL = KEYS.length * 2
 const p2 = n => String(n).padStart(2, '0'), dayOf = t => { const d = new Date(t); return `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}` }, gap = (a, b) => Math.round((new Date(b + 'T12:00') - new Date(a + 'T12:00')) / 864e5), num = t => { let a = 2166136261; for (const c of t) a = Math.imul(a ^ c.charCodeAt(0), 16777619); a = Math.imul(a ^ a >>> 15, 2246822507); return ((a ^ a >>> 13) >>> 0) / 4294967296 }
@@ -65,7 +69,7 @@ export const invited = (s, now) => !!s.qst && !s.qst.st && now >= s.qst.at - 6e5
 /** 초대장이 올 때인가. 이틀에 한 번쯤, 엿새 넘게 비우지 않는다. 집사가 자리에 있을 때 온다 */
 function due(s, now, idle) { const H = new Date(now).getHours(); if (s.egg || s.hide || s.visit || s.focus || s.stage < QST.stage || s.days < QST.days || s.tips.how < 9 || idle > 120 || H < 8 || H > 22 || s.today.near < 600) return false; const q = s.qst; if (!q) return true; const d = dayOf(now), n = gap(q.d, d); return n > 0 && !invited(s, now) && (n > 5 || num(s.uid + d + 'q') < QST.luck) }
 export function letter(s, now, idle = 0) {
-  if (!due(s, now, idle)) return []; const got = s.qst?.got ?? {}, L = KEYS.filter(k => k !== s.qst?.id), least = Math.min(...L.map(k => (got[k] ?? 0) ? 1 : 0)), fresh = L.filter(k => ((got[k] ?? 0) ? 1 : 0) === least), left = fresh.filter(k => got[k] !== 3), P = left.length ? left : fresh, id = P[Math.floor(num(s.uid + dayOf(now) + 'id') * P.length)]
+  if (!due(s, now, idle)) return []; const got = s.qst?.got ?? {}, L = KEYS.filter(k => k !== s.qst?.id && (!TALES[k].grown || s.stage > 4)), least = Math.min(...L.map(k => (got[k] ?? 0) ? 1 : 0)), fresh = L.filter(k => ((got[k] ?? 0) ? 1 : 0) === least), left = fresh.filter(k => got[k] !== 3), P = left.length ? left : fresh, id = P[Math.floor(num(s.uid + dayOf(now) + 'id') * P.length)]
   s.qst = { id, d: dayOf(now), at: now, st: 0, got }; return [{ k: 'qst', id }]
 }
 /** 끝까지 봤다. 처음 보는 결말에는 다이아도 준다 */

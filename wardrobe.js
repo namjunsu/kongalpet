@@ -17,7 +17,7 @@ export const SLOTS = { hat: '모자', top: '옷', suit: '재주 옷', eye: '안�
 export const MOVED = { glasses: 'eye', shades: 'eye', cape: 'back', wings: 'back' } // 예전에는 모두 장신구였다
 export const DYES = [['원래 색', ''], ['빨강', '#D9483F'], ['주황', '#EE8434'], ['노랑', '#F6C945'], ['초록', '#5FA05A'], ['하늘', '#7CC3E6'], ['파랑', '#3E6FB1'], ['보라', '#8E6BC4'], ['분홍', '#F08AA5'], ['검정', '#4A4658'], ['하양', '#F3EFFA']]
 export const DYED = ['hat', 'top', 'eye', 'acc', 'back', 'hand'], PALE = ['wings', 'pearl', 'halo', 'patch', 'phones', 'gat', 'grad'] // 빛깔이 없는 것은 흰색과 검은색도 물들인다
-export const LOOK0 = { coat: 0, mark: 0, collar: 1, hat: 'job', acc: 'none', suit: 'job', top: 'none', eye: 'none', back: 'none', hand: 'none', skin: 'none', dhat: 0, dtop: 0, deye: 0, dacc: 0, dback: 0, dhand: 0 }
+export const LOOK0 = { evo: 'none', coat: 0, mark: 0, collar: 1, hat: 'job', acc: 'none', suit: 'job', top: 'none', eye: 'none', back: 'none', hand: 'none', skin: 'none', dhat: 0, dtop: 0, deye: 0, dacc: 0, dback: 0, dhand: 0 }
 export const WORN = ['hat', 'suit', 'top', 'eye', 'acc', 'back', 'hand', 'skin', ...DYED.map(k => 'd' + k)]
 /** 예전 저장의 안경·망토를 새 자리로 옮긴다 */
 export const fixLook = l => { const o = { ...LOOK0, ...l }, s = MOVED[o.acc]; if (s) { if (o[s] === 'none') o[s] = o.acc; o.acc = 'none' } return o }

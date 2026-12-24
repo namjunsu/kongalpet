@@ -15,7 +15,7 @@ function one(S, n, a, now) {
 const AFAR = ['say', 'dutend', 'fest', 'qstend', 'qstno', 'choose', 'heard', 'palno', 'timer', 'rtask', 'bargain', 'forget', 'openall', 'help', 'boo', 'bop', 'ease', 'eased', 'cook', 'treat', 'rt', 'rtset', 'rtdel', 'pick', 'deed', 'fetch', 'luck', 'buy', 'gift', 'stroke', 'feed', 'look', 'sets', 'puton', 'call', 'rename', 'stow', 'did', 'focus', 'wage', 'chore', 'room', 'snack', 'palnew', 'paladd', 'palcut', 'visit', 'write', 'pat', 'mailseen', 'palban', 'palfree', 'palmute', 'maildel', 'palrep', 'pageseen', 'weekseen', 'cardseen']
 /** 그 펫에게 한 일. 그사이 다른 펫이 나와 있으면 전하지 않는다 */
 const HIS = ['forget', 'deed', 'stroke', 'feed', 'pick', 'look', 'rename', 'pat']
-export const VER = 25 // 주고받는 말의 판. 저장에 새 칸이나 새 물건이 생기면 올린다
+export const VER = 26 // 주고받는 말의 판. 저장에 새 칸이나 새 물건이 생기면 올린다
 /** 이 판부터의 폰은 업데이트하지 않아도 PC와 오간다. 새 동물, 재주, 찾은 물건을 더하거나 규칙을 바꾸면 VER와 같게 올린다 */
 export const MIN = 8
 export const newLink = () => ({ on: 0, secret: '', n: 0, out: null, done: [], ops: [], seen: 0, two: 0, here: 0, me: '', rev: 0 })
