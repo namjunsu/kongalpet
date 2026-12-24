@@ -12,6 +12,18 @@ const I = {
   worry: ['.....ooooooo....', '...oowwwwwwwoo..', '..owwSwwwwSwwwo.', '..owSwwwSwwwSwo.', '.owwwwSwwwwwwwwo', '.owSwwwwwSwwSwwo', '.owwwSwwwwSwwwso', '.owwSwwwSwwwwwso', '..owwwwSwwwSwso.', '..owwSwwwwwwsso.', '...oowwwwwssoo..', '.....ooooooo....'],
   breath: ['................', '.....oooo.......', '...oowwwwo......', '..owwwwwwwooo...', '.owwwwwwwwwwwo..', 'owwwwwwwwwwwwwo.', 'oSwwwwwwwwwwwSo.', '.oSSSSSSSSSSSo..', '..ooooooooooo...', '................', '.bbbbbbbb.bb....', '...........bbb..', '...bbbbbb.......', '................'],
 }
+/** 알림 그림. 뜻이 바로 보이게 밥그릇, 물컵, 알약, 아령, 운동화, 가방, 달, 연필 */
+const A = {
+  meal: ['......S..S......', '.....S..S.......', '......S..S......', '....oooooooo....', '..oowwwwwwwwoo..', '.owwwwwwwwwwwwo.', 'oooooooooooooooo', 'orrrrrrrrrrrrrRo', 'orYrrYrrYrrYrrRo', '.orrrrrrrrrrrRo.', '.orrrrrrrrrrRRo.', '..orrrrrrrrRRo..', '...oooooooooo...', '....oRRRRRRo....'],
+  water: ['..oooooooooooo..', '..owBwwwwwwwso..', '..owwwwwwwwwso..', '..owBBBBBBBBso..', '..obBBBBBBBBbo..', '...obwBBBBBbo...', '...obwBBBBBbo...', '...obwBBBBBbo...', '...obBBBBBBbo...', '....obBBBBbo....', '....obBBBBbo....', '....obbbbbbo....', '....oooooooo....', '................'],
+  pill: ['.........oooo...', '........orrrro..', '.......orwrrrRo.', '......orwrrrrRo.', '.....orrrrrrrRo.', '....oworrrrrRo..', '...owwworrrRo...', '..owwwwworRo....', '.owSwwwwwoo.....', '.owwSwwwso......', '.owwwwwso.......', '..owwwso........', '...oooo.........', '................'],
+  move: ['................', '................', '..ooo......ooo..', '.obbbo....obbbo.', 'oobBbo....obBboo', 'obobBboooobBbobo', 'obobBbSSSSbBbobo', 'obobBbssssbBbobo', 'obobBboooobBbobo', 'oobBbo....obBboo', '.obbbo....obbbo.', '..ooo......ooo..', '................', '................'],
+  walk: ['................', '..ooooo.........', '.orrrrro........', '.orrrrwroo......', '.orrrrrwrroo....', '.orrrrrrwrrroo..', '.orrrrrrrwrrrro.', '.oRrrrrrrrrrrrro', '.oRRrrrrrrrrrrRo', 'owwwwwwwwwwwwwwo', 'oswwwwwwwwwwwwso', '.oooooooooooooo.', '................', '................'],
+  off: ['................', '.....oooooo.....', '....oTooooTo....', '....oTo..oTo....', '.oooooooooooooo.', 'otttttttttttttTo', 'otlttttttttttlTo', 'otttttttttttttTo', 'oooooooyyoooooo.', 'oTtttttyyttttTTo', 'oTttttttttttttTo', 'oTTTTTTTTTTTTTTo', '.oooooooooooooo.', '................'],
+  sleep: I.hide,
+  me: ['............oo..', '...........oppo.', '..........oSppo.', '.........oySSo..', '........oyyyo...', '.......oyYyo....', '......oyYyo.....', '.....oyYyo......', '....oyYyo.......', '...olYyo........', '...ollo.........', '..okoo..........', '..oo............', '...sssssssss....'],
+}
+export const bellIcons = bake => Object.fromEntries(Object.entries(A).map(([k, r]) => [k, bake(r)]))
 export const icons = bake => Object.fromEntries(Object.entries(I).map(([k, r]) => [k, bake(r)]))
 const PAPER = [
   ['.oooooooooo.', '.owwwwwwwwo.', '.owssssswwo.', '.owwwwwwwwo.', '.owsssssswo.', '.owwwwwwwwo.', '.owssswwwwo.', '.owwwwwwwwo.', '.owssssswwo.', '.owwwwwwwwo.', '.owwwwwwSoo.', '.ooooooooo..'],

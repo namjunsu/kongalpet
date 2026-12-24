@@ -26,9 +26,17 @@ export function rtDue(s, now) {
   const d = new Date(now), m = d.getHours() * 60 + d.getMinutes(), r = s.today?.rt ?? {}
   return (s.rout ?? []).filter(q => { const v = r[q.id]; if (!runs(q, now) || v === 'done' || v === 'skip' || q.m > m) return false; return v ? now >= v && now < v + OPEN * 6e4 : m < q.m + OPEN }).sort((a, b) => a.m - b.m)[0] ?? null
 }
+/** 다음에 울릴 것과 그때. 오늘 남은 것이 없으면 이레 안에서 찾는다 */
+export function rtNext(s, now) {
+  const r = s.today?.rt ?? {}, d0 = new Date(now); let best = null; for (const q of s.rout ?? []) for (let i = 0; i < 8; i++) { const t = new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() + i, q.m / 60 | 0, q.m % 60).getTime(), v = i ? 0 : r[q.id]; if (!runs(q, t) || v === 'done' || v === 'skip') continue; const at = v > 0 ? v : t; if (at <= now) continue; if (!best || at < best.at) best = { q, at }; break }
+  return best
+}
+/** 직장인 하루: 없는 종류만 한 번에 더한다 */
+export const PACK = [['water', 630, 1], ['meal', 720, 1], ['move', 900, 1], ['off', 1080, 1]]
+export const packLeft = s => PACK.filter(([k]) => !s.rout.some(q => q.k === k)).slice(0, RMAX - s.rout.length)
 export const rtSay = (q, now) => one(RT[q.k].say, new Date(now).getDate() + q.m)
-/** 알림을 만들거나 고친다. 시간을 바꾸면 오늘 다시 알려 준다 */
-export function rtSet(s, o) { const q = washOne(o); if (!q) return []; const i = s.rout.findIndex(x => x.id === q.id); if (i < 0) { if (s.rout.length >= RMAX) return []; q.c = 0; s.rout.push(q) } else { q.c = s.rout[i].c; if (q.m !== s.rout[i].m && s.today.rt?.[q.id] !== 'done') delete s.today.rt?.[q.id]; s.rout[i] = q } s.rout.sort((a, b) => a.m - b.m); return [] }
+/** 알림을 만들거나 고친다. 시간을 바꾸면 오늘 다시 알려 준다. 오늘 이미 지난 시간이면 다음부터 알린다 */
+export function rtSet(s, o, now) { const q = washOne(o); if (!q) return []; const i = s.rout.findIndex(x => x.id === q.id); let moved = false; if (i < 0) { if (s.rout.length >= RMAX) return []; q.c = 0; s.rout.push(q) } else { q.c = s.rout[i].c; moved = q.m !== s.rout[i].m; if (q.m !== s.rout[i].m && s.today.rt?.[q.id] !== 'done') delete s.today.rt?.[q.id]; s.rout[i] = q } if (now && !(i >= 0 && s.today.rt?.[q.id])) { const d = new Date(now), r = s.today.rt ??= {}; if ((i < 0 || moved) && q.m < d.getHours() * 60 + d.getMinutes()) r[q.id] = 'skip' } s.rout.sort((a, b) => a.m - b.m); return [] }
 export function rtDel(s, id) { s.rout = s.rout.filter(q => q.id !== id); return [] }
 /** how: done 했다, later 10분 뒤, skip 오늘은 넘기기 */
 export function rtMark(s, id, how, now) {
