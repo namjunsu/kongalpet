@@ -16,3 +16,5 @@ const weekday = (t, o) => !rest(t, o)
 export const offWork = (o, t) => { const h = new Date(t).getHours(), e = o.work ? o.work + 9 : 18; return o.talk && weekday(t, o) && h >= e && h < e + 2 ? dayOf(t) : '' }
 /** 출근 무렵(평일 일곱 시부터 열한 시) */
 export const toWork = (o, t) => { const h = new Date(t).getHours(); return o.talk && weekday(t, o) && h >= 7 && h < 11 ? dayOf(t) : '' }
+/** 퇴근 인사 종류. 1: 폰과 이어 쓰는 사람, 2: 아직 이은 폰이 없어 잇는 법을 알려 줄 사람(세 번까지), 0: 안 한다 */
+export const byeKind = (l, t) => l.two && !l.on ? 0 : l.on && l.seen ? +(t - l.seen < 30 * 864e5) : (l.ask ?? 0) < 3 ? 2 : 0
