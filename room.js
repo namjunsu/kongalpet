@@ -16,7 +16,19 @@ const FLOOR = {
   grass: g => { g('#8CC06A', 0, FL, RW, 19); for (let i = 0; i < 26; i++) g('#5FA05A', i * 37 % RW, FL + 2 + i * 11 % 16, 1, 2); for (const x of [15, 50, 91]) g('#fff', x, 54 - x % 7, 2, 1) },
   marble: g => { g('#ECEAF2', 0, FL, RW, 19); for (let x = 0; x < RW; x += 26) g('#C9C5D8', x, FL, 1, 19); g('#C9C5D8', 0, 50, RW, 1); for (const [x, y] of [[8, 44], [37, 53], [61, 45], [90, 54]]) { g('#D9D5E6', x, y, 5, 1); g('#D9D5E6', x + 4, y + 1, 4, 1) } },
 }
-const sky = (g, x, y, w, h, now) => { const H = new Date(now).getHours(), n = isNight(now), dusk = !n && (H >= 17 || H < 7), s = seasonOf(now); g(n ? '#2c2f55' : dusk ? '#F2B48C' : '#BFE0EE', x, y, w, h); if (n) { g('#FFE9A0', x + w - 5, y + 2, 2, 2); g('#fff', x + 2, y + 3, 1, 1); g('#fff', x + (w >> 1), y + 5, 1, 1) } else g('#fff', x + 2, y + 3, 5, 1); g({ spring: '#F9C3CF', summer: '#5FA05A', fall: '#EE8434', winter: '#E6EEF7' }[s], x, y + h - 3, w, 3); if (s === 'winter' && !n) for (let i = 0; i < 5; i++) g('#fff', x + i * 7 % w, y + 1 + i * 3 % (h - 4), 1, 1) }
+let WX = null, PH = 0 // 지금 진짜 날씨(모르면 null)와 비·눈이 움직이는 순서
+const GRAY = ['cloud', 'fog', 'rain', 'storm', 'snow'], gray = k => GRAY.includes(k)
+const sky = (g, x, y, w, h, now) => { if (WX) return real(g, x, y, w, h, now); const H = new Date(now).getHours(), n = isNight(now), dusk = !n && (H >= 17 || H < 7), s = seasonOf(now); g(n ? '#2c2f55' : dusk ? '#F2B48C' : '#BFE0EE', x, y, w, h); if (n) { g('#FFE9A0', x + w - 5, y + 2, 2, 2); g('#fff', x + 2, y + 3, 1, 1); g('#fff', x + (w >> 1), y + 5, 1, 1) } else g('#fff', x + 2, y + 3, 5, 1); g({ spring: '#F9C3CF', summer: '#5FA05A', fall: '#EE8434', winter: '#E6EEF7' }[s], x, y + h - 3, w, 3); if (s === 'winter' && !n) for (let i = 0; i < 5; i++) g('#fff', x + i * 7 % w, y + 1 + i * 3 % (h - 4), 1, 1) }
+/** 고른 도시의 진짜 날씨가 보이는 창밖 */
+function real(g, x, y, w, h, now) {
+  const H = new Date(now).getHours(), n = isNight(now), dusk = !n && (H >= 17 || H < 7), s = seasonOf(now), G = gray(WX), wet = WX === 'rain' || WX === 'storm'
+  g(n ? G ? '#23263f' : '#2c2f55' : dusk ? G ? '#B49AA0' : '#F2B48C' : WX === 'storm' ? '#74859A' : wet ? '#8FA6B6' : G ? '#B7C9D3' : '#BFE0EE', x, y, w, h)
+  if (!G) { if (n) { g('#FFE9A0', x + w - 5, y + 2, 2, 2); g('#fff', x + 2, y + 3, 1, 1); g('#fff', x + (w >> 1), y + 5, 1, 1) } else { g('#FFF3B0', x + w - 6, y + 2, 3, 3); g('#fff', x + 2, y + 3, 5, 1) } }
+  else { const c = n ? '#3a3f63' : wet ? '#A9BAC6' : '#E4ECF0'; g(c, x + 1, y + 1, Math.min(8, w - 2), 2); g(c, x + 3, y, 4, 1); if (w > 12) { g(c, x + w - 8, y + 2, 7, 2); g(c, x + w - 6, y + 1, 3, 1) } }
+  g(WX === 'snow' ? '#F4F9FB' : { spring: '#F9C3CF', summer: '#5FA05A', fall: '#EE8434', winter: '#A9B59A' }[s], x, y + h - 3, w, 3)
+  if (WX === 'fog') for (let i = 0; i < 3; i++) g('#ffffff66', x, y + 4 + i * 4, w, 2)
+  const q = h - 6, m = Math.max(4, w / 3 | 0); if (wet) for (let i = 0; i < m; i++) g('#DCEBF5', x + i * 7 % w, y + 3 + (i * 5 + PH * 3) % q, 1, 2); if (WX === 'snow') for (let i = 0; i < m; i++) g('#fff', x + (i * 7 + (PH + i) % 2) % w, y + 3 + (i * 5 + PH) % q, 1, 1)
+}
 const WIN = {
   none: () => {}, square: (g, t) => { g(P.o, 40, 7, 24, 19); g('#FFF8E8', 41, 8, 22, 17); sky(g, 42, 9, 20, 15, t); g('#FFF8E8', 51, 9, 2, 15); g('#FFF8E8', 42, 16, 20, 1) },
   round: (g, t) => { for (const [d, c] of [[0, P.o], [1, '#A9774A']]) for (let y = -10 + d; y <= 10 - d; y++) { const w = Math.round(Math.sqrt((10 - d) ** 2 - y * y)); g(c, 52 - w, 16 + y, w * 2, 1) } g.clip(52, 16, 8); sky(g, 44, 8, 17, 17, t); g.open(); g('#A9774A', 51, 8, 1, 17) },
@@ -42,8 +54,8 @@ const oval = (g, c, cx, cy, rx, ry) => { for (let y = -ry; y <= ry; y++) { const
 const RUG = { none: () => {}, round: g => { oval(g, '#B8506A', 52, 53, 24, 5); oval(g, '#F39AB0', 52, 53, 22, 4); oval(g, '#FFD9E6', 52, 53, 14, 2) }, paw: g => { oval(g, '#7a5a9a', 52, 53, 24, 5); oval(g, '#C3AEEA', 52, 53, 22, 4); oval(g, '#7a5a9a', 37, 54, 3, 1); g('#7a5a9a', 33, 52, 2, 1); g('#7a5a9a', 36, 51, 2, 1); g('#7a5a9a', 40, 52, 2, 1); oval(g, '#7a5a9a', 67, 54, 3, 1); g('#7a5a9a', 63, 52, 2, 1); g('#7a5a9a', 66, 51, 2, 1); g('#7a5a9a', 70, 52, 2, 1) }, minhwa: g => { g(P.o, 27, 48, 50, 11); const c = ['#D9483F', '#F6C945', '#5FA05A', '#3E7CB1', '#F39AB0', '#FFF8E8']; for (let j = 0; j < 3; j++) for (let i = 0; i < 8; i++) g(c[(i * 5 + j * 2) % 6], 28 + i * 6, 49 + j * 3, 6, 3) } }
 const BEAM = { square: [42, 20], round: [44, 16], hanok: [45, 14], big: [30, 44] }
 // 창으로 들어온 빛이 바닥에 비스듬히 떨어진다
-export const beamAt = (win, now) => isNight(now) ? null : BEAM[win]
-function beam(x, win, now) { const b = BEAM[win]; if (!b) return; const H = new Date(now).getHours(), n = isNight(now); x.fillStyle = n ? '#9FB4FF2e' : H >= 17 || H < 7 ? '#FFB36B4d' : '#FFF6C466'; for (let y = 0; y < 14; y++) { const l = b[0] - 4 - y, m = l + (b[1] >> 1) + 1; x.fillRect(l, FL + 3 + y, (b[1] >> 1) - 1, 1); x.fillRect(m, FL + 3 + y, (b[1] >> 1) - 1, 1) } }
+export const beamAt = (win, now, wx) => isNight(now) || gray(wx) ? null : BEAM[win]
+function beam(x, win, now) { const b = BEAM[win]; if (!b || gray(WX)) return; const H = new Date(now).getHours(), n = isNight(now); x.fillStyle = n ? '#9FB4FF2e' : H >= 17 || H < 7 ? '#FFB36B4d' : '#FFF6C466'; for (let y = 0; y < 14; y++) { const l = b[0] - 4 - y, m = l + (b[1] >> 1) + 1; x.fillRect(l, FL + 3 + y, (b[1] >> 1) - 1, 1); x.fillRect(m, FL + 3 + y, (b[1] >> 1) - 1, 1) } }
 Object.assign(WALL, WALL3); Object.assign(FLOOR, FLOOR3); Object.assign(FURN, FURN3); Object.assign(HANG, HANG3); for (const k in WIN3) WIN[k] = (g, t) => WIN3[k](g, t, sky); for (const k in RUG3) RUG[k] = g => RUG3[k](g, oval); BEAM.arch = [44, 16]; BEAM.port = [45, 14]
 const memo = new Map()
 /** 천장과 구석의 그늘, 굽도리, 가구 밑 그림자 */
@@ -55,8 +67,8 @@ function dusk(g) { for (let y = 0; y < RH; y++) for (let x = 0; x < RW; x++) { c
 const GLOW = /^(lights|stars|fire|tv|tank|game)$/
 /** 밤의 가구: 불이 켜진 것은 그대로, 나머지는 어둡게 */
 function piece(x, f, id, now, dark) { if (!dark || GLOW.test(id)) return f((col, a, b, w, h) => { x.fillStyle = col; x.fillRect(a, b, w, h) }, now, seasonOf(now)); const c = document.createElement('canvas'); c.width = RW; c.height = RH; const q = c.getContext('2d'); f((col, a, b, w, h) => { q.fillStyle = col; q.fillRect(a, b, w, h) }, now, seasonOf(now)); q.globalCompositeOperation = 'source-atop'; q.fillStyle = '#17174a58'; q.fillRect(0, 0, RW, RH); x.drawImage(c, 0, 0) }
-export function roomPic(r, now = Date.now(), mode = 0) {
-  const k = mode + JSON.stringify(r) + (now / 6e4 | 0); if (memo.has(k)) return memo.get(k); const c = document.createElement('canvas'); c.width = RW; c.height = RH; const x = c.getContext('2d'), g = (col, a, b, w, h) => { x.fillStyle = col; x.fillRect(a, b, w, h) }
+export function roomPic(r, now = Date.now(), mode = 0, wx = null, ph = 0) {
+  WX = wx; PH = ph; const k = mode + [wx, ph].join() + JSON.stringify(r) + (now / 6e4 | 0); if (memo.has(k)) return memo.get(k); const c = document.createElement('canvas'); c.width = RW; c.height = RH; const x = c.getContext('2d'), g = (col, a, b, w, h) => { x.fillStyle = col; x.fillRect(a, b, w, h) }
   g.clip = (cx, cy, r) => { x.save(); x.beginPath(); for (let y = -r; y <= r; y++) { const w = Math.round(Math.sqrt(r * r - y * y)); x.rect(cx - w, cy + y, w * 2, 1) } x.clip() }; g.open = () => x.restore()
   WALL[r.wall](g); FLOOR[r.floor](g); shade(g, r); RUG[r.rug](g); if (mode === 1) { dusk(g); if (r.right === 'fire') oval(g, '#FFB36B38', 86, 53, 13, 4) } WIN[r.win](g, now); piece(x, HANG[r.hang], r.hang, now, mode === 1); beam(x, r.win, now); if (r.left !== 'none') under(g, 4, 28); if (r.right !== 'none') under(g, 73, 28); piece(x, FURN[r.left], r.left, now, mode === 1); piece(x, FURN[r.right], r.right, now, mode === 1)
   if (mode === 2) g('#2a25402e', 0, 0, RW, RH)
