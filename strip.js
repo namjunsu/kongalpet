@@ -1,4 +1,4 @@
-import * as E from './engine.js'; import { finds, props, bake, tools, minis, trees, bits, egg } from './art.js'; import { looks } from './look.js'; import { blip } from './snd.js'
+import * as E from './engine.js'; import { finds, props, bake, tools, minis, trees, bits, egg, pet as petPic } from './art.js'; import { looks } from './look.js'; import { blip } from './snd.js'
 const W = document.querySelector('#w'), el = (t, c, x = '') => { const e = document.createElement(t); if (c) e.className = c; e.innerHTML = x; W.append(e); return e }
 const esc = t => t.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`), R = (a, b) => a + Math.random() * (b - a), one = a => a[Math.random() * a.length | 0]
 const SIDE = location.hash === '#side' // 옆 모니터 창: 소품 없이 펫만
@@ -448,6 +448,14 @@ const NO = { egg: '아직 알이라 못 가요', hide: '친구 펫이 숨어 있
 let G = null, post = null, mail = null; const outX = () => x < innerWidth / 2 ? -14 * z : innerWidth + 14 * z
 /** 밤새 다 쓴 일기장을 내려놓는다. 누르면 펼친다 */
 let diaryB = null; function pageAt(on) { if (!!diaryB === !!on) return; diaryB?.remove(); diaryB = null; if (!on) return; diaryB = el('div', 'hit'); diaryB.id = 'diary'; diaryB.append(pic(minis.diary, z)); at(diaryB, clampX(innerWidth * .44), 0); diaryB.onclick = () => { api.cmd('open', 'diary') }; setTimeout(() => { if (diaryB && !quiet() && !cards && S.visit?.st !== 'on') say(`${me()}어제 일기 다 썼어요! 볼래요?`, 'new', 7000) }, 2500) }
+/** 모험 초대장: 누르면 이야기가 열린다 */
+const ENV = ['oooooooooooo', 'owowwwwwwowo', 'owwowwwwowwo', 'owwwowwowwwo', 'owwwworowwwo', 'owwwwrrrrwwo', 'owwwwwrrwwwo', 'owwwwwwwwwwo', 'oooooooooooo']
+let envB = null; function envAt(on) { if (!!envB === !!on) return; envB?.remove(); envB = null; if (!on) return; envB = el('div', 'hit'); envB.id = 'env'; envB.append(pic(bake(ENV), z)); at(envB, clampX(innerWidth * .52), 0); envB.onclick = () => { spark(3); api.cmd('open', 'qst') } }
+/** 깜짝 잔치: 동물 친구들이 우르르 나와서 놀다가 돌아간다 */
+let crowd = []; function party(ids) {
+  if (!S || S.out || S.hide || SIDE || slim() || quiet() || document.hidden || !calm() || crowd.length) return; const t0 = now(); crowd = ids.map((k, i) => { const e = el('div'), im = new Image(), L = i % 2; e.className = 'guest'; e.style.pointerEvents = 'none'; e.append(im); im.style.width = 22 * z + 'px'; return { e, im, k, x: L ? innerWidth + (14 + i * 9) * z : -(14 + i * 9) * z, home: clampX(x + (L ? 1 : -1) * (26 + (i >> 1) * 21) * z), d: 1, p: i * .7, n: i } })
+  const T = setInterval(() => { const t = (now() - t0) / 1000, out = t > 20 || !S || S.out || S.hide || quiet(); let left = 0; for (const c of crowd) { const to = out ? c.n % 2 ? innerWidth + 16 * z : -16 * z : c.home, far = Math.abs(to - c.x) > 2; if (far) { c.d = to > c.x ? 1 : -1; c.x += c.d * Math.min(Math.abs(to - c.x), 42 * z * .06) } else if (!out) c.d = x > c.x ? 1 : -1; if (!out || far) left++; const hop = far ? Math.abs(Math.sin(t * 9 + c.p)) * 2 : Math.max(0, Math.sin(t * 5 + c.p)) * 5, s = petPic(c.k, { face: far ? 'open' : 'happy', legs: far ? 1 + (t * 7 | 0) % 2 : 0, rear: !far && (t + c.p) % 6 < 1.2 ? 1 : 0 }); if (s !== c.s) c.im.src = c.s = s; c.im.style.transform = `scaleX(${c.d})`; at(c.e, c.x - 11 * z, hop * z); if (!far && Math.random() < .012) bit('note', c.x, 20 * z, 'up', 1100) } if (!left || t > 60) { clearInterval(T); for (const c of crowd) c.e.remove(); crowd = [] } }, 60)
+}
 /** 떠돌이 상인: 걸어와 짐을 풀고, 두리번거리며 손님을 부르다가, 때가 되면 짐을 싸서 걸어 나간다. 늘 떠날 것처럼 군다 */
 const SACK = ['....oo....', '...orro...', '....oo....', '..orrrro..', '.orrwrrro.', 'orrwrrrrro', 'orrrrrrrro', 'orrrrrwrro', '.orrrrrro.', '..oooooo..'], sold = { ...E.washed(E.SELLER), combo: null }, bare1 = { ...sold, look: { ...sold.look, back: 'none' } }
 let ped = null, V = null, pedSay = 0
@@ -516,7 +524,7 @@ api.on(m => {
   walk = m.walk ?? null; const h0 = here; here = SIDE ? m.at > 0 : !m.at; if (here !== h0) { reset(); moOff(); shut(); close(); bang.remove(); bub?.remove(); bub = null; held = null; y = vy = 0; over = false; through(true); pet.style.display = shade.style.display = here ? '' : 'none'; if (here) brain = enter(m.from) }
   bell(); if (SIDE && !here) { Q = []; return }
   if (!SIDE && !!S.out !== !!sign) { reset(); leave(); Q = []; giftAt(0); shut(); pet.style.display = S.out ? 'none' : ''; sign?.remove(); sign = null; if (S.out) { sign = el('div', 'hit'); sign.id = 'sign'; sign.append(pic(SIGN)); at(sign, clampX(x) - 8 * z); sign.onclick = () => { say(`${E.josa(S.name, '은', '는')} ${S.out.pc ? '다른 PC에 있어요' : '폰에 놀러 갔어요'}`); if (bub) at(bub, edge(bub), 18 * z); api.cmd('open', 'pet') } } }
-  if (!SIDE) { pedAt(E.peddling(S, Date.now()) && !S.out && !S.hide); mailAt(S.mailNew && !S.out && !S.hide); guestIn(first); pageAt(S.page && !S.egg && !S.out && !S.hide && S.tips.how > 8) } if (post && S.visit?.st !== 'on') postAt()
+  if (!SIDE) { envAt(E.invited(S, Date.now()) && !S.out && !S.hide && S.tips.how > 8); pedAt(E.peddling(S, Date.now()) && !S.out && !S.hide); mailAt(S.mailNew && !S.out && !S.hide); guestIn(first); pageAt(S.page && !S.egg && !S.out && !S.hide && S.tips.how > 8) } if (post && S.visit?.st !== 'on') postAt()
   if (S.out) { postAt(); bang.remove(); if (cards) close(); return }
   if (!here) { for (const e of m.ev) { if (e.k === 'gift') giftAt(1); if (e.k === 'giftoff') giftAt(0); if (e.k === 'wage') bagAt() } return }
   img.classList.toggle('weak', S.weak > 0 || mood() === 'scared'); const U = up(); if (U && !bang.isConnected) W.append(bang); bang.textContent = S.offer ? '!' : '?'; bang.ariaLabel = S.offer ? '새로 배울 것 고르기' : '펫 이야기 듣기'; bang.classList.toggle('later', !!U && later === JSON.stringify(U)); if (!U) { bang.remove(); if (cards) close() } else if (cards && faceUp !== JSON.stringify(U)) open()
@@ -531,6 +539,8 @@ api.on(m => {
     if (e.k === 'came') { spark(4); if (e.gift && E.FINDS[e.gift]) showItem({ id: e.gift, fresh: e.fresh }, 1); if (!quiet() && !S.hide && S.visit?.st !== 'on') { reset(); face = 'happy'; vy = 20 * z; y = .1; say(`${e.by === 0 ? `${e.name}네에서 왔어요!` : `${E.josa(e.name, '이', '가')} 다녀갔어요!`}${e.gift ? ` ${E.josa(E.GIFTS[e.gift][0], '을', '를')} ${e.by === 0 ? '받았어요' : '두고 갔어요'}.` : ''}${e.t ? ` 쪽지: ${e.t}` : ''}`, 'new long', 10000, 1) } }
     if (e.k === 'week' && !hush()) setTimeout(() => say(`${me()}이번 주를 그림 한 장으로 모았어요. ${api.phone ? '아래 「펫」에서' : '저를 두 번 눌러서'} 볼래요?`, 'new long', 8000, 1), 3000)
     if (e.k === 'pedgo' && !hush()) say(e.soon ? `${me()}상인이 짐을 싸기 시작했어요. 살 게 있으면 지금이에요!` : '상인이 길을 떠나요. 또 언젠가 불쑥 오겠죠?', 'new long', 7000, 1)
+    if (e.k === 'qst') { if (!hush()) setTimeout(() => say(`${me()}모험 초대장이 왔어요! 편지를 눌러 볼래요?`, 'new long', 8000, 1), 1200); if (e.id === 'fair') setTimeout(() => party(['dog', 'fox', 'chick', 'capybara', 'rabbit', 'hamster']), 9500) }
+    if (e.k === 'qstend') { spark(8); setTimeout(() => say(`모험 재밌었어요! 결말 「${e.name}」`, 'new long', 5000, 1), 900); if (e.id === 'fair' || e.id === 'snatch' && e.e) setTimeout(() => party(e.id === 'fair' ? ['dog', 'fox', 'chick', 'capybara'] : ['raccoon', 'raccoon', 'raccoon', 'raccoon']), 6500) }
     if (e.k === 'ped' && !hush()) setTimeout(() => say(`${me()}어, 떠돌이 상인이 왔어요! 상인을 눌러서 구경해 볼래요?`, 'new long', 8000, 1), 1500)
     if (e.k === 'bargain') setTimeout(() => { spark(e.bag ? 10 : 6); if (e.t === 'find') showItem({ id: e.id, fresh: e.fresh }, 1); say(e.bag ? `보따리에서 ${E.josa(e.name, '이', '가')} 나왔어요!` : `${E.josa(e.name, '을', '를')} 샀어요!`, 'new', 5000, 1) }, e.bag ? 4200 : 700)
     if (e.k === 'gowork') say(`${me()}PC가 켜졌어요! 「PC로 보내기」를 누르면 그리로 갈게요`, 'new long', 9000, 1)
