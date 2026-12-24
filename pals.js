@@ -17,7 +17,19 @@ export const online = (p, now) => p.seen > 0 && now - p.seen < WARM && p.seen <=
 export const TIE = ['새 친구', '친한 친구', '마음 맞는 친구', '평생 친구'], STEP = [0, 3, 10, 25]
 const met = p => (p?.went ?? 0) + (p?.came ?? 0); export const tie = p => STEP.findLastIndex(n => met(p) >= n), tieNext = p => Math.max(0, (STEP[tie(p) + 1] ?? 0) - met(p))
 /** 지난번 일: 만난 때, 준 선물, 받은 선물. 내 기기에만 있다 */
-const mem = (p, o) => { if (p) p.mem = { at: 0, gave: null, got: null, ...p.mem, ...o } }
+const mem = (p, o) => { if (p) p.mem = { at: 0, gave: null, got: null, no: 0, ...p.mem, ...o } }
+/** 친구가 된 지 며칠째. 이어진 날이 첫날이다 */
+export const palDays = (p, now) => Math.max(1, Math.round((new Date(now).setHours(12, 0, 0, 0) - new Date(p.at).setHours(12, 0, 0, 0)) / 864e5) + 1)
+const BIG = n => n === 7 || n === 30 || n === 50 || n % 100 === 0 || n % 365 === 0, D3 = 3 * 864e5
+/** 펫이 먼저 꺼내는 친구 이야기. 기념일이거나 사흘 넘게 못 만난 친구. 묻는 건 사흘에 한 번, 싫다고 한 친구는 두 주 뒤에. 한 달 반 넘게 소식이 없는 친구는 조르지 않는다 */
+export function palAsk(s, now) {
+  const last = s.mind.said.palask ?? 0, ago = t => now - (t || 0); if (!s.opt.pal || ago(last) < 72e6) return null
+  const L = s.pals.filter(p => p.who && !cant(s, p, now) && ago(Math.max(p.seen, p.at)) < 45 * 864e5 && ago(p.mem?.no) > 14 * 864e5), b = L.find(p => BIG(palDays(p, now)) && ago(p.mem?.at) > 72e6)
+  if (b) { const n = palDays(b, now); return { k: 'pal', id: b.id, name: b.name, t: `${b.name}네랑 친구가 된 지 오늘로 ${n}일이에요! 축하하러 다녀올까요?`, note: `우리 친구 된 지 ${n}일이에요!` } }
+  if (ago(last) < D3) return null; const met = p => Math.max(p.mem?.at || 0, p.at), p = L.filter(p => ago(met(p)) > D3).sort((a, b) => met(a) - met(b))[0]
+  return p ? { k: 'pal', id: p.id, name: p.name, t: `${p.name}네 간 지 ${Math.floor(ago(met(p)) / 864e5)}일 됐어요. 놀러 갔다 와도 돼요?`, note: '' } : null
+}
+export function palNo(s, id, now) { mem(pal(s, id), { no: now }); return [] }
 const NTH = ['', '첫', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열']
 /** 놀러 온 펫의 인사와 내 펫의 대답. 이번 일을 적기 전에 부른다 */
 function hello(p, now, FINDS) {
@@ -80,7 +92,7 @@ export function posted(p, id) { if (id === p.id) p.hi = 0; const o = p.out.find(
 /** 우편함에서 꺼낸 말을 듣는다. 첫인사를 받았으면 답 인사(hi)를 맡겨야 한다 */
 export function unbox(s, p, m, now, washed, FINDS) {
   const R = { ev: [] }; if (!m || typeof m !== 'object' || m.v !== 1 || typeof m.who !== 'string' || !/^[0-9a-f-]{36}$/.test(m.who) || m.who === s.uid || p.who && p.who !== m.who) return R; const no = banned(s, p, m.who); if (no) { R.ev.push(no); return R }
-  const c = m.card && washed(m.card); if (c) { p.card = c; p.name = c.name } if (!p.who) { if (!c) return R; p.who = m.who; R.ev.push({ k: 'palnew', name: p.name }); if (p.mine) p.hi = 1 } p.box = 1; if (m.g >= 2) p.g = 2; p.out = p.out.filter(o => !o.box); if (m.k === 'note') R.ev.push(...open(s, p, m, now, FINDS)); return R
+  const c = m.card && washed(m.card); if (c) { p.card = c; p.name = c.name } if (!p.who) { if (!c) return R; p.who = m.who; p.at = now; R.ev.push({ k: 'palnew', name: p.name }); if (p.mine) p.hi = 1 } p.box = 1; if (m.g >= 2) p.g = 2; p.out = p.out.filter(o => !o.box); if (m.k === 'note') R.ev.push(...open(s, p, m, now, FINDS)); return R
 }
 /** 쪽지 한 장을 펴 본다. 같은 것은 한 번만 */
 function open(s, p, m, now, FINDS) {
@@ -101,7 +113,7 @@ export function hear(s, p, m, now, washed, FINDS) {
   const ev = [], say = [], R = { ev, say }; if (!m || typeof m !== 'object' || typeof m.who !== 'string' || !/^[0-9a-f-]{36}$/.test(m.who) || m.who === s.uid || !Number.isFinite(m.n)) return R
   if (p.who && p.who !== m.who) return R; if (m.n <= p.n || m.n > now + 864e5) return R; p.n = m.n; if (m.v !== 1) return R; const no = banned(s, p, m.who); if (no) { ev.push(no); return R }
   const id = typeof m.id === 'string' && /^[0-9a-f-]{36}$/.test(m.id) ? m.id : null, first = !p.who, was = online(p, now); if (m.k === 'cut') { if (!first) { ev.push({ k: 'palcut', name: p.name }); cutPal(s, p.id) } return R }
-  if (m.card) { const c = washed(m.card); if (!c) return R; p.card = c; p.name = c.name } if (first) { if (!p.card) return R; p.who = m.who; ev.push({ k: 'palnew', name: p.name }) } p.seen = now; if (m.k === 'hi') { if (m.g >= 2) p.g = 2; p.fo = Number.isFinite(m.fo) && m.fo > now && m.fo < now + 36e5 ? m.fo : 0 } if (m.box && !p.box) { p.box = 1; p.out = p.out.filter(o => !o.box) } if (!was && m.k === 'hi') { say.push({ k: 'hi', card: card(s), box: 1, g: 2, fo: s.focus }); if (!first) ev.push({ k: 'palon', name: p.name }) }
+  if (m.card) { const c = washed(m.card); if (!c) return R; p.card = c; p.name = c.name } if (first) { if (!p.card) return R; p.who = m.who; p.at = now; ev.push({ k: 'palnew', name: p.name }) } p.seen = now; if (m.k === 'hi') { if (m.g >= 2) p.g = 2; p.fo = Number.isFinite(m.fo) && m.fo > now && m.fo < now + 36e5 ? m.fo : 0 } if (m.box && !p.box) { p.box = 1; p.out = p.out.filter(o => !o.box) } if (!was && m.k === 'hi') { say.push({ k: 'hi', card: card(s), box: 1, g: 2, fo: s.focus }); if (!first) ev.push({ k: 'palon', name: p.name }) }
   const v = s.visit?.pal === p.id ? s.visit : null
   if (m.k === 'go' && id && p.card) {
     if (s.guest?.id === id || p.got.includes(id)) { say.push({ k: 'ok', id }); return R } if (v?.st === 'ask' && s.uid > m.who) s.visit = null // 동시에 서로 가려 하면 한쪽만 간다
@@ -119,7 +131,7 @@ const box = (s, p, t, gift, now, came = 0) => { s.mail.unshift({ at: now, who: p
 /** 다른 기기에서 온 저장에서 아는 것만 옮긴다 */
 export function cleanPals(b, s, washed, FINDS, good) {
   const num = (v, d = 0) => typeof v === 'number' && v >= 0 && v <= 8.64e15 ? v : d, str = (v, n) => typeof v === 'string' ? v.slice(0, n) : '', arr = (x, n) => Array.isArray(x) ? x.slice(0, n) : [], U = v => typeof v === 'string' && /^[0-9a-f-]{36}$/.test(v), gift = g => typeof g === 'string' && Object.hasOwn(FINDS, g) ? g : null
-  if (U(s.uid)) b.uid = s.uid; b.pals = arr(s.pals, PALS).filter(p => U(p?.id) && good(p.secret)).map(p => ({ id: p.id, secret: p.secret, mine: p.mine ? 1 : 0, who: U(p.who) ? p.who : '', name: str(p.name, 8), card: p.card ? washed(p.card) : null, seen: num(p.seen), n: num(p.n), went: num(p.went), came: num(p.came), at: num(p.at), box: p.box ? 1 : 0, g: p.g >= 2 ? 2 : 0, fo: 0, hi: p.hi ? 1 : 0, mute: p.mute ? 1 : 0, mem: p.mem && typeof p.mem === 'object' ? { at: num(p.mem.at), gave: gift(p.mem.gave), got: gift(p.mem.got) } : null, out: arr(p.out, 5).filter(o => U(o?.id)).map(o => ({ id: o.id, t: text(o.t), at: num(o.at), gift: gift(o.gift), came: o.came ? 1 : 0, box: o.box ? 1 : 0 })), got: arr(p.got, 40).filter(U) }))
+  if (U(s.uid)) b.uid = s.uid; b.pals = arr(s.pals, PALS).filter(p => U(p?.id) && good(p.secret)).map(p => ({ id: p.id, secret: p.secret, mine: p.mine ? 1 : 0, who: U(p.who) ? p.who : '', name: str(p.name, 8), card: p.card ? washed(p.card) : null, seen: num(p.seen), n: num(p.n), went: num(p.went), came: num(p.came), at: num(p.at), box: p.box ? 1 : 0, g: p.g >= 2 ? 2 : 0, fo: 0, hi: p.hi ? 1 : 0, mute: p.mute ? 1 : 0, mem: p.mem && typeof p.mem === 'object' ? { at: num(p.mem.at), gave: gift(p.mem.gave), got: gift(p.mem.got), no: num(p.mem.no) } : null, out: arr(p.out, 5).filter(o => U(o?.id)).map(o => ({ id: o.id, t: text(o.t), at: num(o.at), gift: gift(o.gift), came: o.came ? 1 : 0, box: o.box ? 1 : 0 })), got: arr(p.got, 40).filter(U) }))
   b.ban = arr(s.ban, BANS).filter(x => U(x?.u)).map(x => ({ u: x.u, n: str(x.n, 8) })); b.rep = arr(s.rep, 10).filter(r => U(r?.id) && U(r.u) && Object.hasOwn(WHY, r.why)).map(r => ({ id: r.id, u: r.u, why: r.why, n: str(r.n, 8), t: text(r.t) })); b.mail = arr(s.mail, MAXBOX).map(m => ({ at: num(m?.at), who: U(m?.who) ? m.who : '', from: str(m?.from, 8), t: text(m?.t), gift: gift(m?.gift), came: m?.came ? 1 : 0 })); b.mailNew = Math.min(99, num(s.mailNew)); const has = id => b.pals.some(p => p.id === id), v = s.visit, g = s.guest
   if (v && U(v.id) && has(v.pal)) b.visit = { id: v.id, pal: v.pal, st: v.st === 'on' ? 'on' : 'ask', at: num(v.at), until: num(v.until), note: text(v.note), gift: gift(v.gift), pats: Math.min(99, num(v.pats)), self: v.self ? 1 : 0, far: v.far ? 1 : 0 }; const c = g?.card && washed(g.card); if (g && U(g.id) && has(g.pal) && c) b.guest = { id: g.id, pal: g.pal, name: c.name, card: c, until: num(g.until), pats: Math.min(99, num(g.pats)), note: text(g.note), gift: gift(g.gift), hi: arr(g.hi, 2).map(text) }
 }

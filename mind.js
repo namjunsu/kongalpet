@@ -1,5 +1,5 @@
 // 펫의 기억과 생각. 콩알펫 안에서 겪은 일만 기억하고, 기억에 있는 일만 말한다. 무엇을 쓰고 보는지는 모른다
-const KINDS = ['pet', 'feed', 'foc'], SAID = [...KINDS, 'late', 'yfoc', 'dish', 'sky', 'pick', 'clear', 'pal', 'lots', 'hoard', 'bag', 'lunch', 'wide'], WET = ['rain', 'storm', 'snow'], H1 = 36e5, D1 = 24 * H1, KEEP = .93, SURE = 2.6 // 같은 때 나흘쯤 이어지면 버릇으로 안다
+const KINDS = ['pet', 'feed', 'foc'], SAID = [...KINDS, 'late', 'yfoc', 'dish', 'sky', 'pick', 'clear', 'pal', 'lots', 'hoard', 'bag', 'lunch', 'wide', 'palask'], WET = ['rain', 'storm', 'snow'], H1 = 36e5, D1 = 24 * H1, KEEP = .93, SURE = 2.6 // 같은 때 나흘쯤 이어지면 버릇으로 안다
 const p2 = n => String(n).padStart(2, '0'), dayOf = t => { const d = new Date(t); return `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}` }, gap = (a, b) => Math.round((new Date(b + 'T12:00') - new Date(a + 'T12:00')) / D1)
 /** 있는 것만 적는다. 펫이 예순 마리여도 저장이 커지지 않게. h[무엇][시각] = 며칠이나 */
 export const newMind = () => ({ h: {}, on: {}, ate: {}, said: {} }), hours = (m, k) => m.h[k] ?? {}

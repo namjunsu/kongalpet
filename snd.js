@@ -7,11 +7,13 @@ export const SOUND = {
   grow: [[0, .3, 300, 420, .3, 'triangle'], [.35, .3, 380, 560, .35, 'triangle'], [.7, .3, 480, 740, .4, 'triangle'], [1.05, .22, 620, 900, .4], [1.3, .2, 760, 1100, .4], [1.55, .18, 900, 1300, .4], [1.75, .3, 1000, 1700, .4]],
   tickle: [[0, .05, 900, 1100, .45], [.07, .05, 1050, 900, .45], [.14, .05, 950, 1200, .45], [.21, .07, 1150, 1000, .45]], eat: [[0, .06, 260, 140, .6], [.35, .06, 280, 150, .6], [.7, .06, 260, 140, .6], [1.1, .12, 520, 780, .4]],
   pok: [[0, .025, 520, 180, .6, 'triangle'], [.025, .03, 900, 500, .25]], bonk: [[0, .06, 240, 110, .8, 'triangle'], [.05, .05, 520, 300, .3]], pop: [[0, .05, 900, 200, .6], [.06, .1, 400, 1200, .4], [.18, .16, 800, 1600, .35]],
+  tok: [[0, .04, 340, 190, .7, 'triangle'], [.09, .04, 380, 210, .6, 'triangle'], [.18, .04, 340, 190, .5, 'triangle']], coin: [[0, .05, 988, 988, .35], [.08, .05, 1175, 1175, .35], [.16, .05, 1319, 1319, .35], [.24, .12, 1568, 1568, .35]],
+  grand: [[0, .1, 523, 523, .45], [.1, .1, 659, 659, .45], [.2, .1, 784, 784, .45], [.3, .1, 1047, 1047, .45], [.42, .1, 880, 880, .4], [.52, .1, 1047, 1047, .45], [.62, .36, 1319, 1319, .45]],
   lift: [[0, .16, 420, 880, .45]], land: [[0, .1, 300, 120, .7, 'triangle']], win: [[0, .08, 523, 523, .45], [.08, .08, 659, 659, .45], [.16, .08, 784, 784, .45], [.24, .18, 1047, 1047, .45]],
 }
 export function blip(name, pet) {
   const A = globalThis.AudioContext ?? globalThis.webkitAudioContext; if (!A || !SOUND[name]) return 0
-  try { C ??= new A(); if (C.state !== 'running') C.resume?.()?.catch?.(() => {}); const t = C.currentTime + .01, k = name === 'win' || name === 'land' ? 1 : VOICE[pet] ?? 1
+  try { C ??= new A(); if (C.state !== 'running') C.resume?.()?.catch?.(() => {}); const t = C.currentTime + .01, k = ['win', 'land', 'tok', 'coin', 'grand'].includes(name) ? 1 : VOICE[pet] ?? 1
     for (const [s, d, a, b, v, w] of SOUND[name]) { const o = C.createOscillator(), g = C.createGain(); o.type = w ?? 'square'; o.frequency.setValueAtTime(a * k, t + s); o.frequency.linearRampToValueAtTime(b * k, t + s + d); g.gain.setValueAtTime(0, t + s); g.gain.linearRampToValueAtTime(v * .09, t + s + .008); g.gain.linearRampToValueAtTime(0, t + s + d); o.connect(g).connect(C.destination); o.start(t + s); o.stop(t + s + d + .02) } return SOUND[name].length
   } catch { return 0 }
 }
