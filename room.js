@@ -10,7 +10,7 @@ const WALL = {
   night: g => { g('#39406E', 0, 0, RW, FL); for (const [x, y] of [[8, 7], [21, 16], [34, 5], [47, 24], [62, 8], [75, 18], [88, 6], [97, 26], [14, 29], [83, 31]]) { g('#FFE9A0', x, y, 1, 1); if (x % 3 === 0) { g('#FFE9A0', x - 1, y, 3, 1); g('#FFE9A0', x, y - 1, 1, 3) } } },
 }
 const FLOOR = {
-  wood: g => { g('#C98F55', 0, FL, RW, 19); for (let y = FL + 4; y < RH; y += 5) g('#A97440', 0, y, RW, 1); for (const [x, y] of [[20, 42], [66, 42], [42, 46], [88, 46], [12, 51], [58, 51], [33, 56], [80, 56]]) g('#A97440', x, y, 1, 4) },
+  wood: g => { g('#C98F55', 0, FL, RW, 19); g('#BE854B', 0, FL, RW, 3); const L = [FL, FL + 3, FL + 6, FL + 10, FL + 15, RH]; L.slice(1, -1).forEach(y => g('#A97440', 0, y, RW, 1)); L.slice(0, -1).forEach((y, i) => { for (let x = [20, 44, 8, 33, 14][i]; x < RW; x += 46) g('#A97440', x, y, 1, L[i + 1] - y) }) },
   tile: g => { for (let y = FL, j = 0; y < RH; y += 5, j++) for (let x = 0, i = 0; x < RW; x += 8, i++) g((i + j) % 2 ? '#F3EBDD' : '#A9C6C9', x, y, 8, 5) },
   jang: g => { g('#EBCB7A', 0, FL, RW, 19); for (let x = 17; x < RW; x += 26) g('#D9B45E', x, FL, 1, 19); g('#D9B45E', 0, 51, RW, 1) },
   grass: g => { g('#8CC06A', 0, FL, RW, 19); for (let i = 0; i < 26; i++) g('#5FA05A', i * 37 % RW, FL + 2 + i * 11 % 16, 1, 2); for (const x of [15, 50, 91]) g('#fff', x, 54 - x % 7, 2, 1) },
@@ -34,7 +34,7 @@ const FURN = {
   fire: g => { g(P.o, 71, 18, 31, 31); g('#B9674E', 72, 19, 29, 29); g('#CB7C61', 74, 22, 6, 2); g('#CB7C61', 91, 25, 7, 2); g('#FFF8E8', 70, 17, 33, 4); g('#2b1c2c', 78, 30, 17, 18); g('#7A4A24', 80, 44, 13, 3); g('#D9483F', 82, 37, 9, 7); g('#EE8434', 83, 35, 6, 8); g('#F6C945', 85, 38, 3, 5) },
 }
 const HANG = {
-  none: () => {}, frame: g => { g(P.o, 8, 4, 14, 9); g('#F6C945', 9, 5, 12, 7); g('#BFE0EE', 11, 6, 8, 5); g('#EE8434', 13, 8, 4, 3) }, clock: (g, t) => { const d = new Date(t), h = (d.getHours() % 12 + d.getMinutes() / 60) / 12 * 6.283, m = d.getMinutes() / 60 * 6.283; for (let y = -6; y <= 6; y++) { const w = Math.round(Math.sqrt(39 - y * y)); g(P.o, 86 - w, 8 + y, w * 2 + 1, 1); if (w > 1 && Math.abs(y) < 6) g('#FFF8E8', 87 - w, 8 + y, w * 2 - 1, 1) } for (const [a, r, c] of [[m, 4, '#3a2230'], [h, 3, '#D9483F']]) for (let i = 0; i <= r; i++) g(c, Math.round(86 + Math.sin(a) * i), Math.round(8 - Math.cos(a) * i), 1, 1) },
+  none: () => {}, frame: g => { g(P.o, 10, 4, 14, 9); g('#F6C945', 11, 5, 12, 7); g('#BFE0EE', 13, 6, 8, 5); g('#EE8434', 15, 8, 4, 3) }, clock: (g, t) => { const d = new Date(t), h = (d.getHours() % 12 + d.getMinutes() / 60) / 12 * 6.283, m = d.getMinutes() / 60 * 6.283; for (let y = -6; y <= 6; y++) { const w = Math.round(Math.sqrt(39 - y * y)); g(P.o, 86 - w, 8 + y, w * 2 + 1, 1); if (w > 1 && Math.abs(y) < 6) g('#FFF8E8', 87 - w, 8 + y, w * 2 - 1, 1) } for (const [a, r, c] of [[m, 4, '#3a2230'], [h, 3, '#D9483F']]) for (let i = 0; i <= r; i++) g(c, Math.round(86 + Math.sin(a) * i), Math.round(8 - Math.cos(a) * i), 1, 1) },
   flags: g => { for (let i = 0; i < 13; i++) { const x = i * 8 + 1, y = 1 + Math.round(Math.sin(i / 12 * 3.14) * 3); g(P.o, x, y, 8, 1); const c = ['#D9483F', '#F6C945', '#5FA05A', '#3E7CB1'][i % 4]; g(c, x + 1, y + 1, 5, 2); g(c, x + 2, y + 3, 3, 1); g(c, x + 3, y + 4, 1, 1) } },
   lights: g => { for (let i = 0; i < 18; i++) { const x = i * 6, y = 2 + (i % 4 === 2 ? 2 : i % 2); g('#5a3a26', x, y, 6, 1); g(['#FFE27A', '#F9A3B8', '#A9D8F0'][i % 3], x + 2, y + 1, 2, 2) } },
 }
@@ -49,11 +49,15 @@ const memo = new Map()
 function shade(g, r) { const s = '#3a223016'; g(s, 0, 0, RW, 1); for (let x = 0; x < RW; x += 2) { g(s, x, 1, 1, 1); g(s, x + 1, 2, 1, 1) } for (let y = 1; y < FL - 3; y++) { const w = 3 + y % 2; g(s, 0, y, w, 1); g(s, RW - w, y, w, 1); g(s, 0, y, 1, 1); g(s, RW - 1, y, 1, 1) } g('#A97440', 0, FL - 3, RW, 1); g('#7A4A24', 0, FL - 2, RW, 2); g('#3a22302e', 0, FL, RW, 1); for (let x = 0; x < RW; x += 2) g('#3a22301c', x, FL + 1, 1, 1) }
 const under = (g, x, w) => { g('#3a223026', x, 47, w, 2); for (let i = 1; i < w; i += 2) g('#3a223020', x + i, 49, 1, 1) }
 /** 밤: 가운데는 스탠드 불빛으로 덜 어둡다. mode 2는 어두운 색을 고른 낮 */
-function dusk(g, mode) { if (mode === 2) return g('#2a25402e', 0, 0, RW, RH); for (let y = 0; y < RH; y++) for (let x = 0; x < RW; x++) { const d = Math.hypot(x - 52, (y - 46) * 1.35) + (x + y) % 2 * 3; g(d < 24 ? '#2a1c4a24' : d < 38 ? '#1d1a4a4a' : '#17174a60', x, y, 1, 1) } }
+const B4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5], DIM = ['#23194a1a', '#20194a2a', '#1d184a3a', '#1a174a4a', '#18174a58', '#17174a64']
+function dusk(g) { for (let y = 0; y < RH; y++) for (let x = 0; x < RW; x++) { const v = Math.max(0, Math.min(4.99, (Math.hypot(x - 52, (y - 46) * 1.35) - 14) / 9)); g(DIM[Math.floor(v + (B4[y % 4 * 4 + x % 4] + .5) / 16)], x, y, 1, 1) } }
+const GLOW = /^(lights|stars|fire|tv|tank|game)$/
+/** 밤의 가구: 불이 켜진 것은 그대로, 나머지는 어둡게 */
+function piece(x, f, id, now, dark) { if (!dark || GLOW.test(id)) return f((col, a, b, w, h) => { x.fillStyle = col; x.fillRect(a, b, w, h) }, now, seasonOf(now)); const c = document.createElement('canvas'); c.width = RW; c.height = RH; const q = c.getContext('2d'); f((col, a, b, w, h) => { q.fillStyle = col; q.fillRect(a, b, w, h) }, now, seasonOf(now)); q.globalCompositeOperation = 'source-atop'; q.fillStyle = '#17174a58'; q.fillRect(0, 0, RW, RH); x.drawImage(c, 0, 0) }
 export function roomPic(r, now = Date.now(), mode = 0) {
   const k = mode + JSON.stringify(r) + (now / 6e4 | 0); if (memo.has(k)) return memo.get(k); const c = document.createElement('canvas'); c.width = RW; c.height = RH; const x = c.getContext('2d'), g = (col, a, b, w, h) => { x.fillStyle = col; x.fillRect(a, b, w, h) }
   g.clip = (cx, cy, r) => { x.save(); x.beginPath(); for (let y = -r; y <= r; y++) { const w = Math.round(Math.sqrt(r * r - y * y)); x.rect(cx - w, cy + y, w * 2, 1) } x.clip() }; g.open = () => x.restore()
-  WALL[r.wall](g); FLOOR[r.floor](g); shade(g, r); WIN[r.win](g, now); HANG[r.hang](g, now); RUG[r.rug](g); beam(x, r.win, now); if (r.left !== 'none') under(g, 4, 28); if (r.right !== 'none') under(g, 73, 28); FURN[r.left](g, now, seasonOf(now)); FURN[r.right](g, now, seasonOf(now))
-  if (mode) { dusk(g, mode); if (mode === 1) { WIN[r.win](g, now); for (const [t, v] of [[HANG, 'hang'], [FURN, 'left'], [FURN, 'right']]) if (/^(lights|stars|fire|tv|tank|game)$/.test(r[v])) t[r[v]](g, now, seasonOf(now)); beam(x, r.win, now) } }
+  WALL[r.wall](g); FLOOR[r.floor](g); shade(g, r); RUG[r.rug](g); if (mode === 1) { dusk(g); if (r.right === 'fire') oval(g, '#FFB36B38', 86, 53, 13, 4) } WIN[r.win](g, now); piece(x, HANG[r.hang], r.hang, now, mode === 1); beam(x, r.win, now); if (r.left !== 'none') under(g, 4, 28); if (r.right !== 'none') under(g, 73, 28); piece(x, FURN[r.left], r.left, now, mode === 1); piece(x, FURN[r.right], r.right, now, mode === 1)
+  if (mode === 2) g('#2a25402e', 0, 0, RW, RH)
   if (memo.size > 60) memo.clear(); const u = c.toDataURL(); memo.set(k, u); return u
 }
