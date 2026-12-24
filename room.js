@@ -57,6 +57,7 @@ const BEAM = { square: [42, 20], round: [44, 16], hanok: [45, 14], big: [30, 44]
 export const beamAt = (win, now, wx) => isNight(now) || gray(wx) ? null : BEAM[win]
 function beam(x, win, now) { const b = BEAM[win]; if (!b || gray(WX)) return; const H = new Date(now).getHours(), n = isNight(now); x.fillStyle = n ? '#9FB4FF2e' : H >= 17 || H < 7 ? '#FFB36B4d' : '#FFF6C466'; for (let y = 0; y < 14; y++) { const l = b[0] - 4 - y, m = l + (b[1] >> 1) + 1; x.fillRect(l, FL + 3 + y, (b[1] >> 1) - 1, 1); x.fillRect(m, FL + 3 + y, (b[1] >> 1) - 1, 1) } }
 Object.assign(WALL, WALL3); Object.assign(FLOOR, FLOOR3); Object.assign(FURN, FURN3); Object.assign(HANG, HANG3); for (const k in WIN3) WIN[k] = (g, t) => WIN3[k](g, t, sky); for (const k in RUG3) RUG[k] = g => RUG3[k](g, oval); BEAM.arch = [44, 16]; BEAM.port = [45, 14]
+export const SET = { WALL, FURN, HANG, GLOW: /^(lights|stars|fire|tv|tank|game)$/ }, skyAt = (g, x, y, w, h, now, wx, ph = 0) => { WX = wx; PH = ph; sky(g, x, y, w, h, now) }, isGray = k => gray(k)
 const memo = new Map()
 /** 천장과 구석의 그늘, 굽도리, 가구 밑 그림자 */
 function shade(g, r) { const s = '#3a223016'; g(s, 0, 0, RW, 1); for (let x = 0; x < RW; x += 2) { g(s, x, 1, 1, 1); g(s, x + 1, 2, 1, 1) } for (let y = 1; y < FL - 3; y++) { const w = 3 + y % 2; g(s, 0, y, w, 1); g(s, RW - w, y, w, 1); g(s, 0, y, 1, 1); g(s, RW - 1, y, 1, 1) } g('#A97440', 0, FL - 3, RW, 1); g('#7A4A24', 0, FL - 2, RW, 2); g('#3a22302e', 0, FL, RW, 1); for (let x = 0; x < RW; x += 2) g('#3a22301c', x, FL + 1, 1, 1) }
