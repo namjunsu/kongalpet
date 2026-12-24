@@ -5,7 +5,7 @@ import * as E from './engine.js'; import { handle, newLink, VER } from './host.j
 export async function farTake(k, id, ops, n, to, ask = globalThis.fetch, clock = Date.now) {
   try {
     const call = rpc(to, ask), box = await boxOf(k.topic), r = (await call('nest_get', { p_box: box, p_full: true }))?.[0]; if (!r) return { err: 'empty' }
-    const o = await unseal(k.key, r.body, 'nest'); if (!o?.S || !o.far) return { err: 'empty' }; if (o.v !== VER && !(o.v > VER && o.min <= VER)) return { err: o.v > VER ? 'self' : 'what' }
+    const o = await unseal(k.key, r.body, 'nest'); if (!o?.S || !o.far) return { err: 'empty' }; if (o.v > VER ? !(o.min <= VER) : !(o.v >= 8)) return { err: o.v > VER ? 'self' : 'what' } // PC가 옛 버전이어도 데려온다. 맡긴 것은 그 버전 그대로 두고 어디 갔는지만 적는다
     const L = { ...newLink(), ...structuredClone(o.L) }, had = L.out?.id === id, B = { S: E.clean(E.load(structuredClone(o.S))) }; if (!B.S) return { err: 'empty' }; if (had) L.out = null
     if (!had && !L.out && !r.rest && r.age <= OLD) return { err: 'soon' } // 방금까지 켜져 있었다. 아직 PC에서 놀고 있을 수 있다
     const t = clock(), x = handle(L, B, { n: n = Math.max(n, L.n + 1), v: VER, k: 'take', id, ops }, t); if (!x.ok) return { err: x.err }

@@ -1,5 +1,6 @@
 // 오른쪽 누름 메뉴와 스트레스 풀기 그림. 한 장이 16칸이고 세 배로 보인다
 const I = {
+  call: ['.ooooooooo......', 'oBBBBBBBBBo.....', 'oBwwwwwwwBo.....', 'oBwwwwwwwBo.oo..', 'oBwwwwwwwBo.oYo.', 'oBwwwooooooooYYo', 'oBwwwoYYYYYYYYYY', 'oBwwwoYYYYYYYYYY', 'oBwwwooooooooYYo', 'oBwwwwwwwBo.oYo.', 'oBwwwwwwwBo.oo..', 'oBwwwwwwwBo.....', 'oBBBBBBBBBo.....', 'oBBBBwBBBBo.....', 'oBBBBBBBBBo.....', '.ooooooooo......'], // 폰에서 밖으로 나오는 화살표
   room: ['.......oo.......', '......orro......', '.....orrrro.....', '....orrrrrro....', '...orrrrrrrro...', '..orrrrrrrrrro..', '.orrrRRRRRRrrro.', '.oooowwwwwwoooo.', '...owwwwwwwwo...', '...owBBwoowwo...', '...owBBwottwo...', '...owwwwotywo...', '...owwwwottwo...', '...oooooooooo...'],
   calm: ['................', '....oo....oo....', '...oppo..oppo...', '..oppppooppppo..', '.oppwpppppppppo.', '.opwppppppppppo.', '.oppppppppppppo.', '..oppppppppppo..', '...oppppppppo...', '....oppppppo....', '.....oppppo.....', '......oppo......', '.......oo.......', '................'],
   focus: ['......ogGo......', '...oo.oGo.oo....', '...oggoGoggo....', '..oooggggggooo..', '.orrrooggoorrro.', 'orrYrrroorrrrrro', 'orYrrrrrrrrrrrro', 'orrrrrrrrrrrrrro', 'orrrrrrrrrrrrRro', 'orrrrrrrrrrrrRro', '.orrrrrrrrrrRro.', '..orrrrrrrRRro..', '...oorrrrrroo...', '.....oooooo.....'],

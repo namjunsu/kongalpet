@@ -73,10 +73,12 @@ setInterval(() => { const c = readPair(location.hash); if (!c || lost || moving 
 WX = skyOf(async u => { const c = new AbortController(), k = setTimeout(() => c.abort(), 9000); try { const r = await fetch(u, { credentials: 'omit', referrerPolicy: 'no-referrer', signal: c.signal }); if (!r.ok) throw Error(r.status); return await r.json() } finally { clearTimeout(k) } }, () => push()); setInterval(() => { if (!document.hidden && P.S && mine()) WX.step(P.S.opt.city) }, 5000)
 const F = palnet(() => P.mode === 'own' && !P.sent && !moving && !document.hidden && !lost ? P.S : null, ev => { const ok = save(); push(ev); return ok }); setInterval(() => { if (!document.hidden) F.step() }, 1000); setInterval(() => F.reset(), 6e4)
 // ── PC와 말하기 ──
-async function ask(m, again = 1) {
-  if (!P.link) return { err: 'off' }; const sec = P.link.secret; if (key?.sec !== sec) { const k = { ...await makeKey(sec), sec }; if (P.link?.secret !== sec) return { err: 'off' }; key = k } if (line2?.topic !== key.topic) { line2?.stop(); line2 = asker(RELAY, key.topic) } const K = key.key; P.n = Math.max(P.n + 1, now()); const n = P.n, body = await seal(K, { n, v: VER, ...m }, 'p')
+let old1 = false // PC가 이 폰보다 옛 버전이다
+/** as: PC가 옛 버전이면 그 버전으로 말한다. 데려올 때만 쓴다(폰은 옛 기록을 읽을 수 있지만, PC는 새 기록을 다 읽지 못한다) */
+async function ask(m, again = 1, as = VER) {
+  if (!P.link) return { err: 'off' }; const sec = P.link.secret; if (key?.sec !== sec) { const k = { ...await makeKey(sec), sec }; if (P.link?.secret !== sec) return { err: 'off' }; key = k } if (line2?.topic !== key.topic) { line2?.stop(); line2 = asker(RELAY, key.topic) } const K = key.key; P.n = Math.max(P.n + 1, now()); const n = P.n, body = await seal(K, { n, v: as, ...m }, 'p')
   const t = await line2.ask(body); if (!t) return { err: 'net' }
-  const r = await unseal(K, t, 'h'); if (!r) return { err: 'key' }; if (r.err === 'old' && again) { P.n = r.last; return ask(m, 0) } if (r.n !== n) return { err: 'net' }; if (r.v !== VER && !(r.v > VER && r.min <= VER)) return { err: r.v > VER ? 'self' : 'what' }; ok = now(); lostNet = 0; return r
+  const r = await unseal(K, t, 'h'); if (!r) return { err: 'key' }; if (r.err === 'old' && again) { P.n = r.last; return ask(m, 0, as) } if (r.n !== n) return { err: 'net' }; if (r.v !== as && !(r.v > VER && r.min <= VER)) { old1 = r.v < VER; return { err: r.v > VER ? 'self' : 'what', v: r.v } } old1 = r.v < VER; ok = now(); lostNet = 0; return r
 }
 /** 폰에 잠재워 둔다. 같은 펫의 더 어린 모습이 있으면 그것과 바꾼다 */
 const asleep = s => { P.old = [...P.old.filter(o => !(E.pidOf(o) === s.pid && (o.secs ?? 0) <= s.secs && (o.petted ?? 0) <= s.petted)), s] }
@@ -91,7 +93,7 @@ async function look() {
   try { await turn(look1) } finally { busy = false }
 }
 async function look1() {
-    const ops = P.mode === 'visit' && !P.want ? [...P.q] : [], r = await ask({ k: 'look', ops, trip: P.trip ?? undefined, want: P.want ?? undefined }); if (r.err) { lostNet = 1; if (r.err === 'key' && !P.bad) { P.bad = 1; save() } return head() } P.bad = 0
+    const ops = P.mode === 'visit' && !P.want ? [...P.q] : [], r = await ask({ k: 'look', ops, trip: P.trip ?? undefined, want: P.want ?? undefined }); if (r.err === 'what' && P.want && P.mode === 'visit') return void await take(1); if (r.err) { lostNet = 1; if (r.err === 'key' && !P.bad) { P.bad = 1; save() } return head() } P.bad = 0
     if (P.want) { if (r.out === P.want) return await take(1); P.want = null; save() } // PC가 정말 내줬을 때만 이어서 데려온다
     if (P.trip && P.sent && r.out === P.trip && !moving) { P.sent = 0; P.S.last = now(); save(); if (waiting) { waiting = 0; shut() } push() }
     if (P.mode === 'own' && P.trip && r.fin) { const more = !arrived(P.S, r.S); if (more) asleep(P.S); P.sent = 0; P.mode = 'visit'; P.trip = null; if (r.S) fromPC(r.S); save(); win(h2(`${E.josa(P.S.name, '은', '는')} PC로 돌아갔어요`) + p(more ? 'PC에서 되찾았어요. 폰에서 지내던 모습은 버리지 않고 폰에 잠재워 뒀어요. 잇기를 끊으면 다시 나와요.' : '방금 PC에 잘 도착했어요.'), [['알겠어요', shut, 'main']]); return push() }
@@ -101,7 +103,7 @@ async function look1() {
 const WHY = { soon: 'PC가 방금까지 켜져 있었어요. 10분쯤 뒤에 다시 눌러 주세요. 펫은 그대로 있어요.', empty: 'PC가 대답하지 않고, 맡겨 둔 펫도 아직 없어요. PC의 콩알펫을 켜고 다시 눌러 주세요. PC 콩알펫이 예전 것이면 업데이트해 주세요.', net: 'PC가 대답하지 않아요. PC의 콩알펫이 켜져 있는지, 폰이 인터넷에 연결되어 있는지 봐 주세요.', key: '잇기 글자가 바뀌었어요. PC 설정에 보이는 글자를 다시 넣어 주세요.', busy: '다른 폰에 놀러 가 있어요.', none: 'PC에 아직 펫이 없어요.', save: 'PC에 저장하지 못했어요. 펫은 그대로 있어요.', what: 'PC의 콩알펫을 먼저 업데이트해 주세요. 펫은 그대로 있어요.', self: '폰의 콩알펫을 먼저 업데이트해 주세요. 펫은 그대로 있어요.' }
 async function take(quiet) {
   if (P.mode !== 'visit') return
-  P.want ??= uid(); if (!save()) { P.want = null; return oops('save') } let r = await ask({ k: 'take', id: P.want, ops: P.q }), far = ''
+  P.want ??= uid(); if (!save()) { P.want = null; return oops('save') } const q = { k: 'take', id: P.want, ops: P.q }; let r = await ask(q), far = ''; if (r.err === 'what' && r.v >= 8) r = await ask(q, 1, r.v) // PC가 옛 버전이어도 데려올 수는 있다
   if (r.err === 'net' && key && P.link) { const f = await farTake(key, P.want, P.q, Math.max(P.n + 1, now()), RELAY); if (f.ok) { P.n = f.n; r = f } else far = f.err } // PC가 꺼져 있으면 맡겨 둔 펫을 데려온다
   if (r.ok && fromPC(r.S)) { P.trip = P.want; P.want = null; P.mode = 'own'; P.q = []; P.S.last = now(); P.S.hide = 0; optMine(); const told = E.landed(P.S, now(), 'phone'); save(); push([{ k: 'born', again: 1, told }]) } else { if (r.err !== 'net') P.want = null; save(); head(); if (!quiet) oops(far || r.err) }
 }
@@ -110,7 +112,9 @@ async function back() {
   if (q.fin) return void await look1(); if (q.out !== P.trip) return win(h2('이 PC에서 온 펫이 아니에요') + p(`${E.josa(P.S.name, '을', '를')} 데려온 PC에서 돌려보내거나, 「잇기 설정」에서 폰에 살게 할 수 있어요.`), [['잇기 설정', () => linkWin(), 'main'], ['닫기', shut]])
   P.S.last = now(); P.sent = 1; optKeep(); save(); const r = await ask({ k: 'back', id: P.trip, S: P.S }); if (!r.ok) { if (r.err === 'net') return waitWin(); P.sent = 0; save(); return oops(r.err === 'unknown' ? 'key' : r.err) } P.sent = 0; P.mode = 'visit'; P.trip = null; const still = P.S.egg || P.S.visit?.st === 'on'; going2 = 1; fromPC(r.S); save(); push([{ k: 'depart' }]); await new Promise(f => setTimeout(f, still ? 300 : 2300)); going2 = 0; push([{ k: 'born', again: 2 }]) }
 let going2 = 0 // 화면에서 PC로 걸어 나가는 동안
-const oops = e => win(h2('잘 안 됐어요') + p(WHY[e] ?? WHY.net), [['알겠어요', shut, 'main']])
+/** 폰이 먼저 업데이트되어 PC와 말이 안 통할 때. 무엇을 하면 되는지 순서대로 알려 주고 바로 다시 해 볼 수 있게 한다 */
+const pcOld = () => win(h2('PC도 업데이트해 주세요') + p(`폰이 먼저 새 버전이 됐어요. PC도 업데이트하면 ${E.josa(P.S?.name ?? '펫', '이', '가')} 다시 오갈 수 있어요. 펫은 그대로 있어요.`) + '<ol><li>PC에서 콩알펫의 「설정」을 눌러요</li><li>「이름과 잇기」에서 「업데이트 확인」을 눌러요</li><li>「업데이트하기」를 누르고 다시 켜질 때까지 기다려요</li></ol>', [['업데이트했어요. 다시 해 보기', () => { shut(); $('#mv').click() }, 'main'], ['나중에 할게요', shut]])
+const oops = e => e === 'what' ? pcOld() : win(h2('잘 안 됐어요') + p(WHY[e] ?? WHY.net), [['알겠어요', shut, 'main']])
 
 let waiting = 0; const waitWin = () => { win(h2('잘 도착했는지 확인하고 있어요') + p('PC로 가는 길에 연결이 끊겼어요. PC가 켜져 있으면 곧 알 수 있어요. 그동안은 돌보지 않고 기다려요.'), [['기다릴게요', shut, 'main'], ['폰에서 계속 놀래요', () => win(h2('폰에서 계속 놀까요?') + p('이미 PC에 도착했다면, 다음에 만날 때 PC에 있는 모습으로 돌아가요. 지금부터 폰에서 자란 것은 사라질 수 있어요.'), [['계속 놀래요', () => { P.sent = 0; P.S.last = now(); save(); shut(); push() }], ['기다릴게요', shut, 'main']])]]); waiting = 1 }
 
@@ -193,7 +197,7 @@ function mvAsk() { if (P.mv || P.mvAsk || P.mode !== 'own' || P.trip || P.link |
 const HERE = window.WEB && /Windows NT/.test(navigator.userAgent) ? '여기' : '폰'
 function head() {
   if (!P.S) return; const n = esc(P.S.name), d = $('#scene iframe')?.contentWindow?.dev?.().do ?? '', b = $('#mv'), v = P.mode === 'visit', s = $('#scene'), pc = v && !going2; s.classList.toggle('pc', pc); s.classList.toggle('off', pc && !online()); s.dataset.t = online() ? 'PC 화면을 보고 있어요' : 'PC가 꺼져 있어요'
-  $('#st').innerHTML = `${n} · ${going2 ? 'PC로 가요' : v ? online() ? 'PC에 있어요' : 'PC에 두고 왔어요' : P.trip ? HERE + '에 놀러 왔어요' : HERE + '에 살아요'}<small>${going2 ? '다녀올게요!' : P.sent ? '잘 도착했는지 확인하는 중' : P.bad ? 'PC의 잇기 글자가 바뀌었어요' : v ? online() ? `폰으로 들여다보는 중${P.want ? ' · 데려오는 중' : ''}` : P.q.length ? `전해 줄 것 ${P.q.length}개` : '마지막으로 본 모습이에요' : esc(d)}</small>`
+  $('#st').innerHTML = `${n} · ${going2 ? 'PC로 가요' : v ? online() || old1 ? 'PC에 있어요' : 'PC에 두고 왔어요' : P.trip ? HERE + '에 놀러 왔어요' : HERE + '에 살아요'}<small>${going2 ? '다녀올게요!' : P.sent ? '잘 도착했는지 확인하는 중' : P.bad ? 'PC의 잇기 글자가 바뀌었어요' : v ? online() ? `폰으로 들여다보는 중${P.want ? ' · 데려오는 중' : ''}` : old1 ? 'PC를 업데이트하면 다시 오갈 수 있어요' : P.q.length ? `전해 줄 것 ${P.q.length}개` : '마지막으로 본 모습이에요' : esc(d)}</small>`
   if (moving) { if (!b.querySelector('.dots')) b.innerHTML = '가는 중' + DOTS } else b.textContent = P.bad ? '글자 다시 넣기' : v ? '폰으로 데려가기' : P.trip ? 'PC로 보내기' : 'PC와 잇기'; b.disabled = moving; b.classList.toggle('main', !!(v || P.trip || P.bad)) // 이을 PC가 없을 때는 조용한 색
 }
 $('#mv').onclick = async () => { if (P.bad) return codeWin(); if (P.sent) return waitWin(); if (P.mode === 'own' && !P.trip) return linkWin(); moving = true; head(); try { P.mode === 'visit' ? await turn(() => take()) : await turn(back) } finally { moving = false; head() } }
