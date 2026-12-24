@@ -49,7 +49,7 @@ setInterval(() => { if (P.cal && P.S && mine() && !document.hidden) calRead() },
 const push = (ev = []) => { if (P.S && !stage) { pend.push(...ev); ev = [] } const S = P.S; emit({ s: S && { ...S, hide: 0, tips: mine() ? S.tips : { ...S.tips, how: 9 }, title: E.title(S), combo: E.combo(S), grown: P.mode === 'own' && E.grown(S), leave: P.mode === 'own' && E.canLeave(S), out: null, link: { on: 0 }, wx: WX?.now() ?? null, cal: mine() ? calNow() : null }, dev: { holi, roam: Roam ? P.roam ?? 0 : null, asked: P.asked ?? 0, mv: P.mv ? 1 : 0 }, ev, cur, idle: 0 }); head(); outfit(); if (S && $('#scene iframe')) scenery() }
 window.bridge = () => ({ phone: true, on: f => L.add(f), hello: () => push(), cmd: (n, ...a) => cmd(n, a) })
 const SOFT = ['stroke', 'feed', 'did'], HARD = ['snapadd', 'snapdel', 'snapset', 'fur', 'dutend', 'fest', 'qstend', 'qstno', 'choose', 'heard', 'palno', 'timer', 'rtask', 'bargain', 'forget', 'openall', 'help', 'boo', 'bop', 'ease', 'eased', 'cook', 'treat', 'rt', 'rtset', 'rtdel', 'pick', 'deed', 'fetch', 'luck', 'buy', 'gift', 'look', 'sets', 'puton', 'call', 'rename', 'stow', 'focus', 'wage', 'chore', 'room', 'snack', 'how', 'palnew', 'paladd', 'palcut', 'visit', 'write', 'pat', 'mailseen', 'palban', 'palfree', 'palmute', 'maildel', 'palrep', 'pageseen', 'weekseen', 'cardseen']
-function cmd(n, a) { touched = now(); if (n === 'full') return void document.body.classList.toggle('full', !!a[0]) // 사진을 고르는 동안은 펫 방이 화면을 다 쓴다
+function cmd(n, a) { touched = now(); if (n === 'tabat') return void document.body.classList.toggle('slim', a[0] !== 'pet'); if (n === 'full') return void document.body.classList.toggle('full', !!a[0]) // 사진을 고르는 동안은 펫 방이 화면을 다 쓴다
   if (P.sent && [...SOFT, ...HARD, 'next'].includes(n)) return moving ? undefined : waitWin()
   if (n === 'open' && ['cal', 'qst', 'diary', 'ped', 'luck', 'cook', 'link', 'look', 'pals', 'help'].includes(a[0])) { emit({ tab: a[0] }); return push() } if (n === 'share') return void Roam?.share({ b: a[0] ?? undefined, t: a[1] }).catch(() => win(h2('보내지 못했어요') + p('잠시 뒤에 다시 해 주세요.'), [['알겠어요', shut, 'main']])); if (n === 'pageseen' && P.S && P.mode === 'visit') { P.S.page = 0; if (!online()) return push() }
   if (n === 'cal') { if (a[0] === 'ask') return void calRead(1); if (a[0] === 'off') { P.cal = null; CL = null; calErr = '' } if (a[0] === 'name' && P.cal) P.cal = { name: a[1] ? 1 : 0 }; save(); return push() }
@@ -211,6 +211,7 @@ function scenery() {
 }
 setInterval(() => { if (P.S && $('#scene iframe')) scenery() }, 15000)
 function layout() {
+  if (!P.S) document.body.classList.remove('slim')
   const on = !!P.S; $('header').hidden = !on; $('#scene').hidden = !on; if (on && !$('#scene iframe')) { const f = document.createElement('iframe'); f.title = '펫'; f.src = 'strip.html'; stage = 0; $('#scene').append(f); f.onload = () => { stage = 1; const e = pend; pend = []; if (e.length) push(e); f.contentWindow.addEventListener('pointerdown', e => { cur = e.clientX }) } } if (!on) { $('#scene').innerHTML = ''; stage = 0 }
   const k = scenery(); $('#scene').className = k === 'day' ? '' : k; $('#scene').classList.toggle('calm', !P.S?.opt.fx); head()
 }
