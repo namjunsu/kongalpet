@@ -3,13 +3,13 @@ import * as P from './pals.js'; import { goodSecret, newSecret, readCode } from 
 import { jobDue, legacy, plus, ripe, STAGE, traitDue } from './days.js'; export { nextMile, STAGE } from './days.js'
 import { isOpen } from './opens.js'; export { allOpen, isOpen, opened, OPENS } from './opens.js'
 import { cleanHelp } from './shelter.js'; export { FRIENDS, help, homes, now1, STEP } from './shelter.js'
-import { bop, cleanMon, soothe } from './monster.js'; export { bop, bops, boo, FEAR, MON } from './monster.js'
+import { bop, cleanMon, soothe } from './monster.js'; export { bop, bops, boo, EASE, eased, FEAR, MON } from './monster.js'
 import { BASIC, cook as cook1, COFFEE, COOKFOOD, DISHES, dishes, gain } from './kitchen.js'; export { BASIC, CHEER, COFFEE, DISH, dishes, recipe, STUFF } from './kitchen.js'
 import { cardKey, cardOf, cleanCards, snap } from './cards.js'; export { CARD, CARD2, cardKey, cardOf, CMAX, daysOf, faceOf, SHINE, shine } from './cards.js'
 import { cleanRout, first as firstRout, rtMark } from './routine.js'; export { clock, RMAX, RT, rtDel, rtDue, rtSay, rtSet, runs } from './routine.js'
 import { draw, found, HIDDEN, LUCK, pool, SECRETS } from './luck.js'; export { GRADE, HIDDEN, LUCK, odds, SECRETS } from './luck.js'; import { ache, HEALED, housed, news, ROOM_FOR } from './lonely.js'; export { ACHE, ache, BACK, HEALED, housed, ROOM_FOR, WEAK } from './lonely.js'; import { DECOR3 } from './furniture.js'; import { answer, cleanDeeds, DEEDS, depth, happen, HEART, lean, words } from './deeds.js'; export { DEEDS, depth, HEART, lean, words }; import { chapters } from './story.js'; export { chapters, STORY } from './story.js'
 import { LITTLE as LITTLE1 } from './little.js'; import { COMBOS2, EASY3, FINDS3, FOOD3, JOBS2, LITTLE2, START, TRAITS2 } from './jobs.js'; export const LITTLE = { ...LITTLE1, ...LITTLE2 }
-import { ROOM, canMine, chore, cleanRoom, dig, furnish, HOME, MINE, ORES, pure, room, shift, SNACK, wage } from './town.js'; export { canMine, chore, MINE, room, SNACK, wage }; export { CHORES, DAILY, hasRoom, ROOM } from './town.js'
+import { ROOM, canMine, chore, cleanRoom, dig, furnish, HOME, MINE, ORES, pure, room, shift, SNACK, wage } from './town.js'; export { canMine, chore, MINE, room, SNACK, wage }; export { CHORES, DAILY, hasRoom, ROOM, SCREEN } from './town.js'
 import { care, EGG, fade, FEEL, feel, letter, TIER, rollRare } from './heart.js'; export { care, EGG, FEEL, feel, letter, TIER }
 import { DUOPAY, DUOS, duosOn, DYED, DYES, fixLook, LOOK0, MOVED, NEW, SLOTS, WORN, worn } from './wardrobe.js'; export { DUOPAY, DUOS, duosOn, DYED, DYES, LOOK0, SLOTS, WORN }
 import { atWork, BADGES, DECOR2, DEF, FINDS2, isNight, OPTS, SEASON, seasonOf, WANTS, WEAR } from './more.js'; export { atWork, BADGES, DEF, isNight, OPTS, SEASON, seasonOf, WANTS, WEAR }
@@ -215,7 +215,7 @@ export function swap(s, pid, now) {
 }
 const closer = (s, n, now) => { const a = bondLv(s); s.bond += n; const b = bondLv(s); if (b > a) { note(s, now, `더 친해졌어요: ${BOND[b][1]}`); return [{ k: 'bond', lv: b }] } return [] }
 /** 뽑기 한 번. 받은 소품은 주머니에 넣어 둔다 */
-export const pots = s => pool(s, DECOR, WEAR, ROOM)
+export const pots = s => pool(s, DECOR, WEAR, Object.fromEntries(Object.entries(ROOM).filter(([p]) => p !== 'edge' && p !== 'row')))
 export function luck(s, now, rnd = Math.random) { const L = pots(s); if (s.dia < LUCK.cost || !L.length) return []; const [t, id, g] = draw(L, s.luck.miss, rnd), [p, r] = id.split('.'), name = t === 'decor' ? DECOR[id].name : t === 'wear' ? WEAR[id].name : ROOM[p][r][0]; s.dia -= LUCK.cost; if (t === 'decor') { s.decor.push(id); s.stow.push(id) } if (t === 'wear') s.wear.push(id); if (t === 'room') s.own.push(id); s.luck = { n: s.luck.n + 1, miss: g === 3 ? 0 : s.luck.miss + 1, last: { t, id, g, name } }; note(s, now, `뽑기에서 ${josa(name, '이', '가')} 나왔어요`); return [{ k: 'luck', t, id, g, name }] }
 /** 함께한 순간이 카드로 남는다 */
 export const cards = (s, now) => { const e = snap(s, now, { combo: combo(s), bond: bondLv(s), lean: lean(s), season: seasonOf(now), hour: new Date(now).getHours(), home: housed(s), dish: dishes(s) }); if (e.length) note(s, now, `카드 「${cardOf(e[0].id).n}」${e[0].n > 1 ? ` 말고도 ${e[0].n - 1}장이` : josa(cardOf(e[0].id).n, '이', '가').slice(-1)} 생겼어요`); return e }
@@ -261,7 +261,7 @@ const cleanSets = (l, wear) => (Array.isArray(l) ? l.slice(0, 3) : []).map(o => 
 export function rejoin(B, o) {
   if (!o || typeof o !== 'object') return o; const n = { ...o }, same = n.pid === B.pid, add = (a, b, key = v => v) => { const l = Array.isArray(a) ? a : [], has = new Set(l.filter(Boolean).map(key)); return [...l, ...b.filter(v => !has.has(key(v)))] }
   for (const k of [...OF_HOME, ...(same ? OF_PET : [])]) if (n[k] === undefined) n[k] = B[k]
-  const had = new Set(Array.isArray(n.decor) ? n.decor : []); for (const k of ['wear', 'duos', 'forms', 'decor', 'own', 'met']) n[k] = add(n[k], B[k]); n.stow = add(n.stow, B.stow.filter(k => !had.has(k))); n.cards = add(n.cards, B.cards, cardKey); for (const k of ['badge', 'secrets']) n[k] = { ...B[k], ...n[k] }
+  const had = new Set(Array.isArray(n.decor) ? n.decor : []); for (const k of ['wear', 'duos', 'forms', 'decor', 'own', 'met']) n[k] = add(n[k], B[k]); n.stow = add(n.stow, B.stow.filter(k => !had.has(k))); n.cards = add(n.cards, B.cards, cardKey); n.room = { ...B.room, ...n.room }; for (const k of ['badge', 'secrets']) n[k] = { ...B[k], ...n[k] }
   if (same) n.look = { ...B.look, ...n.look }; return n
 }
 export const FAR = 8.64e15, LOOKS = ['coat', 'mark', 'collar', 'hat', 'acc', 'suit', 'top', 'eye', 'back', 'hand', 'skin', ...DYED.map(k => 'd' + k)]

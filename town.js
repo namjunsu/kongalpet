@@ -32,11 +32,15 @@ const ROOM1 = {
   left: { name: '왼쪽 가구', none: ['비우기', 0], plant: ['큰 화분', 150], shelf: ['책장', 380], bed: ['폭신 침대', 600], chest: ['자개장', 1500] },
   right: { name: '오른쪽 가구', none: ['비우기', 0], stool: ['작은 탁자', 120], desk: ['책상과 노트북', 450], tv: ['텔레비전', 700], fire: ['벽난로', 1600] },
   hang: { name: '벽 장식', none: ['비우기', 0], frame: ['액자', 0], clock: ['벽시계', 200], flags: ['가랜드', 260], lights: ['꼬마전구', 500] },
+  edge: { name: '바닥 띠', none: ['비우기', 0], grass: ['풀밭', 0], snow: ['눈밭', 150], petal: ['벚꽃 길', 180], leaf: ['낙엽 길', 180], sand: ['모래사장', 220], cloud: ['구름 위', 300], star: ['별길', 450] },
+  row: { name: '장식 줄', none: ['비우기', 0], fence: ['하얀 울타리', 150], tulip: ['튤립 줄', 200], mush: ['버섯 마을', 280], tree: ['트리와 선물', 320], bulb: ['꼬마전구 줄', 360], lamp: ['청사초롱', 420] },
   rug: { name: '깔개', none: ['비우기', 0], round: ['동그란 러그', 0], paw: ['발바닥 러그', 400], minhwa: ['조각보', 650] },
 }
 export const ROOM = Object.fromEntries(Object.entries(ROOM1).map(([p, o]) => [p, { ...o, ...ROOM3[p] }]))
+/** 방이 아니라 PC 화면에 놓는 것 */
+export const SCREEN = ['edge', 'row']
 export const pure = r => { const o = { ...BARE }; for (const p in ROOM) if (typeof r?.[p] === 'string' && r[p] !== 'name' && Object.hasOwn(ROOM[p], r[p])) o[p] = r[p]; return o }
-const BARE = { wall: 'plain', floor: 'wood', win: 'none', left: 'none', right: 'none', hang: 'none', rug: 'none' }
+const BARE = { wall: 'plain', floor: 'wood', win: 'none', left: 'none', right: 'none', hang: 'none', rug: 'none', edge: 'none', row: 'none' }
 /** 처음 방. 창문·액자·러그는 누구나 거저 갖는다 */
 export const HOME = { ...BARE, win: 'square', hang: 'frame', rug: 'round' }
 /** 한 번도 안 꾸민 예전 빈 방에 처음 살림을 놓아 준다 */

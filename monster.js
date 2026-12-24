@@ -17,6 +17,9 @@ const nameOf = (k, n) => String(n ?? '').replace(/[\u0000-\u001f\u200b-\u200f\u2
 export const boo = (s, k, n) => Object.hasOwn(MON, k) ? (s.monN = n ? nameOf(k, n) : '', [{ k: 'boo', id: k, name: nameOf(k, n) }]) : []
 /** 터뜨렸다. 도토리는 하루 다섯 번까지, 놀기는 얼마든지 */
 export function bop(s, k, now) { if (!Object.hasOwn(MON, k) || now - (s.bopAt ?? 0) < 2500 && now >= s.bopAt) return []; s.bopAt = now; const a = (s.today.bop ?? 0) < BMAX ? BPAY : 0; s.today.bop = Math.min(999, (s.today.bop ?? 0) + 1); s.mons = { ...s.mons, [k]: Math.min(99999, (s.mons?.[k] ?? 0) + 1) }; s.acorn += a; s.mood = Math.min(100, s.mood + 5); return [{ k: 'bop', id: k, a }] }
+/** 마음 풀기 셋. 도토리는 몬스터와 합쳐 하루 다섯 번까지, 하는 것은 얼마든지 */
+export const EASE = { wrap: '뽁뽁이', worry: '걱정 구기기', breath: '같이 숨쉬기' }
+export function eased(s, k, now) { if (!Object.hasOwn(EASE, k) || now - (s.bopAt ?? 0) < 2500 && now >= s.bopAt) return []; s.bopAt = now; const a = (s.today.bop ?? 0) < BMAX ? BPAY : 0; s.today.bop = Math.min(999, (s.today.bop ?? 0) + 1); s.acorn += a; s.mood = Math.min(100, s.mood + 5); return [{ k: 'eased', id: k, a }] }
 export const bops = s => Object.values(s.mons ?? {}).reduce((a, b) => a + b, 0)
 /** 펫을 세게 던졌다. 무서움이 쌓이면 몬스터를 데려와 대신 던지라고 한다 */
 export function slam(s) { const was = s.fear ?? 0; s.fear = Math.min(100, was + SLAM); s.mood = Math.max(10, s.mood - 10); return was < FEAR && s.fear >= FEAR ? [{ k: 'scared' }] : [] }
