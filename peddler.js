@@ -12,12 +12,13 @@ export function unpack(s, now, goods) {
   const d = dayOf(now), r = seed(d + s.uid + 'goods'), one = l => l.length ? l.splice(Math.min(l.length - 1, r() * l.length | 0), 1)[0] : null, L = [], cut = c => Math.max(10, Math.round(c * PED.off / 10) * 10), near = l => { const q = l.filter(x => x[1] <= Math.max(700, s.acorn * 3)); return q.length ? q : l }
   const fresh = goods.finds.filter(q => !s.finds[q[0]]), rest = goods.finds.filter(q => s.finds[q[0]]); for (const l of [fresh.length ? fresh : rest, rest.length ? rest : fresh]) { const q = one(l); if (q) L.push({ t: 'find', id: q[0], c: PED.cost[q[1]] }) }
   for (const t of ['decor', 'wear']) { const q = one(near(goods[t])); if (q) L.push({ t, id: q[0], c: cut(q[1]), was: q[1] }) } const o = one(goods.only.slice()); if (o) L.push({ t: 'wear', id: o, c: PED.only, only: 1 }); else { const q = one(near(goods.room)); if (q) L.push({ t: 'room', id: q[0], c: cut(q[1]), was: q[1] }) } L.push({ t: 'bag', id: 'bag', c: PED.bag })
+  const own = (goods.mine ?? []).filter(q => !(s.ped?.L ?? []).some(p => p.id === q[1])), M = own.length ? own : goods.mine ?? [], q = one(M.slice()); if (q) L.unshift({ t: q[0], id: q[1], c: q[2], only: 2 })
   s.ped = { d, n: s.ped?.n ?? 0, L, got: [] }
 }
 /** 보따리에서 나오는 것 */
 export function grab(finds, rnd) { let q = rnd() * 100, g = PED.odds.findIndex(w => (q -= w) < 0); if (g < 0) g = 0; const l = finds.filter(f => f[1] === g); return (l.length ? l : finds)[Math.min((l.length || finds.length) - 1, rnd() * (l.length || finds.length) | 0)][0] }
 /** ok(t, id): 아는 물건인가 */
 export function cleanPed(p, ok) {
-  if (!p || typeof p !== 'object' || !/^\d{4}-\d\d-\d\d$/.test(p.d)) return null; const int = (v, hi) => Number.isInteger(v) && v >= 0 && v <= hi, L = (Array.isArray(p.L) ? p.L : []).slice(0, 8).filter(q => q && (q.t === 'bag' ? q.id === 'bag' : ['find', 'decor', 'wear', 'room'].includes(q.t) && typeof q.id === 'string' && ok(q.t, q.id)) && int(q.c, 99999) && q.c >= 10).map(q => ({ t: q.t, id: q.id, c: q.c, ...(int(q.was, 99999) && { was: q.was }), ...(q.only && { only: 1 }) }))
+  if (!p || typeof p !== 'object' || !/^\d{4}-\d\d-\d\d$/.test(p.d)) return null; const int = (v, hi) => Number.isInteger(v) && v >= 0 && v <= hi, L = (Array.isArray(p.L) ? p.L : []).slice(0, 8).filter(q => q && (q.t === 'bag' ? q.id === 'bag' : ['find', 'decor', 'wear', 'room'].includes(q.t) && typeof q.id === 'string' && ok(q.t, q.id)) && int(q.c, 99999) && q.c >= 10).map(q => ({ t: q.t, id: q.id, c: q.c, ...(int(q.was, 99999) && { was: q.was }), ...(q.only && { only: q.only === 2 ? 2 : 1 }) }))
   return { d: p.d, n: int(p.n, 1e6) ? p.n : 0, L, got: [...new Set((Array.isArray(p.got) ? p.got : []).slice(0, 8))].filter(i => int(i, L.length - 1)) }
 }

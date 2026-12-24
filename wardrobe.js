@@ -1,4 +1,6 @@
 // 옷장. 입는 자리, 이름과 값, 그림을 한곳에 둔다. 그리는 일은 art.js가 한다
+/** 떠돌이 상인만 파는 옷. ped가 값이다 */
+const Q = (s, k, name, ped) => ({ [k]: { s, name, ped } })
 const I = (s, L) => Object.fromEntries(L.map(([k, name, c]) => [k, { s, name, c }]))
 export const CLOTHES = {
   ...I('hat', [['bloom', '큰 꽃 핀', 40], ['sproutpin', '새싹 핀', 60], ['bucket', '벙거지 모자', 110], ['straw', '밀짚모자', 140], ['sleepcap', '잠옷 모자', 180], ['propel', '빙글이 모자', 260], ['cowboy', '카우보이 모자', 340], ['pumpkin', '호박 모자', 380], ['tiara', '티아라', 700]]),
@@ -8,6 +10,7 @@ export const CLOTHES = {
   ...I('back', [['pack', '책가방', 180], ['leafwing', '잎사귀 날개', 300], ['batwing', '박쥐 날개', 500], ['butterfly', '나비 날개', 800]]),
   ...I('hand', [['posy', '꽃 한 송이', 30], ['lolly', '막대사탕', 50], ['mug', '따뜻한 커피', 70], ['novel', '읽던 책', 90], ['balloon', '풍선', 120], ['brolly', '우산', 160], ['cheer', '응원봉', 200], ['teddy', '곰인형', 280], ['wand', '별 요술봉', 400]]),
   ...I('skin', [['rosy', '발그레 볼', 20], ['freckle', '주근깨', 30], ['plaster', '반창고', 40], ['hearty', '하트 볼', 70], ['starry', '별 스티커', 90], ['tear', '눈물 한 방울', 60], ['stache', '콧수염', 150]]),
+  ...Q('hat', 'tanuki', '둔갑 나뭇잎', 600), ...Q('acc', 'acornneck', '도토리 목걸이', 800), ...Q('hand', 'glim', '손등불', 900), ...Q('back', 'bindle', '떠돌이 보따리', 1300), ...Q('top', 'poncho', '떠돌이 망토', 1600),
 }
 export const SLOTS = { hat: '모자', top: '옷', suit: '재주 옷', eye: '안경', acc: '목', back: '등', hand: '손', skin: '얼굴' }
 export const MOVED = { glasses: 'eye', shades: 'eye', cape: 'back', wings: 'back' } // 예전에는 모두 장신구였다
@@ -24,6 +27,7 @@ export function tone(c, dye, all) {
   const l = (a[0] * .3 + a[1] * .59 + a[2] * .11) / 255, k = l > .72 ? (l - .72) * 1.6 : l < .42 ? -(.42 - l) * 1.1 : 0; return out(d.map(v => k > 0 ? v + (255 - v) * k : v * (1 + k)))
 }
 export const HAT3 = {
+  tanuki: [['......oo...', '....ooGgo..', '...oggGgo..', '..oggGggo..', '..ogGgoo...', '...ooo.....'], 4],
   bloom: [['......p.p..', '.....ppypp.', '......ppp..'], 2], sproutpin: [['...gg.gg...', '..gGggGgg..', '....gGg....', '.....G.....'], 4], bucket: [['...ooooo...', '..obBbbbo..', '..obbbbbo..', '.obbbbbbbo.', 'obbbbbbbbbo', '.ooooooooo.'], 5],
   straw: [['...ooooo...', '..oyYyyyo..', '..orrrrro..', 'oyyyyyyyyyo', '.ooooooooo.'], 4], sleepcap: [['.......oo..', '....ooowwo.', '...obbbboo.', '..obBbbBbo.', '..obbbbbbo.', '.owwwwwwwwo', '..oooooooo.'], 5],
   propel: [['..rrr.ggg..', '.....y.....', '...ooooo...', '..oyrybyo..', '..oyrybyo..', '.ooooooooo.'], 5], cowboy: [['...oo.oo...', '..otToTto..', '..ottttto..', '..oRRRRRo..', 'ottttttttto', '.ooooooooo.'], 5],
@@ -32,6 +36,7 @@ export const HAT3 = {
 const A = Math.abs, w = '#FFF8E8', k = '#3a2f4a', y1 = '#F6C945', r = '#D9483F'
 /** x는 가운데에서, y는 목에서, e는 몸 가장자리까지 */
 export const TOP = {
+  poncho: (x, y, h) => y === h - 1 ? (x + 20) % 2 ? y1 : '#3f7a45' : y === 0 && A(x) < 2 ? y1 : (x + 20 + y) % 5 === 0 ? '#8CC06A' : '#4E8A5B',
   tee: (x, y) => y % 2 ? w : '#3E7CB1', knit: (x, y, h) => y === h - 1 ? '#A85A45' : (x + y) % 2 ? '#E08A6A' : '#CF7459', overall: (x, y) => y === 0 ? A(x) === 2 || A(x) === 3 ? '#4B6FA8' : w : y === 1 && A(x) === 2 ? y1 : '#4B6FA8',
   hoodie: (x, y, h) => y === 0 && A(x) === 1 ? w : y === h - 1 && A(x) < 3 ? '#4E8A5B' : '#69AD78', pajama: (x, y) => (x + 20 + y * 2) % 4 === 0 ? w : '#8FBFE8', raincoat: (x, y) => x === 0 ? '#C98A1E' : y === 0 && A(x) > 2 ? '#FFE28A' : y1,
   sailor: (x, y) => y === 0 ? A(x) < 2 ? r : '#35578F' : x === 0 && y === 1 ? r : w, varsity: (x, y, h, e) => x === 0 ? w : y === h - 1 ? w : A(x) >= e - 1 ? '#FFE9A0' : '#B8433F', puffer: (x, y) => y % 2 ? '#C9581F' : x === 0 ? w : '#EE8434',
@@ -41,16 +46,20 @@ export const TOP = {
 export const EYES = { hearteye: ['r.r', 'rrr', '.r.'], stareye: ['.y.', 'yYy', 'y.y'] }
 /** 목: 띠 색 둘을 번갈아 두르고, 가운데에 그림을 단다 */
 export const NECK = {
+  acornneck: [['#7A4A24', '#A9774A'], ['.TTT.', 'TtTtT', '.nnn.', '..n..'], 0],
   bandana: [['#D9483F'], ['rrrrrrr', '.rwrwr.', '..rrr..'], 0], tie: [['#FFF8E8'], ['.r.', 'rRr', '.r.', '.r.'], 0], bell: [['#3E7CB1'], ['.y.', 'yYy', 'yoy'], 0], bigbow: [['#F08AA5'], ['oo...oo', 'oppoppo', 'oppoppo', 'oo...oo'], -1], lei: [['#F39AB0', '#F6C945'], ['g.p.y.g'], 1], pearl: [['#FFF8E8', '#C4C0CF'], ['.w.', 'wSw'], 1],
 }
-export const BACK = { leafwing: ['.oooo.', 'ogGggo', 'oggGgg', '.oggGg', '..oggg', '...ooo'], batwing: ['o.....', 'oko...', 'okkooo', 'okkkkk', 'okokkk', 'o..okk'], butterfly: ['.ooo..', 'obBwoo', 'obBBbb', '.oobbb', '.oyBbb', '..oooo'], pack: ['..oooo', '.orrrr', '.orRrr', '.orrrr', '.oRRRR', '..oooo'] }
+export const BACK = { bindle: ['..oooo', '.ogggg', 'oggwgg', 'ogwggg', '.ogggw', '..oooo'], leafwing: ['.oooo.', 'ogGggo', 'oggGgg', '.oggGg', '..oggg', '...ooo'], batwing: ['o.....', 'oko...', 'okkooo', 'okkkkk', 'okokkk', 'o..okk'], butterfly: ['.ooo..', 'obBwoo', 'obBBbb', '.oobbb', '.oyBbb', '..oooo'], pack: ['..oooo', '.orrrr', '.orRrr', '.orrrr', '.oRRRR', '..oooo'] }
 export const HAND = {
+  glim: [['..oo..', '.orro.', 'oyYYyo', 'oYwwYo', 'oyYYyo', '.orro.', '..oo..'], -2],
   posy: [['.p.p..', 'ppypp.', '.ppp..', '..G...', '.GG...', '..G...'], -3], lolly: [['.ooo..', 'orwro.', 'owrwo.', 'orwro.', '.ooo..', '..w...', '..S...'], -4], mug: [['.S..S.', '..S...', 'oooooo', 'owwwwo', '.otto.', '.owwo.', '.oooo.'], -3], novel: [['oooooo', 'obwwbo', 'obBbbo', 'obbbbo', 'oooooo'], -1],
   balloon: [['.oooo.', 'orwrro', 'orrrro', 'orrrro', '.orro.', '..oo..', '..S...', '..S...', '...S..', '..S...'], -8], brolly: [['..oo..', '.orro.', 'orNrro', 'oooooo', '..T...', '..T...', '.TT...'], -4], cheer: [['.oooo.', 'oYyyYo', 'oyYyyo', '.oooo.', '..kk..', '..kk..'], -3], teddy: [['oo..oo', 'otttto', 'ototto', 'otttto', '.ollo.', '.oooo.'], -2], wand: [['..y...', '.yYy..', 'yyYyy.', '.y.y..', '..T...', '..T...'], -4],
 }
 export const SKIN = { rosy: ['hh'], freckle: ['T.T', '.T.'], hearty: ['h.h', '.h.'], starry: ['.y.', 'yyy'] }
 /** 짝꿍 코디: 같이 입으면 이름이 생긴다. [이름, 같이 입을 것, 처음 찾았을 때 하는 말, 힌트] */
 export const DUOS = {
+  wander: ['떠돌이 제자', ['tanuki', 'bindle'], '저도 물건 팔아 볼래요. 이 단추, 도토리 하나예요', '너구리에게 배운 머리와 짐'],
+  nightway: ['밤길 나그네', ['glim', 'poncho'], '어두워도 괜찮아요. 제가 앞에서 비춰 줄게요', '밤길에 두르고 드는 것'],
   santa: ['꼬마 산타', ['santa', 'santasuit'], '선물은 제가 나눠 줄게요. 제일 먼저 집사한테요!', '겨울밤 굴뚝으로 오는 손님'],
   feast: ['명절 아침', ['gat', 'hanbok'], '절 받으세요! 세뱃돈은 도토리로 주세요', '머리에도 몸에도 옛날 옷'],
   rainy: ['비 오는 날', ['raincoat', 'brolly'], '비 와도 하나도 안 무서워요. 웅덩이 밟으러 가요!', '젖지 않게 두 겹으로'],
