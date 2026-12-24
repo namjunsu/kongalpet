@@ -1,3 +1,4 @@
+import { worn } from './wardrobe.js'
 // 반짝이 카드. 뽑는 것이 아니라 함께한 순간이 남는 기념이다. 그 아이와 오래 지낼수록 카드가 더 반짝인다.
 const C = (n, hint, bg, x, d, f, o = {}) => ({ n, hint, bg, x, d, f, ...o })
 /** 아이마다 한 장씩: 이름, 귀띔, 배경, 배경에서 자를 자리, 뒷면 글, 때가 됐나. st 그때 모습, it 옆에 놓인 것, late 며칠째 일인가 */
@@ -40,18 +41,18 @@ export function snap(s, now, X) {
   for (const L of [CARD, CARD2]) for (const id in L) {
     const c = L[id], y = c.yr ? yearOf(now) : 0; if (has.has(cardKey({ id, pid: s.pid, y })) || !c.f(s, X) || s.cards.length >= CMAX) continue
     const st = c.st ?? s.stage, old = c.late ? s.days > c.late + 1 : c.st != null && s.stage > c.st + 1
-    s.cards.push({ id, y, pid: s.pid, n: s.name, p: s.pet, r: s.rare ?? 0, st, j: st < 3 ? {} : { ...s.jobs }, k: LK.map(k => k === 'acc' && s.look.acc === 'none' ? [s.look.eye, s.look.back].find(v => v && v !== 'none') ?? 'none' : s.look[k] ?? 0), d: c.late ?? s.days, t: old ? 0 : now }); got.push(id)
+    s.cards.push({ id, y, pid: s.pid, n: s.name, p: s.pet, r: s.rare ?? 0, st, j: st < 3 ? {} : { ...s.jobs }, k: LK.map(k => s.look[k] ?? 0), w: worn(s.look), d: c.late ?? s.days, t: old ? 0 : now }); got.push(id)
   }
   if (!got.length) return []; s.cardNew = Math.min(99, (s.cardNew ?? 0) + got.length); return [{ k: 'card', id: got[0], n: got.length }]
 }
 /** 그 아이와 지금까지 함께한 날. 떠난 아이는 카드에 적힌 날까지 */
 export const daysOf = (s, c) => s.pid === c.pid ? s.days : Math.max(c.d, s.pets.find(p => p.pid === c.pid)?.days ?? 0)
 /** 카드 속 모습 */
-export const faceOf = c => ({ pet: c.p, stage: c.st, rare: c.r, jobs: c.j, look: Object.fromEntries(LK.map((k, i) => [k, c.k[i]])) })
+export const faceOf = c => ({ pet: c.p, stage: c.st, rare: c.r, jobs: c.j, look: { ...Object.fromEntries(LK.map((k, i) => [k, c.k[i]])), ...c.w } })
 /** 밖에서 온 카드 검사. X: 아는 펫·재주·꾸미기인지 보는 것 */
 export function cleanCards(b, s, X) {
   const n = (v, hi) => Number.isFinite(v) ? Math.min(hi, Math.max(0, Math.floor(v))) : 0, seen = new Set(), L = Array.isArray(s.cards) ? s.cards.slice(0, CMAX) : []
   b.cards = L.map(c => { if (!c || typeof c.id !== 'string' || !(Object.hasOwn(CARD, c.id) || Object.hasOwn(CARD2, c.id)) || !X.pet(c.p) || typeof c.pid !== 'string' || !/^[\w-]{1,40}$/.test(c.pid)) return null
-    const o = { id: c.id, y: cardOf(c.id).yr ? n(c.y, 9999) : 0, pid: c.pid, n: String(c.n ?? '').slice(0, 8), p: c.p, r: n(c.r, 3), st: n(c.st, 5), j: X.jobs(c.j), k: X.look(c.k), d: n(c.d, 9999), t: n(c.t, 4e12) }, k = cardKey(o); return seen.has(k) ? null : (seen.add(k), o) }).filter(Boolean)
+    const o = { id: c.id, y: cardOf(c.id).yr ? n(c.y, 9999) : 0, pid: c.pid, n: String(c.n ?? '').slice(0, 8), p: c.p, r: n(c.r, 3), st: n(c.st, 5), j: X.jobs(c.j), k: X.look(c.k), w: X.worn(c.w), d: n(c.d, 9999), t: n(c.t, 4e12) }, k = cardKey(o); return seen.has(k) ? null : (seen.add(k), o) }).filter(Boolean)
   b.cardNew = Math.min(b.cards.length, n(s.cardNew, 99))
 }

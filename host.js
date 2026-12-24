@@ -1,7 +1,7 @@
 // 펫은 늘 한 곳에만 있다. PC가 받는 말: look 보기 · take 데려가기 · back 돌려보내기 · give 폰 펫을 PC로
 import * as E from './engine.js'
 /** 화면에서 온 일. PC와 폰이 같은 것을 쓴다. */
-export function act(S, n, a, now) { if (S.egg) return n === 'stroke' ? E.warm(S, now) : QUIET.includes(n) ? one(S, n, a, now) : []; if (S.visit?.st === 'on' && AWAY.includes(n)) return []; const ev = one(S, n, a, now); if (n === 'how' || n !== 'feed' || ev.some(e => e.k === 'eat' || e.k === 'full')) ev.push(...E.how(S, n, a)); ev.push(...E.care(S, n, a, now)); return QUIET.includes(n) ? ev : [...ev, ...E.meet(S, now), ...E.settle(S, now)] }
+export function act(S, n, a, now) { if (S.egg) return n === 'stroke' ? E.warm(S, now) : QUIET.includes(n) ? one(S, n, a, now) : []; if (S.visit?.st === 'on' && AWAY.includes(n)) return []; const ev = one(S, n, a, now); if (n === 'how' || n !== 'feed' || ev.some(e => e.k === 'eat' || e.k === 'full')) ev.push(...E.how(S, n, a)); ev.push(...E.care(S, n, a, now)); if (n === 'look' || n === 'puton' || n === 'buy') ev.push(...E.duo(S, now)); return QUIET.includes(n) ? ev : [...ev, ...E.meet(S, now), ...E.settle(S, now)] }
 const QUIET = ['openall', 'boo', 'rtset', 'rtdel', 'how', 'opt', 'seen', 'spot', 'call', 'rename', 'palnew', 'paladd', 'palcut', 'visit', 'write', 'treat', 'pat', 'mailseen', 'pageseen', 'cardseen'], AWAY = ['stroke', 'feed', 'focus', 'did'] // 놀러 가 있는 동안에는 못 하는 일
 function one(S, n, a, now) {
   switch (n) {
@@ -15,7 +15,7 @@ function one(S, n, a, now) {
 const AFAR = ['openall', 'help', 'boo', 'bop', 'cook', 'treat', 'rt', 'rtset', 'rtdel', 'pick', 'deed', 'fetch', 'luck', 'buy', 'gift', 'stroke', 'feed', 'look', 'sets', 'puton', 'call', 'rename', 'stow', 'did', 'focus', 'wage', 'chore', 'room', 'snack', 'palnew', 'paladd', 'palcut', 'visit', 'write', 'pat', 'mailseen', 'pageseen', 'cardseen']
 /** 그 펫에게 한 일. 그사이 다른 펫이 나와 있으면 전하지 않는다 */
 const HIS = ['deed', 'stroke', 'feed', 'pick', 'look', 'rename', 'pat']
-export const VER = 7 // 주고받는 말의 판. 규칙이 바뀌면 올린다
+export const VER = 8 // 주고받는 말의 판. 규칙이 바뀌면 올린다
 export const newLink = () => ({ on: 0, secret: '', n: 0, out: null, done: [], ops: [], seen: 0, two: 0, here: 0, me: '', rev: 0 })
 /** L: 잇기 기록, box.S: 펫. 같은 부탁이 두 번 와도 결과는 한 번이다. */
 export function handle(L, box, m, now) {

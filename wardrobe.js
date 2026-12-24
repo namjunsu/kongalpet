@@ -49,3 +49,27 @@ export const HAND = {
   balloon: [['.oooo.', 'orwrro', 'orrrro', 'orrrro', '.orro.', '..oo..', '..S...', '..S...', '...S..', '..S...'], -8], brolly: [['..oo..', '.orro.', 'orNrro', 'oooooo', '..T...', '..T...', '.TT...'], -4], cheer: [['.oooo.', 'oYyyYo', 'oyYyyo', '.oooo.', '..kk..', '..kk..'], -3], teddy: [['oo..oo', 'otttto', 'ototto', 'otttto', '.ollo.', '.oooo.'], -2], wand: [['..y...', '.yYy..', 'yyYyy.', '.y.y..', '..T...', '..T...'], -4],
 }
 export const SKIN = { rosy: ['hh'], freckle: ['T.T', '.T.'], hearty: ['h.h', '.h.'], starry: ['.y.', 'yyy'] }
+/** 짝꿍 코디: 같이 입으면 이름이 생긴다. [이름, 같이 입을 것, 처음 찾았을 때 하는 말, 힌트] */
+export const DUOS = {
+  santa: ['꼬마 산타', ['santa', 'santasuit'], '선물은 제가 나눠 줄게요. 제일 먼저 집사한테요!', '겨울밤 굴뚝으로 오는 손님'],
+  feast: ['명절 아침', ['gat', 'hanbok'], '절 받으세요! 세뱃돈은 도토리로 주세요', '머리에도 몸에도 옛날 옷'],
+  rainy: ['비 오는 날', ['raincoat', 'brolly'], '비 와도 하나도 안 무서워요. 웅덩이 밟으러 가요!', '젖지 않게 두 겹으로'],
+  sleepy: ['잠옷 파티', ['sleepcap', 'pajama'], '오늘은 늦게까지 안 자도 돼요? 하암…', '머리부터 잘 준비'],
+  concert: ['맨 앞줄', ['stareye', 'cheer'], '꺄아! 여기 좀 봐 주세요!', '반짝이는 눈으로 흔들흔들'],
+  bookworm: ['책벌레', ['glasses', 'novel'], '쉿, 지금 제일 재미있는 데예요', '동그란 것 너머로 읽는 것'],
+  picnic: ['봄 소풍', ['straw', 'floral'], '김밥은 챙겼어요? 저는 꽃을 챙겼어요', '햇볕 가리개와 꽃무늬'],
+  gent: ['꼬마 신사', ['mono', 'tux'], '에헴. 간식은 은쟁반에 부탁해요', '눈 하나만 반짝이는 신사'],
+  painter: ['동네 화가', ['beret', 'scarf'], '움직이지 마세요. 지금 집사를 그리는 중이에요', '납작한 모자와 줄무늬'],
+  spooky: ['호박 밤', ['pumpkin', 'batwing'], '왁! …조금 놀랐죠? 저는 많이 놀랐어요', '주황 머리에 검은 날개'],
+  fairy: ['꽃밭 요정', ['butterfly', 'wand'], '소원 하나 말해 봐요. 간식 소원이면 더 좋고요', '날개를 달고 톡, 휘두르면'],
+  sheriff: ['동네 보안관', ['cowboy', 'bandana'], '이 책상은 제가 지켜요', '서쪽 마을의 두 가지'],
+  slugger: ['4번 타자', ['cap', 'varsity'], '오늘은 꼭 칠 거예요. 공 던져 주세요!', '챙 달린 모자와 점퍼'],
+  commute: ['월요일 아침', ['tie', 'mug'], '커피 한 모금만 하고 시작해요, 우리', '목에 하나, 손에 하나'],
+  explorer: ['동네 탐험가', ['bucket', 'pack'], '오늘은 화장실 앞까지 가 볼래요', '챙 넓은 모자와 짐'],
+  birthday: ['생일 축하해요', ['party', 'balloon'], '누구 생일이에요? 그럼 오늘은 우리 둘 생일로 해요', '뾰족한 모자와 둥둥 뜨는 것'],
+}
+export const DUOPAY = 15
+export const duosOn = l => { const on = new Set(Object.keys(SLOTS).map(k => l?.[k])); return Object.keys(DUOS).filter(k => DUOS[k][1].every(v => on.has(v))) }
+/** 카드에는 입은 새 자리만 적는다 */
+export const NEW = ['top', 'eye', 'back', 'hand', 'skin', ...DYED.map(k => 'd' + k)]
+export const worn = l => Object.fromEntries(NEW.filter(k => (l[k] ?? LOOK0[k]) !== LOOK0[k]).map(k => [k, l[k]]))
