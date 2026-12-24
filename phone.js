@@ -77,6 +77,8 @@ async function ask(m, again = 1) {
 /** 폰에 잠재워 둔다. 같은 펫의 더 어린 모습이 있으면 그것과 바꾼다 */
 const asleep = s => { P.old = [...P.old.filter(o => !(E.pidOf(o) === s.pid && (o.secs ?? 0) <= s.secs && (o.petted ?? 0) <= s.petted)), s] }
 const arrived = (s, r) => !!r && r.pid === s.pid && r.secs >= s.secs && r.petted >= s.petted && r.days >= s.days
+/** 크기, 소리, 방 색은 기기마다 다르다. 폰에서 고른 것을 기억했다가 다시 데려오면 쓴다 */
+const MYOPT = ['size', 'snd', 'theme'], optKeep = () => { P.opt = Object.fromEntries(MYOPT.map(k => [k, P.S.opt[k]])) }, optMine = () => { if (P.opt) for (const k of MYOPT) if (P.opt[k] != null) P.S.opt[k] = P.opt[k]; if (P.S.opt.theme > 3) P.S.opt.theme = 0 }
 const fromPC = s => { const c = E.clean(s); if (c) P.S = c; return !!c }
 // 통신은 한 번에 하나씩. 겹치면 데려오기가 두 번 끝난 것처럼 된다.
 const turn = f => { const r = line.then(f); line = r.catch(() => {}); return r }
@@ -97,12 +99,12 @@ async function take(quiet) {
   if (P.mode !== 'visit') return
   P.want ??= uid(); if (!save()) { P.want = null; return oops('save') } let r = await ask({ k: 'take', id: P.want, ops: P.q }), far = ''
   if (r.err === 'net' && key && P.link) { const f = await farTake(key, P.want, P.q, Math.max(P.n + 1, now()), RELAY); if (f.ok) { P.n = f.n; r = f } else far = f.err } // PC가 꺼져 있으면 맡겨 둔 펫을 데려온다
-  if (r.ok && fromPC(r.S)) { P.trip = P.want; P.want = null; P.mode = 'own'; P.q = []; P.S.last = now(); P.S.hide = 0; const told = E.landed(P.S, now(), 'phone'); save(); push([{ k: 'born', again: 1, told }]) } else { if (r.err !== 'net') P.want = null; save(); head(); if (!quiet) oops(far || r.err) }
+  if (r.ok && fromPC(r.S)) { P.trip = P.want; P.want = null; P.mode = 'own'; P.q = []; P.S.last = now(); P.S.hide = 0; optMine(); const told = E.landed(P.S, now(), 'phone'); save(); push([{ k: 'born', again: 1, told }]) } else { if (r.err !== 'net') P.want = null; save(); head(); if (!quiet) oops(far || r.err) }
 }
 async function back() {
   if (!P.trip) return; const q = await ask({ k: 'look', ops: [], trip: P.trip }); if (q.err) return oops(q.err)
   if (q.fin) return void await look1(); if (q.out !== P.trip) return win(h2('이 PC에서 온 펫이 아니에요') + p(`${E.josa(P.S.name, '을', '를')} 데려온 PC에서 돌려보내거나, 「잇기 설정」에서 폰에 살게 할 수 있어요.`), [['잇기 설정', () => linkWin(), 'main'], ['닫기', shut]])
-  P.S.last = now(); P.sent = 1; save(); const r = await ask({ k: 'back', id: P.trip, S: P.S }); if (!r.ok) { if (r.err === 'net') return waitWin(); P.sent = 0; save(); return oops(r.err === 'unknown' ? 'key' : r.err) } P.sent = 0; P.mode = 'visit'; P.trip = null; const still = P.S.egg || P.S.visit?.st === 'on'; going2 = 1; fromPC(r.S); save(); push([{ k: 'depart' }]); await new Promise(f => setTimeout(f, still ? 300 : 2300)); going2 = 0; push([{ k: 'born', again: 2 }]) }
+  P.S.last = now(); P.sent = 1; optKeep(); save(); const r = await ask({ k: 'back', id: P.trip, S: P.S }); if (!r.ok) { if (r.err === 'net') return waitWin(); P.sent = 0; save(); return oops(r.err === 'unknown' ? 'key' : r.err) } P.sent = 0; P.mode = 'visit'; P.trip = null; const still = P.S.egg || P.S.visit?.st === 'on'; going2 = 1; fromPC(r.S); save(); push([{ k: 'depart' }]); await new Promise(f => setTimeout(f, still ? 300 : 2300)); going2 = 0; push([{ k: 'born', again: 2 }]) }
 let going2 = 0 // 화면에서 PC로 걸어 나가는 동안
 const oops = e => win(h2('잘 안 됐어요') + p(WHY[e] ?? WHY.net), [['알겠어요', shut, 'main']])
 
