@@ -141,7 +141,7 @@ let ideaAt = 0, spot0 = null, wetD = ''
 /** 지금 다니는 땅. 폰과, 다닐 자리를 줄여 둔 때는 모른 척한다 */
 let mons = null; const plain = () => { const p = !api.phone && !S.opt.area && mons?.[S.opt.scr === 9 ? 0 : S.opt.scr ?? 0]; return p ? { w: Math.round(p[2]), h: Math.round(p[3]), n: mons.length, st: Math.round(innerWidth / (4 * z)), go: S.opt.scr === 9 } : null }
 function idea() {
-  if (SIDE || S.out || cards || bub || rtE || now() < ideaAt) return null; ideaAt = now() + 2e4; const t = Date.now(), w = wet(), d = new Date().toDateString() + w; if (w && wetD !== d) { wetD = d; api.cmd('thought', 'wet', w) }
+  if (SIDE || S.out || cards || bub || rtE || now() < ideaAt || now() < introT) return null; ideaAt = now() + 2e4; const t = Date.now(), w = wet(), d = new Date().toDateString() + w; if (w && wetD !== d) { wetD = d; api.cmd('thought', 'wet', w) }
   const eat1 = E.lunch(S, t, w); if (eat1) return eat1
   const here1 = plain(), ld = E.land(S, here1, t), size = here1 && { w: here1.w, h: here1.h, n: here1.n }; if (ld && !(ld.t && ld.free)) api.cmd('thought', 'land', size)
   const c = E.think(S, t, { here: here1, wx: S.wx?.now ?? null, rest: S.opt.talk > 1 ? 12e5 : 24e5 }); if (c) return c
@@ -449,7 +449,8 @@ function* bring(t, from) { act = 'bring'; face = 'happy'; const e = el('div', 'i
 
 // ── 처음 안내: 펫이 하나씩 시켜 보고, 해 보면 다음으로 간다 ──
 const TEACH = { 1: ['안녕하세요! 저를 한 번 눌러 보세요', '지금은 콩알이지만 곧 자라요'], 2: ['헤헤, 좋아요! 이번에는 저를 꾹 잡고 끌어 보세요', '어디든 옮겨 줄 수 있어요'], 3: ['우와, 높다! 이제 저를 빠르게 두 번 눌러 보세요', '제 방이 열려요'], 4: ['저 배고파요. 주먹밥 하나만 주세요', ''] }
-let howE = null, howN = 0; const teaching = () => !SIDE && S && !S.egg && !S.out && !S.hide && !S.focus && S.visit?.st !== 'on' && S.tips.how < 9
+let howE = null, howN = 0, introT = 0; // introT: 안내를 마친 말이 끝날 때까지 혼잣말과 날짜 인사가 기다린다
+ const teaching = () => !SIDE && S && !S.egg && !S.out && !S.hide && !S.focus && S.visit?.st !== 'on' && S.tips.how < 9
 function howAt() {
   const n = teaching() && !cards ? S.tips.how : 0; if (n === howN) return; if (!howN && brain) reset(); howN = n; howE?.remove(); howE = null; if (!n) return; if (n === 3 && api.phone) return void api.cmd('how', 4)
   const [a, b] = TEACH[n], t = api.phone ? [1, 2, 4] : [1, 2, 3, 4]; howE = el('div', 'hit', `<b>${a}</b><small>${n === 4 ? api.phone ? '아래에서 주먹밥을 눌러요' : '열린 방에서 주먹밥을 눌러요' : b}</small><p>${t.map(k => `<i class="${k <= n ? 'on' : ''}"></i>`).join('')}<button>건너뛰기</button></p>`); howE.id = 'how'; howE.querySelector('button').onclick = () => { api.cmd('how', 9); say('좋아요! 천천히 알아 가요', 'new', 3500, 1) }
@@ -477,7 +478,7 @@ function* festive(e) {
 }
 /** 하루 한 번: 오늘 날짜와 쉬는 날, 명절이면 이어서 명절 인사 */
 const dayTold = v => { try { return v ? localStorage.setItem('kongal:day', v) : localStorage.getItem('kongal:day') } catch { return v ? 0 : dayC() } }
-setInterval(() => { if (!S || SIDE || S.egg || S.hide || S.out || S.focus || !S.opt.talk || S.tips.how < 9 || idle > 60 || now() < 9000 || quiet() || cards || menuEl || rtE || bub || teaching() || S.visit?.st === 'on' || new Date().getHours() < 5 || dayTold() === dayC()) return; dayTold(dayC()); const t = Date.now(), f = E.festReady(S, t); say(me() + E.dateSay(t, S.opt), 'new long', 8000, 1); if (f) setTimeout(() => { if (S && !quiet() && E.festReady(S, Date.now()) === f) say(E.FEST[f].hi, 'new long', 8000, 1) }, 9500) }, 4000)
+setInterval(() => { if (!S || SIDE || S.egg || S.hide || S.out || S.focus || !S.opt.talk || S.tips.how < 9 || idle > 60 || now() < 9000 || quiet() || cards || menuEl || rtE || bub || teaching() || now() < introT || S.visit?.st === 'on' || new Date().getHours() < 5 || dayTold() === dayC()) return; dayTold(dayC()); const t = Date.now(), f = E.festReady(S, t); say(me() + E.dateSay(t, S.opt), 'new long', 8000, 1); if (f) setTimeout(() => { if (S && !quiet() && E.festReady(S, Date.now()) === f) say(E.FEST[f].hi, 'new long', 8000, 1) }, 9500) }, 4000)
 let envB = null; function envAt(on) { if (!!envB === !!on) return; envB?.remove(); envB = null; if (!on) return; envB = el('div', 'hit'); envB.id = 'env'; envB.append(pic(bake(ENV), z)); at(envB, clampX(innerWidth * .52), 0); envB.onclick = () => { spark(3); api.cmd('open', 'qst') } }
 /** 깜짝 잔치: 동물 친구들이 우르르 나와서 놀다가 돌아간다 */
 // 습격: 큰 새가 낚아채거나 수집가가 쇠창살을 씌운다. 눌러서 구해 줄 수 있고, 안 눌러도 스스로 돌아온다. 잃는 것은 없다
@@ -587,7 +588,7 @@ api.on(m => {
   howAt()
   for (const e of m.ev) {
     if (['howdone', 'badge', 'want', 'learn', 'hatch', 'form', 'palnew', 'room', 'wear', 'decor', 'focus'].includes(e.k)) sfx('win'); if (e.k === 'heart' && act !== 'rub' && act !== 'tickle') sfx('pet')
-    if (e.k === 'howdone') { reset(); face = 'happy'; spark(12); vy = 26 * z; y = .1; setTimeout(() => say(`다 배웠어요!${e.g ? ` 선물로 도토리 ${e.g}개 드릴게요.` : ''} ${api.phone ? '이제 편하게 지내요. 저는 혼자서도 잘 놀아요' : '이제 편하게 일하세요. 저를 숨기고 싶으면 오른쪽 단추를 눌러요'}`, 'new long', 9000, 1), 3200) }
+    if (e.k === 'howdone') { introT = now() + (e.g ? 23e3 : 13e3); reset(); face = 'happy'; spark(12); vy = 26 * z; y = .1; setTimeout(() => say(`다 배웠어요!${e.g ? ` 선물로 도토리 ${e.g}개 드릴게요.` : ''} ${api.phone ? '이제 편하게 지내요. 저는 혼자서도 잘 놀아요' : '이제 편하게 일하세요. 저를 숨기고 싶으면 오른쪽 단추를 눌러요'}`, 'new long', 9000, 1), 3200); if (e.g && !E.chapters(S)) setTimeout(() => { if (S && !S.hide && !S.out) say('참, 콩알은 누군가를 오래 기다린 마음에서 나는 싹이래요. 내일 더 얘기해 줄게요', 'new long', 9000, 1) }, 13e3) }
     if (e.k === 'visit') { reset(); shut(); brain = trip() } if (e.k === 'homefrom') { reset(); brain = homefrom(e) } if (e.k === 'guest') { reset(); if (e.fresh) spark(4) } if (e.k === 'note' && !quiet() && !S.hide && idle < 300 && S.visit?.st !== 'on') { reset(); brain = bring(e.t, e.name) }
     if (e.k === 'came') { spark(4); if (e.gift && E.FINDS[e.gift]) showItem({ id: e.gift, fresh: e.fresh }, 1); if (!quiet() && !S.hide && S.visit?.st !== 'on') { reset(); face = 'happy'; vy = 20 * z; y = .1; say(`${e.by === 0 ? `${e.name}네에서 왔어요!` : `${E.josa(e.name, '이', '가')} 다녀갔어요!`}${e.gift ? ` ${E.josa(E.GIFTS[e.gift][0], '을', '를')} ${e.by === 0 ? '받았어요' : '두고 갔어요'}.` : ''}${e.t ? ` 쪽지: ${e.t}` : ''}`, 'new long', 10000, 1) } }
     if (e.k === 'week' && !hush()) setTimeout(() => say(`${me()}이번 주를 그림 한 장으로 모았어요. ${api.phone ? '아래 「펫」에서' : '저를 두 번 눌러서'} 볼래요?`, 'new long', 8000, 1), 3000)
