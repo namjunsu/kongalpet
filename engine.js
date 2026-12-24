@@ -278,7 +278,7 @@ export function rejoin(B, o) {
   if (!o || typeof o !== 'object') return o; const n = { ...o }, same = n.pid === B.pid, add = (a, b, key = v => v) => { const l = Array.isArray(a) ? a : [], has = new Set(l.filter(Boolean).map(key)); return [...l, ...b.filter(v => !has.has(key(v)))] }
   for (const k of [...OF_HOME, ...(same ? OF_PET : [])]) if (n[k] === undefined) n[k] = B[k]
   const had = new Set(Array.isArray(n.decor) ? n.decor : []); for (const k of ['wear', 'duos', 'forms', 'decor', 'own', 'met']) n[k] = add(n[k], B[k]); n.stow = add(n.stow, B.stow.filter(k => !had.has(k))); n.cards = add(n.cards, B.cards, cardKey); n.room = { ...B.room, ...n.room }; for (const k of ['badge', 'secrets']) n[k] = { ...B[k], ...n[k] }
-  if (Array.isArray(n.pals)) n.pals = n.pals.map(p => { const q = p && p.mute === undefined && B.pals.find(q => q.id === p.id); return q ? { ...p, mute: q.mute } : p }); if (Array.isArray(n.mail)) n.mail = n.mail.map(m => { const q = m && m.who === undefined && B.mail.find(q => q.at === m.at && q.from === m.from); return q ? { ...m, who: q.who } : m })
+  if (Array.isArray(n.pals)) n.pals = n.pals.map(p => { const q = p && (p.mute === undefined || p.mem === undefined) && B.pals.find(q => q.id === p.id); return q ? { ...p, mute: p.mute ?? q.mute, mem: p.mem === undefined ? q.mem : p.mem } : p }); if (Array.isArray(n.mail)) n.mail = n.mail.map(m => { const q = m && m.who === undefined && B.mail.find(q => q.at === m.at && q.from === m.from); return q ? { ...m, who: q.who } : m })
   if (same) n.look = { ...B.look, ...n.look }; return n
 }
 export const FAR = 8.64e15, LOOKS = ['coat', 'mark', 'collar', 'hat', 'acc', 'suit', 'top', 'eye', 'back', 'hand', 'skin', ...DYED.map(k => 'd' + k)]
@@ -332,6 +332,6 @@ export function eatLunch(s, id, now) { if (MEALS.includes(id) && [12, 13, 14].in
 /** 기억만 지운다. 친한 정도와 물건은 그대로다 */
 export function forget(s) { s.mind = newMind(); return [] }
 export const recall = s => recall1(s, dish)
-export const WHY = P.WHY, cant = P.cant, comeback = P.back
+export const TIE = P.TIE, tie = P.tie, tieNext = P.tieNext, WHY = P.WHY, cant = P.cant, comeback = P.back
 /** 폰에는 마우스가 없다. 설명에 나오는 말을 손가락으로 바꾼다 */
 export function forPhone(...tables) { const f = o => { for (const k in o) if (typeof o[k] === 'string') o[k] = o[k].replaceAll('마우스를', '손가락을').replaceAll('마우스', '손가락'); else if (o[k] && typeof o[k] === 'object') f(o[k]) }; tables.forEach(f) }
