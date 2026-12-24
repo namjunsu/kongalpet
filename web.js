@@ -16,9 +16,10 @@ addEventListener('DOMContentLoaded', () => {
   if (win && !app) { const a = document.createElement('a'); a.id = 'get'; a.href = SETUP; a.textContent = '윈도우용 받기'; named(a); document.body.append(a) }
   if (app || has && !win || !ios && !inApp && !win) return
   const inv = /^#f=[0-9A-Za-z-]{12,14}$/.test(location.hash), keep = async b => { try { await navigator.clipboard.writeText(location.href); if (b) b.textContent = '복사했어요'; return 1 } catch { if (b) b.textContent = location.hash.slice(3); return 0 } } // 초대를 받고 왔다
+  const pair = /^#l=([0-9A-Z]{12})$/.exec(location.hash)?.[1] // PC의 QR을 찍고 왔다
   const g = document.createElement('div'), w = document.createElement('div'); g.id = 'gate'; w.className = 'win'; g.append(w); document.body.append(g)
   const add = (t, x, c = '') => { const e = document.createElement(t); e.textContent = x; e.className = c; w.append(e); return e }, close = () => g.remove()
-  const icon = add('img', ''); icon.src = 'icon-180.png'; icon.alt = ''; add('h2', inv ? '친구의 펫이 놀러 오고 싶대요!' : '콩알펫')
+  const icon = add('img', ''); icon.src = 'icon-180.png'; icon.alt = ''; add('h2', inv ? '친구의 펫이 놀러 오고 싶대요!' : pair ? 'PC와 이어요' : '콩알펫')
   const steps = l => { const o = add('ol', ''); for (const t of l) { const i = document.createElement('li'); i.textContent = t; o.append(i) } }
   if (win) {
     add('p', '컴퓨터 화면 아래를 돌아다니는 작은 펫이에요. 폰으로 데리고 나갈 수도 있어요.')
@@ -29,6 +30,7 @@ addEventListener('DOMContentLoaded', () => {
     if (kakao) add('button', `${ios ? '사파리' : '인터넷 앱'}로 열기`.replace('앱로', '앱으로'), 'main').onclick = () => { location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href) }
     const c = add('button', '주소 복사'); c.onclick = async () => { try { await navigator.clipboard.writeText(location.href); c.textContent = '복사했어요. 주소창에 붙여 넣어요' } catch { c.textContent = '메뉴에서 다른 브라우저로 열어 주세요' } }
   } else {
+    if (pair) { const c = pair.replace(/(.{4})(?=.)/g, '$1-'); add('p', '아이폰은 홈 화면의 콩알펫에 글자를 넣어서 이어요. 글자를 복사한 다음, 홈 화면의 콩알펫을 열고 「PC와 잇기」에 붙여 넣어 주세요.'); const b = add('button', '글자 복사하기', 'main'); b.onclick = async () => { try { await navigator.clipboard.writeText(c); b.textContent = '복사했어요' } catch { b.textContent = c } }; add('h2', '아직 홈 화면에 없나요?') }
     add('p', '홈 화면에 추가하면 앱처럼 쓸 수 있고, 펫도 안전하게 지낼 수 있어요.')
     if (inv) { const b = add('button', '1. 초대 복사하기', 'main'); b.onclick = () => keep(b); add('p', '2. 홈 화면에 추가하기') }
     steps(['주소 왼쪽의 줄 세 개 그림을 눌러요. 없으면 ··· 를 눌러요', '「공유」를 눌러요. 안 보이면 주소를 길게 눌러요', '아래로 내려 「홈 화면에 추가」를 눌러요', '「추가」를 눌러요', '홈 화면에 생긴 콩알펫을 열어요', ...(inv ? ['펫을 고르고 「친구」에서 「초대 받기」를 눌러요'] : [])])

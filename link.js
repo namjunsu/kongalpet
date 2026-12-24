@@ -5,7 +5,9 @@ export const goodSecret = s => typeof s === 'string' && s.length === N && [...s]
 export const newSecret = () => Array.from(crypto.getRandomValues(new Uint8Array(N)), b => AB[b & 31]).join('')
 export const makeCode = s => goodSecret(s) ? s.replace(/(.{4})(?=.)/g, '$1-') : null
 /** 초대 링크. # 뒤는 서버로 가지 않는다 */
-export const SITE = 'https://namjunsu.github.io/kongalpet/', invite = s => SITE + '#f=' + s
+export const SITE = 'https://namjunsu.github.io/kongalpet/', invite = s => SITE + '#f=' + s, pairUrl = s => SITE + '#l=' + s
+/** PC 화면의 QR로 들어왔나. 친구 초대(#f=)와 섞이지 않게 따로 읽는다 */
+export function readPair(t) { const l = /#l=([0-9A-Z]{12})(?![0-9A-Za-z])/.exec(String(t)); return l && goodSecret(l[1]) ? { secret: l[1] } : null }
 /** 글자만 넣어도, 초대 글을 통째로 넣어도 알아듣는다 */
 export function readCode(t) { const l = /#f=([0-9A-Za-z-]{12,14})/.exec(String(t)); const s = (l ? l[1] : String(t)).toUpperCase().replace(/[^0-9A-Z]/g, ''); return goodSecret(s) ? { secret: s } : null }
 /** 글자에서 자물쇠와 통로 이름을 만든다. 통로 이름으로는 글자를 알아낼 수 없게 일부러 느리게 만든다 */
