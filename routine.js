@@ -1,4 +1,5 @@
 // 밥시간 알람과 내 루틴. 정한 시간에 펫이 알려 주고, 했다고 하면 같이 기뻐한다. 안 해도 벌은 없다.
+import { holiday, rest } from './holi.js'
 const K = (n, m, d, item, ok, say, done) => ({ n, m, d, item, ok, say, done })
 /** 종류: 이름, 처음 시간(분), 요일(0 매일 1 평일 2 주말), 펫이 꺼내는 것, 단추, 부르는 말, 했을 때 말 */
 export const RT = {
@@ -20,24 +21,25 @@ export function cleanRout(b, s) {
   b.rout = L; for (const q of L) { const v = t && typeof t === 'object' && Object.hasOwn(t, q.id) ? t[q.id] : 0; if (v === 'done' || v === 'skip' || v > 0 && Number.isFinite(v)) r[q.id] = v } b.today.rt = r
 }
 export const clock = m => `${m < 720 ? '오전' : '오후'} ${m % 720 / 60 | 0 || 12}:${String(m % 60).padStart(2, '0')}`
-export const runs = (q, now) => { const w = new Date(now).getDay(), end = w === 0 || w === 6; return !!q.on && (q.d === 0 || (q.d === 1) !== end) }
+// 약처럼 놓치면 안 되는 것이 있어서 평일 알림은 공휴일에도 울린다. 쉬는 것은 「퇴근하기」뿐이다
+export const runs = (q, now, o) => { const w = new Date(now).getDay(), end = w === 0 || w === 6; if (q.k === 'off' && !end && !o?.red && holiday(now)) return false; return !!q.on && (q.d === 0 || (q.d === 1) !== end) }
 const mins = n => n % 60 ? `${n >= 60 ? `${n / 60 | 0}시간 ` : ''}${n % 60}분` : `${n / 60}시간`, tmrQ = s => { const d = new Date(s.tmr.at); return { id: 'tmr', k: 'me', n: `${mins(s.tmr.n)} 타이머`, m: d.getHours() * 60 + d.getMinutes(), d: 0, on: 1, c: 0 } }
 /** 한 번만 울리는 타이머. 0이면 끈다 */
 export function timer(s, n, now) { if (n === 0) s.tmr = null; else if (int(n, 1, 600)) s.tmr = { at: now + n * 6e4, n }; return [] }
 /** 펫이 먼저 권하는 알림: 없는 것만, 어울리는 때에. 사흘에 한 번까지만 묻고, 싫다고 한 것은 다시 묻지 않는다 */
 const ASK = [['sleep', 1410, 0, (h, w, s) => (h >= 23 || h < 2) && !!s.mind?.late, '요즘 늦게까지 깨어 있네요. 밤 11시 반에 잘 시간이라고 알려 드릴까요?'], ['off', 1080, 1, (h, w) => w && h >= 16 && h < 19, '퇴근 시간도 제가 챙겨 드릴까요? 평일 저녁 6시에 부를게요'], ['water', 630, 1, (h, w) => w && h >= 10 && h < 16, '일하다 보면 물 마시는 걸 잊잖아요. 평일 오전 10시 반에 알려 드릴까요?'], ['move', 900, 1, (h, w) => w && h >= 13 && h < 18, '어깨가 뭉치기 전에 기지개 켤 시간도 알려 드릴까요? 평일 오후 3시에요']]
-export function rtAsk(s, now) { const q = s.rtq ?? { at: 0, no: [] }, d = new Date(now), w = d.getDay() > 0 && d.getDay() < 6; if (s.days < 2 || now - q.at < 3 * 864e5 && now >= q.at || (s.rout?.length ?? 0) >= RMAX) return null; const a = ASK.find(([k, , , f]) => !q.no.includes(k) && !s.rout.some(r => r.k === k) && f(d.getHours(), w, s)); return a ? { k: a[0], t: a[4] } : null }
+export function rtAsk(s, now) { const q = s.rtq ?? { at: 0, no: [] }, d = new Date(now), w = !rest(now, s.opt); if (s.days < 2 || now - q.at < 3 * 864e5 && now >= q.at || (s.rout?.length ?? 0) >= RMAX) return null; const a = ASK.find(([k, , , f]) => !q.no.includes(k) && !s.rout.some(r => r.k === k) && f(d.getHours(), w, s)); return a ? { k: a[0], t: a[4] } : null }
 export function rtReply(s, k, how, now) { const a = ASK.find(q => q[0] === k); if (!a) return []; const q = s.rtq ??= { at: 0, no: [] }; q.at = now; if (how === 'no' && !q.no.includes(k)) q.no.push(k); if (how === 'yes' && !s.rout.some(r => r.k === k)) rtSet(s, { id: 'a' + k, k, n: RT[k].n, m: a[1], d: a[2], on: 1 }, now); return [] }
 export function cleanAsk(b, s) { const t = s.tmr, q = s.rtq; b.tmr = t && int(t.at, 1, 8e15) && int(t.n, 1, 600) ? { at: t.at, n: t.n } : null; b.rtq = q && typeof q === 'object' ? { at: int(q.at, 0, 8e15) ? q.at : 0, no: ASK.map(a => a[0]).filter(k => Array.isArray(q.no) && q.no.includes(k)) } : null }
 /** 지금 알려 줄 것 하나. 한 시간이 지나면 조용히 넘어간다 */
 export function rtDue(s, now) {
   if (s.tmr && now >= s.tmr.at && now < s.tmr.at + OPEN * 6e4) return tmrQ(s)
   const d = new Date(now), m = d.getHours() * 60 + d.getMinutes(), r = s.today?.rt ?? {}
-  return (s.rout ?? []).filter(q => { const v = r[q.id]; if (!runs(q, now) || v === 'done' || v === 'skip' || q.m > m) return false; return v ? now >= v && now < v + OPEN * 6e4 : m < q.m + OPEN }).sort((a, b) => a.m - b.m)[0] ?? null
+  return (s.rout ?? []).filter(q => { const v = r[q.id]; if (!runs(q, now, s.opt) || v === 'done' || v === 'skip' || q.m > m) return false; return v ? now >= v && now < v + OPEN * 6e4 : m < q.m + OPEN }).sort((a, b) => a.m - b.m)[0] ?? null
 }
 /** 다음에 울릴 것과 그때. 오늘 남은 것이 없으면 이레 안에서 찾는다 */
 export function rtNext(s, now) {
-  const r = s.today?.rt ?? {}, d0 = new Date(now); let best = s.tmr && s.tmr.at > now ? { q: tmrQ(s), at: s.tmr.at } : null; for (const q of s.rout ?? []) for (let i = 0; i < 8; i++) { const t = new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() + i, q.m / 60 | 0, q.m % 60).getTime(), v = i ? 0 : r[q.id]; if (!runs(q, t) || v === 'done' || v === 'skip') continue; const at = v > 0 ? v : t; if (at <= now) continue; if (!best || at < best.at) best = { q, at }; break }
+  const r = s.today?.rt ?? {}, d0 = new Date(now); let best = s.tmr && s.tmr.at > now ? { q: tmrQ(s), at: s.tmr.at } : null; for (const q of s.rout ?? []) for (let i = 0; i < 8; i++) { const t = new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() + i, q.m / 60 | 0, q.m % 60).getTime(), v = i ? 0 : r[q.id]; if (!runs(q, t, s.opt) || v === 'done' || v === 'skip') continue; const at = v > 0 ? v : t; if (at <= now) continue; if (!best || at < best.at) best = { q, at }; break }
   return best
 }
 /** 직장인 하루: 없는 종류만 한 번에 더한다 */

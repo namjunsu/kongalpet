@@ -1,6 +1,6 @@
 // 모험에만 나오는 큰 새, 수집가, 쇠창살. 점을 찍어 그리고 테두리는 자동으로 두른다
 import { bake } from './art.js'
-const grid = (w, h, f) => { const g = Array.from({ length: h }, () => Array(w).fill('.')), dot = (x, y, c) => { if (g[y]?.[x] !== undefined) g[y][x] = c }, R = (x, y, a, b, c) => { for (let j = y; j < y + b; j++) for (let i = x; i < x + a; i++) dot(i, j, c) }, O = (cx, cy, rx, ry, c) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (((i - cx) / rx) ** 2 + ((j - cy) / ry) ** 2 <= 1) dot(i, j, c) }
+export const grid = (w, h, f) => { const g = Array.from({ length: h }, () => Array(w).fill('.')), dot = (x, y, c) => { if (g[y]?.[x] !== undefined) g[y][x] = c }, R = (x, y, a, b, c) => { for (let j = y; j < y + b; j++) for (let i = x; i < x + a; i++) dot(i, j, c) }, O = (cx, cy, rx, ry, c) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (((i - cx) / rx) ** 2 + ((j - cy) / ry) ** 2 <= 1) dot(i, j, c) }
   const line = () => { const s = g.map(r => [...r]); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (s[j][i] === '.' && [[0, 1], [1, 0], [0, -1], [-1, 0]].some(([a, b]) => (s[j + b]?.[i + a] ?? '.') !== '.')) g[j][i] = 'o' }; f({ dot, R, O, line }); return g.map(r => r.join('')) }
 /** 오른쪽으로 나는 큰 새. up 날개가 올라간 모습 */
 const bird = up => grid(38, 27, ({ dot, R, O, line }) => {
