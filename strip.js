@@ -121,16 +121,17 @@ function* visitSide() { if (Q[0]) { const f = Q.shift(); tilt = 14; yield* rest(
 /** 생각: 겪은 일에서 까닭을 찾고, 잠깐 고민한 다음 그대로 움직인다 */
 let ideaAt = 0, spot0 = null, wetD = ''
 function idea() {
-  if (SIDE || S.out || cards || bub || now() < ideaAt) return null; ideaAt = now() + 2e4; const t = Date.now(), w = wet(), d = new Date().toDateString() + w; if (w && wetD !== d) { wetD = d; api.cmd('thought', 'wet', w) }
-  const c = E.think(S, t, { wx: w, rest: S.opt.talk > 1 ? 12e5 : 24e5 }); if (c) return c
+  if (SIDE || S.out || cards || bub || rtE || now() < ideaAt) return null; ideaAt = now() + 2e4; const t = Date.now(), w = wet(), d = new Date().toDateString() + w; if (w && wetD !== d) { wetD = d; api.cmd('thought', 'wet', w) }
+  const eat1 = E.lunch(S, t, w); if (eat1) return eat1
+  const c = E.think(S, t, { wx: S.wx?.now ?? null, rest: S.opt.talk > 1 ? 12e5 : 24e5 }); if (c) return c
   const l = decor().filter(k => D[k]), b = spot0 && l.length > 1 && t - (S.mind.said.pick ?? 0) > 108e5 && t - Math.max(0, ...Object.values(S.mind.said)) > 12e5 ? one(l.filter(k => k !== spot0)) : null
   return b && Math.random() < .2 ? { k: 'pick', act: 'decor', go: b, t: `아까는 ${E.DECOR[spot0].name}에 있었으니까, 이번에는 ${E.DECOR[b].name}!` } : null
 }
 function* ponder(c) {
-  act = 'think'; ideaAt = now() + 12e5; api.cmd('thought', c.k); for (const t of [-7, 6]) { tilt = t; dir = -dir; yield* rest(.9) } tilt = 0; say('음...', '', 1300); yield* rest(1.5)
+  act = 'think'; ideaAt = now() + 12e5; if (c.act === 'lunch') api.cmd('lunch', c.id); else api.cmd('thought', c.k); for (const t of [-7, 6]) { tilt = t; dir = -dir; yield* rest(.9) } tilt = 0; say('음...', '', 1300); yield* rest(1.5)
   if (c.act === 'wait') { yield* go(clampX(cur) + R(-1, 1) * 40, 20); dir = cur > x ? 1 : -1; face = 'happy' } if (c.act === 'look') { dir = 1; tilt = -8 } if (c.act === 'sit') sit = 1
   say(me() + c.t, 'new long', 7500, 1); yield* rest(1.2); tilt = 0
-  if (c.act === 'decor') { spot0 = c.go; newly(c.go); yield* rest(1.4); yield* D[c.go](); yield* climb(0) } else { sit = 1; yield* rest(c.act === 'wait' ? 9 : 6); if (c.act === 'wait') fx('♥') } sit = 0; face = 'open'; act = ''
+  if (c.act === 'lunch') { showItem({ id: c.id }, 1); yield* rest(1.6); face = 'happy'; for (let r = 0; r < 3; r++) { sfx('eat'); for (let i = 0; i < 6; i++) { tilt = i % 2 ? -5 : 5; for (const k of [-1, 1]) bit('dust', x + dir * 5 * z + k * 2 * z, y + base + 5 * z, 'dust', 500, .45); yield* rest(.3) } tilt = 0; yield* rest(1.2) } fx('♥'); yield* rest(1) } else if (c.act === 'decor') { spot0 = c.go; newly(c.go); yield* rest(1.4); yield* D[c.go](); yield* climb(0) } else { sit = 1; yield* rest(c.act === 'wait' ? 9 : 6); if (c.act === 'wait') fx('♥') } sit = 0; face = 'open'; act = ''
 }
 function* life() {
   if (SIDE) return yield* visitSide()
@@ -324,12 +325,13 @@ const bang = document.createElement('button'); bang.id = 'bang'; bang.className 
 // ── 밥시간 알람·내 루틴 ──
 function* ring() { act = 'ring'; face = 'happy'; yield* jump(18); yield* rest(.2); yield* jump(14); yield* rest(1.5); face = 'open'; sit = 1; yield* rest(12); sit = 0; act = '' }
 function* served(e) { act = 'eat'; y = 0; face = 'happy'; showItem({ id: e.id }, 1); sfx('win'); spark(e.fresh ? 10 : 4); say(e.id === 'mush' ? '어... 냄새는 괜찮아요. 아마도요' : `${E.josa(E.FINDS[e.id][0], '이에요', '예요')}!${e.n > 1 ? ' 두 그릇이나 됐어요' : ''}${e.fresh ? ` ${E.DISH[e.id].d}` : ''}`, 'new long', 6000, 1); yield* jump(20); yield* jump(14); yield* rest(2); face = 'open'; act = '' }
-function* cheer(e) { act = 'eat'; y = 0; face = 'happy'; if (E.FINDS[e.item]) showItem({ id: e.item }, 1); if (e.kind === 'meal' || e.kind === 'water' || e.kind === 'pill') { sfx('eat'); for (let i = 0; i < 6; i++) { tilt = i % 2 ? -5 : 5; if (e.kind === 'meal') for (const k of [-1, 1]) bit('dust', x + dir * 5 * z + k * 2 * z, y + base + 5 * z, 'dust', 500); yield* rest(.32) } tilt = 0 } else if (e.kind === 'sleep') { face = 'shut'; sit = 1; yield* rest(3); sit = 0 } else { yield* jump(20); yield* jump(16) } for (let i = 0; i < 3; i++) { fx('♥'); yield* rest(.3) } yield* rest(1.6); face = 'open'; act = '' }
+function* cheer(e) { act = 'eat'; y = 0; face = 'happy'; const dish = e.kind === 'meal' && meal1 ? meal1.id : e.item; meal1 = null; if (E.FINDS[dish]) showItem({ id: dish }, 1); if (e.kind === 'meal' || e.kind === 'water' || e.kind === 'pill') { sfx('eat'); for (let i = 0; i < 6; i++) { tilt = i % 2 ? -5 : 5; if (e.kind === 'meal') for (const k of [-1, 1]) bit('dust', x + dir * 5 * z + k * 2 * z, y + base + 5 * z, 'dust', 500); yield* rest(.32) } tilt = 0 } else if (e.kind === 'sleep') { face = 'shut'; sit = 1; yield* rest(3); sit = 0 } else { yield* jump(20); yield* jump(16) } for (let i = 0; i < 3; i++) { fx('♥'); yield* rest(.3) } yield* rest(1.6); face = 'open'; act = '' }
+let meal1 = null // 점심 알림 카드에 적은, 펫이 고른 점심
 const unbell = () => { rtE?.remove(); rtE = null; rtK = '' }
 function bell() {
   const q = S && here && !S.egg && !S.hide && !S.out && !S.focus && !cards && !menuEl && !toy && !arr && idle <= 300 && now() > rtQ && !teaching() ? E.rtDue(S, Date.now()) : null; if (!q) return unbell(); if (rtE && rtK === q.id) return; unbell(); bub?.remove(); bub = null; const born = now(), I = E.RT[q.k], b = document.createElement('b'), s = document.createElement('small'), p = document.createElement('p'), g = document.createElement('div')
-  rtK = q.id; rtE = el('div', 'hit'); rtE.id = 'bell'; b.textContent = q.n; s.textContent = E.clock(q.m); const top = document.createElement('header'); top.append(b, s); p.textContent = me() + E.rtSay(q, Date.now())
-  for (const [t, k] of [[I.ok, 'done'], ['10분 뒤에', 'later'], ['오늘은 넘기기', 'skip']]) { const c = document.createElement('button'); c.textContent = t; c.className = k; c.onclick = () => { if (now() - born < 400) return; unbell(); rtQ = now() + 4000; if (k === 'later') say('네! 조금 뒤에 다시 올게요', '', 3000); api.cmd('rt', q.id, k) }; g.append(c) }
+  rtK = q.id; rtE = el('div', 'hit'); rtE.id = 'bell'; b.textContent = q.n; s.textContent = E.clock(q.m); const top = document.createElement('header'); top.append(b, s); meal1 = q.k === 'meal' ? E.lunch(S, Date.now(), wet()) : null; p.textContent = me() + (meal1 ? meal1.t + '. 같이 먹어요' : E.rtSay(q, Date.now()))
+  for (const [t, k] of [[I.ok, 'done'], ['10분 뒤에', 'later'], ['오늘은 넘기기', 'skip']]) { const c = document.createElement('button'); c.textContent = t; c.className = k; c.onclick = () => { if (now() - born < 400) return; unbell(); rtQ = now() + 4000; if (k === 'done' && meal1) api.cmd('lunch', meal1.id); else meal1 = null; if (k === 'later') say('네! 조금 뒤에 다시 올게요', '', 3000); api.cmd('rt', q.id, k) }; g.append(c) }
   rtE.append(top, p, g); at(rtE, edge(rtE), y + base + 24 * z); sfx('win'); if (!held && S.visit?.st !== 'on') { reset(); brain = ring() }
 }
 const up = () => S.offer ?? S.deed ?? null

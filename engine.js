@@ -4,7 +4,7 @@ import { jobDue, legacy, plus, ripe, STAGE, traitDue } from './days.js'; export 
 import { isOpen } from './opens.js'; export { allOpen, isOpen, opened, OPENS } from './opens.js'
 import { cleanHelp } from './shelter.js'; export { FRIENDS, help, homes, now1, STEP } from './shelter.js'
 import { bop, cleanMon, soothe } from './monster.js'; export { bop, bops, boo, EASE, eased, FEAR, MON } from './monster.js'
-import { BASIC, cook as cook1, COFFEE, COOKFOOD, DISHES, dishes, gain } from './kitchen.js'; export { BASIC, CHEER, COFFEE, DISH, dishes, recipe, STUFF } from './kitchen.js'
+import { BASIC, DISH, cook as cook1, COFFEE, COOKFOOD, DISHES, dishes, gain } from './kitchen.js'; export { BASIC, CHEER, COFFEE, DISH, dishes, recipe, STUFF } from './kitchen.js'
 import { cardKey, cardOf, cleanCards, snap } from './cards.js'; export { CARD, CARD2, cardKey, cardOf, CMAX, daysOf, faceOf, SHINE, shine } from './cards.js'
 import { cleanRout, first as firstRout, rtMark } from './routine.js'; export { clock, RMAX, RT, rtDel, rtDue, packLeft, rtNext, rtSay, runs, rtSet,  } from './routine.js'
 import { draw, found, HIDDEN, LUCK, pool, SECRETS } from './luck.js'; export { GRADE, HIDDEN, LUCK, odds, SECRETS } from './luck.js'; import { ache, HEALED, housed, news, ROOM_FOR } from './lonely.js'; export { ACHE, ache, BACK, HEALED, housed, ROOM_FOR, WEAK } from './lonely.js'; import { DECOR3 } from './furniture.js'; import { answer, cleanDeeds, DEEDS, depth, happen, HEART, lean, words } from './deeds.js'; export { DEEDS, depth, HEART, lean, words }; import { chapters } from './story.js'; export { chapters, STORY } from './story.js'
@@ -12,7 +12,7 @@ import { LITTLE as LITTLE1 } from './little.js'; import { COMBOS2, EASY3, FINDS3
 import { ROOM, canMine, chore, cleanRoom, dig, furnish, HOME, MINE, ORES, pure, room, shift, SNACK, wage } from './town.js'; export { canMine, chore, MINE, room, SNACK, wage }; export { CHORES, DAILY, hasRoom, ROOM, SCREEN } from './town.js'
 import { care, EGG, fade, FEEL, feel, letter, TIER, rollRare } from './heart.js'; export { care, EGG, FEEL, feel, letter, TIER }
 import { DUOPAY, DUOS, duosOn, DYED, DYES, fixLook, LOOK0, MOVED, NEW, SLOTS, WORN, worn } from './wardrobe.js'; export { DUOPAY, DUOS, duosOn, DYED, DYES, LOOK0, SLOTS, WORN }
-import { cleanMind, newMind, restMind, recall as recall1, think as think1 } from './mind.js'; export { learn, thought } from './mind.js'
+import { cleanMind, hadLunch, lunch as lunch1, newMind, restMind, recall as recall1, think as think1 } from './mind.js'; export { learn, thought } from './mind.js'
 import { cleanTrek } from './commute.js'; export { landed, offWork, toWork } from './commute.js'
 import { atWork, BADGES, DECOR2, DEF, FINDS2, isNight, OPTS, SEASON, seasonOf, WANTS, WEAR } from './more.js'; export { atWork, BADGES, DEF, isNight, OPTS, SEASON, seasonOf, WANTS, WEAR }
 export const PETS = { cat: '고양이', dog: '강아지', rabbit: '토끼', hamster: '햄스터', chick: '병아리', fox: '여우', maltese: '말티즈', shiba: '시바견', jindo: '진돗개', husky: '허스키', corgi: '웰시코기', retriever: '리트리버', poodle: '푸들', bichon: '비숑', pome: '포메라니안', beagle: '비글', cheese: '치즈냥이', tabby: '고등어냥이', tuxedo: '턱시도냥이', calico: '삼색냥이', siamese: '샴고양이', russian: '러시안블루', blackcat: '까만고양이', capybara: '카피바라', hedgehog: '고슴도치', penguin: '펭귄', dachs: '닥스훈트', chihuahua: '치와와', pug: '퍼그', frenchie: '프렌치불독', bulldog: '불독', schnauzer: '슈나우저', westie: '웨스티', yorkie: '요크셔테리어', shihtzu: '시츄', sapsal: '삽살개', collie: '보더콜리', samoyed: '사모예드', dalmatian: '달마시안', doberman: '도베르만', shepherd: '셰퍼드', cocker: '코카스파니엘', bernese: '버니즈', papillon: '파피용', greyhound: '그레이하운드', bullterrier: '불테리어', fold: '스코티시폴드', british: '브리티시', munchkin: '먼치킨', persian: '페르시안', norway: '노르웨이숲', mainecoon: '메인쿤', ragdoll: '랙돌', bengal: '벵갈', sphynx: '스핑크스', abyssinian: '아비시니안', angora: '앙고라', cowcat: '젖소냥이', tortie: '카오스냥이', snowcat: '하얀고양이', raccoon: '너구리', redpanda: '레서판다', panda: '판다', quokka: '쿼카', squirrel: '다람쥐', chinchilla: '친칠라', blackrabbit: '까만토끼', brownrabbit: '갈색토끼', fennec: '사막여우', arcticfox: '북극여우', duck: '오리', parrot: '앵무새', owl: '부엉이', turtle: '거북이' }
@@ -309,7 +309,14 @@ export function pals(s, n, a, now) {
   if (n === 'visit') return P.visit(s, String(a[0]), a[1], a[2], now); if (n === 'write') return P.write(s, String(a[0]), a[1], now); if (n === 'treat') return P.treat(s, String(a[0]), a[1], now, COFFEE); if (n === 'pat') return P.pat(s); if (n === 'mailseen') s.mailNew = 0; return []
 }
 /** 겪은 일을 떠올려 할 일을 고른다. 지어낸 말은 하지 않는다 */
-const dish = k => josa(FINDS[k]?.[0] ?? '간식', '을', '를'); export const think = (s, now, o = {}) => think1(s, now, { ...o, name: dish }), recall = s => recall1(s, dish)
+const dish = k => josa(FINDS[k]?.[0] ?? '간식', '을', '를'); export const MEALS = Object.keys(DISH).filter(k => DISH[k].mix), most = (s, f) => { const q = Object.entries(s.finds).filter(([k]) => Object.hasOwn(FINDS, k) && f(k)).sort((a, b) => b[1] - a[1])[0]; return q ?? ['', 0] }
+export const think = (s, now, o = {}) => { const h = most(s, k => !FOOD.includes(k)), b = most(s, k => FOOD.includes(k)), n = k => josa(FINDS[k][0], '을', '를'); return think1(s, now, { ...o, name: dish, hoard: h[1] >= 10 ? [n(h[0]), h[1]] : null, bag: b[1] > 2 ? [josa(FINDS[b[0]][0], '이', '가'), b[1] - 1] : null }) }
+/** 펫이 까닭을 대고 고른 오늘 점심. 가방의 음식은 줄지 않는다 */
+export function lunch(s, now, wx = null) { const l = lunch1(s, now, { wx, season: seasonOf(now), all: MEALS }); if (!l) return null; const N = k => FINDS[k][0]; return { k: 'lunch', act: 'lunch', id: l.id, t: `${l.was ? `어제는 ${josa(N(l.was), '이었으니까', '였으니까')}` : l.why} 오늘 점심은 ${josa(N(l.id), '이에요', '예요')}` } }
+export function eatLunch(s, id, now) { if (MEALS.includes(id) && [12, 13, 14].includes(new Date(now).getHours()) && hadLunch(s, id, now)) note(s, now, `점심으로 ${josa(FINDS[id][0], '을', '를')} 먹었어요`); return [] }
+/** 기억만 지운다. 친한 정도와 물건은 그대로다 */
+export function forget(s) { s.mind = newMind(); return [] }
+export const recall = s => recall1(s, dish)
 export const WHY = P.WHY, cant = P.cant, comeback = P.back
 /** 폰에는 마우스가 없다. 설명에 나오는 말을 손가락으로 바꾼다 */
 export function forPhone(...tables) { const f = o => { for (const k in o) if (typeof o[k] === 'string') o[k] = o[k].replaceAll('마우스를', '손가락을').replaceAll('마우스', '손가락'); else if (o[k] && typeof o[k] === 'object') f(o[k]) }; tables.forEach(f) }
