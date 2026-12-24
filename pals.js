@@ -1,5 +1,5 @@
 // 친구 집에 놀러 가기. 규칙만 있다: 펫은 늘 내 기기에 있고, 친구에게는 모습과 쪽지만 간다. 그래서 끊겨도 잃을 것이 없다.
-export const PALS = 5, VISIT = 240e3, WARM = 200e3, TEXT = 60, MAXBOX = 30, REWARD = 3 // 친구 수, 노는 시간, 켜져 있다고 보는 시간, 쪽지 길이, 쪽지함, 하루에 기념품을 받는 횟수
+export const PALS = 5, VISIT = 240e3, WARM = 200e3, TEXT = 60, MAXBOX = 30, BANS = 50, REWARD = 3 // 친구 수, 노는 시간, 켜져 있다고 보는 시간, 쪽지 길이, 쪽지함, 하루에 기념품을 받는 횟수
 export const KEEPS = { bracelet: ['우정 팔찌', 'pal', 1], photo: ['같이 찍은 사진', 'pal', 1], ribbon: ['짝꿍 리본', 'pal', 2], pairkey: ['짝꿍 열쇠고리', 'pal', 3] } // 놀러 가야만 받는 것
 const ODDS = [['bracelet', 44], ['photo', 34], ['ribbon', 18], ['pairkey', 4]], uid = () => crypto.randomUUID()
 /** 가구처럼 도토리로 사서 보내는 선물의 값. engine이 채운다 */
@@ -17,9 +17,16 @@ const pal = (s, id) => s.pals.find(p => p.id === id)
 /** 새 친구 자리. secret이 같으면 이미 있는 친구다 */
 export function addPal(s, secret, now, mine) {
   if (s.pals.some(p => p.secret === secret)) return [{ k: 'palno', why: 'same' }]; if (mine) s.pals = s.pals.filter(p => p.who || !p.mine); if (s.pals.length >= PALS) return [{ k: 'palno', why: 'many' }]
-  s.pals.push({ id: uid(), secret, mine: mine ? 1 : 0, who: '', name: '', card: null, seen: 0, n: 0, went: 0, came: 0, at: now, out: [], got: [], box: 0, hi: 0 }); return []
+  s.pals.push({ id: uid(), secret, mine: mine ? 1 : 0, who: '', name: '', card: null, seen: 0, n: 0, went: 0, came: 0, at: now, out: [], got: [], box: 0, hi: 0, mute: 0 }); return []
 }
 export function cutPal(s, id) { s.pals = s.pals.filter(p => p.id !== id); if (s.visit?.pal === id) s.visit = null; if (s.guest?.pal === id) s.guest = null; return [] }
+/** 차단. 친구를 끊고, 받은 쪽지를 지우고, 다시 이어지지 않는다. 상대에게는 끊긴 것으로만 보인다 */
+export function banPal(s, id) { const p = pal(s, id); if (!p?.who) return []; s.ban = [{ u: p.who, n: p.name }, ...s.ban.filter(b => b.u !== p.who)].slice(0, BANS); s.mail = s.mail.filter(m => m.who ? m.who !== p.who : m.from !== p.name); s.mailNew = Math.min(s.mailNew, s.mail.length); cutPal(s, id); return [{ k: 'palban', name: p.name }] }
+export function freePal(s, u) { s.ban = s.ban.filter(b => b.u !== u); return [] }
+/** 이 친구의 글은 안 받는다. 놀러 오기와 선물은 그대로 */
+export function mutePal(s, id, on) { const p = pal(s, id); if (p) p.mute = on ? 1 : 0; return [] }
+export function delMail(s, at, t) { const i = s.mail.findIndex(m => m.at === at && m.t === t); if (i >= 0) s.mail.splice(i, 1); s.mailNew = Math.min(s.mailNew, s.mail.length); return [] }
+const banned = (s, p, who) => { if (p.who || !s.ban.some(b => b.u === who)) return null; cutPal(s, p.id); return { k: 'palno', why: 'ban' } }
 /** 갈 수 없는 까닭. 갈 수 있으면 빈 글 */
 export function cant(s, p, now) { return s.egg ? 'egg' : s.hide ? 'hide' : s.focus ? 'focus' : s.visit ? 'away' : s.guest ? 'guest' : !p?.who ? 'off' : !online(p, now) && p.out.length >= 5 ? 'box' : '' }
 /** 놀러 보내기. 상대가 켜져 있으면 받아 줘야 떠나고, 꺼져 있으면(far) 바로 가서 쪽지와 선물만 두고 온다. 선물은 떠날 때 줄어든다 */
@@ -53,12 +60,12 @@ export function parcels(s, p, now, last) {
 export function posted(p, id) { if (id === p.id) p.hi = 0; const o = p.out.find(o => o.id === id); if (o) o.box = 1; if (p.box) p.out = p.out.filter(o => !o.box) }
 /** 우편함에서 꺼낸 말을 듣는다. 첫인사를 받았으면 답 인사(hi)를 맡겨야 한다 */
 export function unbox(s, p, m, now, washed, FINDS) {
-  const R = { ev: [] }; if (!m || typeof m !== 'object' || m.v !== 1 || typeof m.who !== 'string' || !/^[0-9a-f-]{36}$/.test(m.who) || m.who === s.uid || p.who && p.who !== m.who) return R
+  const R = { ev: [] }; if (!m || typeof m !== 'object' || m.v !== 1 || typeof m.who !== 'string' || !/^[0-9a-f-]{36}$/.test(m.who) || m.who === s.uid || p.who && p.who !== m.who) return R; const no = banned(s, p, m.who); if (no) { R.ev.push(no); return R }
   const c = m.card && washed(m.card); if (c) { p.card = c; p.name = c.name } if (!p.who) { if (!c) return R; p.who = m.who; R.ev.push({ k: 'palnew', name: p.name }); if (p.mine) p.hi = 1 } p.box = 1; if (m.g >= 2) p.g = 2; p.out = p.out.filter(o => !o.box); if (m.k === 'note') R.ev.push(...open(s, p, m, now, FINDS)); return R
 }
 /** 쪽지 한 장을 펴 본다. 같은 것은 한 번만 */
 function open(s, p, m, now, FINDS) {
-  const id = typeof m.id === 'string' && /^[0-9a-f-]{36}$/.test(m.id) ? m.id : null, t = text(m.t), gift = typeof m.gift === 'string' && Object.hasOwn(FINDS, m.gift) && !Object.hasOwn(KEEPS, m.gift) ? m.gift : null, came = m.came && s.opt.pal ? 1 : 0
+  const id = typeof m.id === 'string' && /^[0-9a-f-]{36}$/.test(m.id) ? m.id : null, t = p.mute ? '' : text(m.t), gift = typeof m.gift === 'string' && Object.hasOwn(FINDS, m.gift) && !Object.hasOwn(KEEPS, m.gift) ? m.gift : null, came = m.came && s.opt.pal ? 1 : 0
   if (!id || !t && !gift && !came || p.got.includes(id)) return []; p.got = [...p.got, id].slice(-40); const fresh = take(s, p, gift); if (came) { p.came++; if (p.card) s.today.pal = { w: 'came', card: p.card }; s.mood = Math.min(100, s.mood + 10) }
   const at = Number.isFinite(m.at) && m.at > now - 31 * 864e5 && m.at < now ? m.at : now; box(s, p, t, gift, at, came); return [came || gift ? { k: 'came', name: p.name, t, gift, by: came, fresh, a: 0 } : { k: 'note', name: p.name, t }]
 }
@@ -73,14 +80,14 @@ export function talk(s, p, now, last) {
 /** 친구가 한 말을 듣는다. washed: 모습을 씻는 함수. 돌려줄 말은 say에 담는다 */
 export function hear(s, p, m, now, washed, FINDS) {
   const ev = [], say = [], R = { ev, say }; if (!m || typeof m !== 'object' || typeof m.who !== 'string' || !/^[0-9a-f-]{36}$/.test(m.who) || m.who === s.uid || !Number.isFinite(m.n)) return R
-  if (p.who && p.who !== m.who) return R; if (m.n <= p.n || m.n > now + 864e5) return R; p.n = m.n; if (m.v !== 1) return R
+  if (p.who && p.who !== m.who) return R; if (m.n <= p.n || m.n > now + 864e5) return R; p.n = m.n; if (m.v !== 1) return R; const no = banned(s, p, m.who); if (no) { ev.push(no); return R }
   const id = typeof m.id === 'string' && /^[0-9a-f-]{36}$/.test(m.id) ? m.id : null, first = !p.who, was = online(p, now); if (m.k === 'cut') { if (!first) { ev.push({ k: 'palcut', name: p.name }); cutPal(s, p.id) } return R }
   if (m.card) { const c = washed(m.card); if (!c) return R; p.card = c; p.name = c.name } if (first) { if (!p.card) return R; p.who = m.who; ev.push({ k: 'palnew', name: p.name }) } p.seen = now; if (m.k === 'hi') { if (m.g >= 2) p.g = 2; p.fo = Number.isFinite(m.fo) && m.fo > now && m.fo < now + 36e5 ? m.fo : 0 } if (m.box && !p.box) { p.box = 1; p.out = p.out.filter(o => !o.box) } if (!was && m.k === 'hi') { say.push({ k: 'hi', card: card(s), box: 1, g: 2, fo: s.focus }); if (!first) ev.push({ k: 'palon', name: p.name }) }
   const v = s.visit?.pal === p.id ? s.visit : null
   if (m.k === 'go' && id && p.card) {
     if (s.guest?.id === id || p.got.includes(id)) { say.push({ k: 'ok', id }); return R } if (v?.st === 'ask' && s.uid > m.who) s.visit = null // 동시에 서로 가려 하면 한쪽만 간다
     const why = !s.opt.pal ? 'shut' : p.card.egg ? 'egg' : s.egg ? 'egg' : s.hide ? 'hide' : s.focus ? 'focus' : s.visit ? 'away' : s.guest ? 'guest' : s.today.came >= 12 ? 'many' : ''; if (why) { say.push({ k: 'no', id, why }); return R }
-    p.got = [...p.got, id].slice(-40); p.came++; s.today.came++; s.today.pal = { w: 'came', card: p.card }; const gift = typeof m.gift === 'string' && Object.hasOwn(FINDS, m.gift) && !Object.hasOwn(KEEPS, m.gift) ? m.gift : null, note = text(m.note); const fresh = take(s, p, gift); s.mood = Math.min(100, s.mood + 15)
+    p.got = [...p.got, id].slice(-40); p.came++; s.today.came++; s.today.pal = { w: 'came', card: p.card }; const gift = typeof m.gift === 'string' && Object.hasOwn(FINDS, m.gift) && !Object.hasOwn(KEEPS, m.gift) ? m.gift : null, note = p.mute ? '' : text(m.note); const fresh = take(s, p, gift); s.mood = Math.min(100, s.mood + 15)
     s.guest = { id, pal: p.id, name: p.name, card: p.card, until: now + VISIT, pats: 0, note, gift }; if (note || gift) box(s, p, note, gift, now); say.push({ k: 'ok', id }); ev.push({ k: 'guest', name: p.name, note, gift, fresh })
   }
   if (m.k === 'ok' && v?.id === id && v.st === 'ask') { v.st = 'on'; v.until = now + VISIT; v.gift = pay(s, p, v.gift); ev.push({ k: 'visit', name: p.name }) }
@@ -89,11 +96,11 @@ export function hear(s, p, m, now, washed, FINDS) {
   if (m.k === 'note' && id) { say.push({ k: 'read', id }); ev.push(...open(s, p, m, now, FINDS)) }
   if (m.k === 'read' && id) p.out = p.out.filter(o => o.id !== id); return R
 }
-const box = (s, p, t, gift, now, came = 0) => { s.mail.unshift({ at: now, from: p.name, t, gift, came }); s.mail.length = Math.min(s.mail.length, MAXBOX); s.mailNew = Math.min(99, s.mailNew + 1) }
+const box = (s, p, t, gift, now, came = 0) => { s.mail.unshift({ at: now, who: p.who, from: p.name, t, gift, came }); s.mail.length = Math.min(s.mail.length, MAXBOX); s.mailNew = Math.min(99, s.mailNew + 1) }
 /** 다른 기기에서 온 저장에서 아는 것만 옮긴다 */
 export function cleanPals(b, s, washed, FINDS, good) {
   const num = (v, d = 0) => typeof v === 'number' && v >= 0 && v <= 8.64e15 ? v : d, str = (v, n) => typeof v === 'string' ? v.slice(0, n) : '', arr = (x, n) => Array.isArray(x) ? x.slice(0, n) : [], U = v => typeof v === 'string' && /^[0-9a-f-]{36}$/.test(v), gift = g => typeof g === 'string' && Object.hasOwn(FINDS, g) ? g : null
-  if (U(s.uid)) b.uid = s.uid; b.pals = arr(s.pals, PALS).filter(p => U(p?.id) && good(p.secret)).map(p => ({ id: p.id, secret: p.secret, mine: p.mine ? 1 : 0, who: U(p.who) ? p.who : '', name: str(p.name, 8), card: p.card ? washed(p.card) : null, seen: num(p.seen), n: num(p.n), went: num(p.went), came: num(p.came), at: num(p.at), box: p.box ? 1 : 0, g: p.g >= 2 ? 2 : 0, fo: 0, hi: p.hi ? 1 : 0, out: arr(p.out, 5).filter(o => U(o?.id)).map(o => ({ id: o.id, t: text(o.t), at: num(o.at), gift: gift(o.gift), came: o.came ? 1 : 0, box: o.box ? 1 : 0 })), got: arr(p.got, 40).filter(U) }))
-  b.mail = arr(s.mail, MAXBOX).map(m => ({ at: num(m?.at), from: str(m?.from, 8), t: text(m?.t), gift: gift(m?.gift), came: m?.came ? 1 : 0 })); b.mailNew = Math.min(99, num(s.mailNew)); const has = id => b.pals.some(p => p.id === id), v = s.visit, g = s.guest
+  if (U(s.uid)) b.uid = s.uid; b.pals = arr(s.pals, PALS).filter(p => U(p?.id) && good(p.secret)).map(p => ({ id: p.id, secret: p.secret, mine: p.mine ? 1 : 0, who: U(p.who) ? p.who : '', name: str(p.name, 8), card: p.card ? washed(p.card) : null, seen: num(p.seen), n: num(p.n), went: num(p.went), came: num(p.came), at: num(p.at), box: p.box ? 1 : 0, g: p.g >= 2 ? 2 : 0, fo: 0, hi: p.hi ? 1 : 0, mute: p.mute ? 1 : 0, out: arr(p.out, 5).filter(o => U(o?.id)).map(o => ({ id: o.id, t: text(o.t), at: num(o.at), gift: gift(o.gift), came: o.came ? 1 : 0, box: o.box ? 1 : 0 })), got: arr(p.got, 40).filter(U) }))
+  b.ban = arr(s.ban, BANS).filter(x => U(x?.u)).map(x => ({ u: x.u, n: str(x.n, 8) })); b.mail = arr(s.mail, MAXBOX).map(m => ({ at: num(m?.at), who: U(m?.who) ? m.who : '', from: str(m?.from, 8), t: text(m?.t), gift: gift(m?.gift), came: m?.came ? 1 : 0 })); b.mailNew = Math.min(99, num(s.mailNew)); const has = id => b.pals.some(p => p.id === id), v = s.visit, g = s.guest
   if (v && U(v.id) && has(v.pal)) b.visit = { id: v.id, pal: v.pal, st: v.st === 'on' ? 'on' : 'ask', at: num(v.at), until: num(v.until), note: text(v.note), gift: gift(v.gift), pats: Math.min(99, num(v.pats)), self: v.self ? 1 : 0, far: v.far ? 1 : 0 }; const c = g?.card && washed(g.card); if (g && U(g.id) && has(g.pal) && c) b.guest = { id: g.id, pal: g.pal, name: c.name, card: c, until: num(g.until), pats: Math.min(99, num(g.pats)), note: text(g.note), gift: gift(g.gift) }
 }
