@@ -626,7 +626,7 @@ api.on(m => {
     if (e.k === 'card') setTimeout(() => { sfx('win'); spark(8); face = 'happy'; if (!hush()) say(e.n > 1 ? `우리 카드가 ${e.n}장 생겼어요! 「도감」에서 봐요` : `찰칵! 카드 「${E.cardOf(e.id).n}」${E.josa(E.cardOf(e.id).n, '이', '가').slice(-1)} 생겼어요`, 'new', 6000) }, m.ev.length > 1 ? 7000 : 600)
     if (e.k === 'pair') setTimeout(() => { sfx('win'); spark(10); face = 'happy'; say(`짝꿍 코디 「${E.DUOS[e.id][0]}」! ${E.DUOS[e.id][2]}`, 'new long', 7000, 1) }, 500)
     if (e.k === 'secret') setTimeout(() => { sfx('win'); spark(16); face = 'happy'; say(E.SECRETS[e.id].t, 'new long', 10000, 1) }, 2500)
-    if (e.k === 'dia' && !hush()) say(`도감이 ${e.n}가지가 됐어요! 다이아 ${e.a}개를 받았어요`, 'new long', 6000, 1); if (e.k === 'choose') setTimeout(() => { spark(8); say(`${E.josa(e.name, '이', '가')} 우리 집에 왔어요!`, 'new', 5000, 1) }, 900)
+    if (e.k === 'bless') { spark(10); say(E.blessSaid(e), 'new long', 9000, 1) } if (e.k === 'dia' && !hush()) say(`도감이 ${e.n}가지가 됐어요! 다이아 ${e.a}개를 받았어요`, 'new long', 6000, 1); if (e.k === 'choose') setTimeout(() => { spark(8); say(`${E.josa(e.name, '이', '가')} 우리 집에 왔어요!`, 'new', 5000, 1) }, 900)
     if (e.k === 'luck') setTimeout(() => { spark(e.g > 2 ? 20 : e.g > 1 ? 12 : 5); if (!hush()) say(e.g > 2 ? `우와! ${E.josa(e.name, '이', '가')} 나왔어요!` : `${E.josa(e.name, '이에요', '예요')}!`, 'new', 5000, 1) }, e.g > 2 ? 5400 : 4200)
     if (e.k === 'swap') { reset(); shut(); close(); bub?.remove(); bub = null; brain = null; face = 'happy'; spark(e.w >= 0 ? 12 : 5); say(e.w >= 0 ? E.BACK[e.w] : '저 불렀어요?', 'new long', 9000, 1); if (e.w >= 0) for (let i = 0; i < 6; i++) setTimeout(() => fx('♥'), 300 + i * 260) }
     if (e.k === 'healed') setTimeout(() => { sfx('win'); spark(14); say(E.HEALED, 'new long', 9000) }, 6000)
