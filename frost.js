@@ -19,3 +19,8 @@ export function capRows(a, w, h) {
   return g.map(r => r.join(''))
 }
 export const TONE = { w: '#FFFFFF', s: '#DCE8F5', o: '#8496B8' }
+/** 펫이 굴리는 눈덩이(작은 것, 큰 것)와 다 세운 작은 눈사람. 글자는 art.js의 색 이름(o 테두리, w 흰색, S 그늘, k 눈, n 당근 코, r 목도리) */
+export const BALL = [['.oo.', 'owwo', 'owSo', '.oo.'], ['.oooo.', 'owwwwo', 'owwwwo', 'owwwSo', 'owwSSo', '.oooo.']]
+export const MINI = ['....ooo....', '...owwwo...', '..owwwwwo..', '..owkwkwo..', '..owwwnnno.', '...owwwo...', '..rrrrrrr..', '.owwwwrrwo.', 'owwwwkwrwwo', 'owwwwwwwwSo', 'owwwwkwwSSo', '.owwwwwSSo.', '..ooooooo..']
+/** 눈사람이 서 있는 시간(ms). 저장하지 않는다 */
+export const STAND = 15 * 60e3
