@@ -11,6 +11,7 @@ export const CLOTHES = {
   ...I('hand', [['posy', '꽃 한 송이', 30], ['lolly', '막대사탕', 50], ['mug', '따뜻한 커피', 70], ['novel', '읽던 책', 90], ['balloon', '풍선', 120], ['brolly', '우산', 160], ['cheer', '응원봉', 200], ['teddy', '곰인형', 280], ['wand', '별 요술봉', 400]]),
   ...I('skin', [['rosy', '발그레 볼', 20], ['freckle', '주근깨', 30], ['plaster', '반창고', 40], ['hearty', '하트 볼', 70], ['starry', '별 스티커', 90], ['tear', '눈물 한 방울', 60], ['stache', '콧수염', 150]]),
   ...Q('hat', 'tanuki', '둔갑 나뭇잎', 600), ...Q('acc', 'acornneck', '도토리 목걸이', 800), ...Q('hand', 'glim', '손등불', 900), ...Q('back', 'bindle', '떠돌이 보따리', 1300), ...Q('top', 'poncho', '떠돌이 망토', 1600),
+  comet: { s: 'hat', name: '별똥별 모자', ped: 12, y: 1 }, aurora: { s: 'hat', name: '오로라 왕관', ped: 15, y: 1 },
 }
 export const SLOTS = { hat: '모자', top: '옷', suit: '재주 옷', eye: '안경', acc: '목', back: '등', hand: '손', skin: '얼굴' }
 export const MOVED = { glasses: 'eye', shades: 'eye', cape: 'back', wings: 'back' } // 예전에는 모두 장신구였다
@@ -27,6 +28,7 @@ export function tone(c, dye, all) {
   const l = (a[0] * .3 + a[1] * .59 + a[2] * .11) / 255, k = l > .72 ? (l - .72) * 1.6 : l < .42 ? -(.42 - l) * 1.1 : 0; return out(d.map(v => k > 0 ? v + (255 - v) * k : v * (1 + k)))
 }
 export const HAT3 = {
+  comet: [['.......oo..', '..BB..oYYo.', '.BwwBoyYYyo', '..BBwByyyo.', '....BBooo..'], 4], aurora: [['.o...o...o.', 'oBo.oYo.opo', 'oBBoggGoppo', 'oBggGYpppno', '.ooooooooo.'], 4],
   tanuki: [['......oo...', '....ooGgo..', '...oggGgo..', '..oggGggo..', '..ogGgoo...', '...ooo.....'], 4],
   bloom: [['......p.p..', '.....ppypp.', '......ppp..'], 2], sproutpin: [['...gg.gg...', '..gGggGgg..', '....gGg....', '.....G.....'], 4], bucket: [['...ooooo...', '..obBbbbo..', '..obbbbbo..', '.obbbbbbbo.', 'obbbbbbbbbo', '.ooooooooo.'], 5],
   straw: [['...ooooo...', '..oyYyyyo..', '..orrrrro..', 'oyyyyyyyyyo', '.ooooooooo.'], 4], sleepcap: [['.......oo..', '....ooowwo.', '...obbbboo.', '..obBbbBbo.', '..obbbbbbo.', '.owwwwwwwwo', '..oooooooo.'], 5],
