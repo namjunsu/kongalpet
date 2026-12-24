@@ -368,7 +368,9 @@ function deedCard() {
   I.c.forEach((c, i) => { const k = document.createElement('button'); k.className = 'ans'; k.textContent = c[0]; k.onclick = () => { if (now() - born < 400) return; close(); api.cmd('deed', q.id, i) }; g.append(k) }); cards.append(h, p, g); if (q.id === 'steal') { const s = document.createElement('small'); s.textContent = '친구의 진짜 도토리는 줄지 않아요'; cards.append(s) } inside1()
 }
 // ── 선물 ──
-let gift; function giftAt(on) { gift?.remove(); gift = null; if (!on) return; gift = el('div', 'hit'); gift.id = 'gift'; gift.append(pic(props.gift)); at(gift, R(.1, .62) * innerWidth, 0); gift.onclick = () => { api.cmd('gift'); giftAt(0) } }
+/** 선물: 톡 떨어지고, 이 분 안에 안 누르면 깜빡이다가 사라진다. 놓쳐도 다음 선물이 또 온다 */
+let gift; const giftGone = () => { if (!gift) return; const e = gift; gift = null; e.classList.remove('hit', 'last'); e.onclick = null; e.removeAttribute('id'); e.firstChild.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateY(-14px) scale(.6)', opacity: 0 }], { duration: 500, easing: 'steps(8)', fill: 'forwards' }).onfinish = () => e.remove() }
+function giftAt(on) { if (!on) return giftGone(); gift?.remove(); gift = null; gift = el('div', 'hit'); gift.id = 'gift'; gift.append(pic(props.gift)); at(gift, R(.1, .62) * innerWidth, 0); if (S.giftOn > 110) gift.firstChild.animate([{ transform: `translateY(${-60 * z}px)` }, { transform: 'translateY(0) scale(1.1,.85)', offset: .6 }, { transform: 'translateY(-14px)', offset: .8 }, { transform: 'none' }], { duration: 700, easing: 'steps(16)' }); gift.onclick = () => { api.cmd('gift'); giftAt(0) } }
 
 // ── 마우스: 펫·카드 위에서만 잡고, 나머지는 뒤 창으로 흘려보낸다 ──
 let thr = true; const through = v => { if (v !== thr) { thr = v; api.cmd('through', v) } }
@@ -499,7 +501,7 @@ api.on(m => {
   if (S.out) { postAt(); bang.remove(); if (cards) close(); return }
   if (!here) { for (const e of m.ev) { if (e.k === 'gift') giftAt(1); if (e.k === 'giftoff') giftAt(0); if (e.k === 'wage') bagAt() } return }
   img.classList.toggle('weak', S.weak > 0 || mood() === 'scared'); const U = up(); if (U && !bang.isConnected) W.append(bang); bang.textContent = S.offer ? '!' : '?'; bang.ariaLabel = S.offer ? '새로 배울 것 고르기' : '펫 이야기 듣기'; bang.classList.toggle('later', !!U && later === JSON.stringify(U)); if (!U) { bang.remove(); if (cards) close() } else if (cards && faceUp !== JSON.stringify(U)) open()
-  if (first && S.giftOn && !SIDE) giftAt(1); if (!first) { verSay(m.dev?.v); upSay(m.dev?.up) }
+  if (gift) { if (!S.giftOn) giftGone(); else gift.classList.toggle('last', S.giftOn < 20) } if (first && S.giftOn && !SIDE) giftAt(1); if (!first) { verSay(m.dev?.v); upSay(m.dev?.up) }
   if (first && !S.away && m.ev.length === 0) { const d = nth(); if (d > 1) say(`${me()}반가워요!`, 'new', 4000) }
   if (SIDE) owe = 0; else if (S.egg || S.pouch < E.MINE.bring) { owe = 0; if (!S.pouch || S.egg) bagAt() } else if (!bag) owe = 1
   howAt()
@@ -516,7 +518,7 @@ api.on(m => {
     if (e.k === 'palnew') { spark(8); say(`${E.josa(e.name, '과', '와')} 친구가 됐어요!`, 'new', 6000, 1) } if (e.k === 'visitno') say(NO[e.why] ?? '지금은 갈 수 없어요', '', 3500); if (e.k === 'palcut') say(`${E.josa(e.name, '과', '와')} 친구 사이가 끝났어요`, '', 5000)
     if (e.k === 'wage') { bagAt(); owe = 0; spark(6); say(`도토리 ${e.a}개를 받았어요. 고마워!`, 'new', 3500, 1) } if (e.k === 'room') setTimeout(() => { spark(6); say(E.josa(e.name, '이', '가') + ' 생겼어요!', 'new') }, 300); if (e.k === 'chore' && e.a > 4) { spark(5); if (!hush()) say(`${me()}${e.a}개나 벌었어요? 멋져요`, 'new') }
     if (e.k === 'rt') { if (S.visit?.st !== 'on' && !held) { reset(); brain = cheer(e) } say(e.t + (e.a ? ` (도토리 ${e.a}개)` : ''), 'new', 5000, 1) }
-    if (e.k === 'want') setTimeout(() => { spark(5); say(e.all ? `부탁 다 들어줬어요! 도토리 ${e.a}개` : `부탁 들어줘서 고마워요! 도토리 ${e.a}개`, 'new', 4000) }, 900); if (e.k === 'badge') setTimeout(() => { spark(10); say(e.ids.length > 1 ? `배지 ${e.ids.length}개를 받았어요! 도토리 ${e.a}개` : `배지 「${E.BADGES[e.ids[0]].name}」! 도토리 ${e.a}개`, 'new', 5000) }, 3200); if (e.k === 'wear' || e.k === 'decor') spark(8)
+    if (e.k === 'want') setTimeout(() => { spark(5); say(e.all ? `부탁 다 들어줬어요! 도토리 ${e.a}개랑 다이아 ${E.LUCK.want}개` : `부탁 들어줘서 고마워요! 도토리 ${e.a}개`, 'new', 4000) }, 900); if (e.k === 'badge') setTimeout(() => { spark(10); say(e.ids.length > 1 ? `배지 ${e.ids.length}개를 받았어요! 도토리 ${e.a}개` : `배지 「${E.BADGES[e.ids[0]].name}」! 도토리 ${e.a}개`, 'new', 5000) }, 3200); if (e.k === 'wear' || e.k === 'decor') spark(8)
     if (e.k === 'focusOn') { reset(); say(e.name ? `${e.name}네랑 같이 집중해요. ${e.min}분!` : `${e.min}분 동안 같이 집중해요`, 'new', 3500, 1) } if (e.k === 'focus') { reset(); face = 'happy'; spark(8); say(`${me()}집중 끝! 조금 쉬어요${e.a ? ` 도토리 ${e.a}개` : ''}`, 'new', 9000, 1) }
     if (e.k === 'duo') setTimeout(() => { spark(8); say(`${e.name}네도 끝까지 같이 했어요!${e.a ? ` 도토리 ${e.a}개 더` : ''}`, 'new', 7000, 1) }, 5000)
     if (e.k === 'cook') { if (S.visit?.st !== 'on' && !S.hide && !S.focus) { reset(); brain = served(e) } else say(`${E.josa(E.FINDS[e.id][0], '이', '가')} 됐어요`, 'new') }
@@ -530,6 +532,7 @@ api.on(m => {
     if (e.k === 'card') setTimeout(() => { sfx('win'); spark(8); face = 'happy'; if (!hush()) say(e.n > 1 ? `우리 카드가 ${e.n}장 생겼어요! 「도감」에서 봐요` : `찰칵! 카드 「${E.cardOf(e.id).n}」${E.josa(E.cardOf(e.id).n, '이', '가').slice(-1)} 생겼어요`, 'new', 6000) }, m.ev.length > 1 ? 7000 : 600)
     if (e.k === 'pair') setTimeout(() => { sfx('win'); spark(10); face = 'happy'; say(`짝꿍 코디 「${E.DUOS[e.id][0]}」! ${E.DUOS[e.id][2]}`, 'new long', 7000, 1) }, 500)
     if (e.k === 'secret') setTimeout(() => { sfx('win'); spark(16); face = 'happy'; say(E.SECRETS[e.id].t, 'new long', 10000, 1) }, 2500)
+    if (e.k === 'dia' && !hush()) say(`도감이 ${e.n}가지가 됐어요! 다이아 ${e.a}개를 받았어요`, 'new long', 6000, 1); if (e.k === 'choose') setTimeout(() => { spark(8); say(`${E.josa(e.name, '이', '가')} 우리 집에 왔어요!`, 'new', 5000, 1) }, 900)
     if (e.k === 'luck') setTimeout(() => { spark(e.g > 2 ? 20 : e.g > 1 ? 12 : 5); if (!hush()) say(e.g > 2 ? `우와! ${E.josa(e.name, '이', '가')} 나왔어요!` : `${E.josa(e.name, '이에요', '예요')}!`, 'new', 5000, 1) }, e.g > 2 ? 5400 : 4200)
     if (e.k === 'swap') { reset(); shut(); close(); bub?.remove(); bub = null; brain = null; face = 'happy'; spark(e.w >= 0 ? 12 : 5); say(e.w >= 0 ? E.BACK[e.w] : '저 불렀어요?', 'new long', 9000, 1); if (e.w >= 0) for (let i = 0; i < 6; i++) setTimeout(() => fx('♥'), 300 + i * 260) }
     if (e.k === 'healed') setTimeout(() => { sfx('win'); spark(14); say(E.HEALED, 'new long', 9000) }, 6000)

@@ -1,11 +1,14 @@
 // 뽑기와 비밀. 다이아는 같이 지내면 모이고 팔지 않는다. 같은 것은 두 번 나오지 않고, 확률은 화면에 다 적는다.
-export const LUCK = { cost: 3, day: 1, week: 3, start: 6, sure: 10 } // sure: 이만큼 뽑는 동안 안 나왔으면 다음은 반드시 「뽑기에만」
+export const LUCK = { cost: 3, day: 1, week: 3, start: 6, sure: 10, pick: [4, 6, 10, 15], book: [10, 25, 50, 75, 100, 150], bonus: 2, want: 1 } // pick: 진열장에서 골라 데려올 때 값, book: 도감이 이만큼 찰 때마다 bonus개, want: 오늘의 부탁을 다 들어줬을 때, sure: 이만큼 뽑는 동안 안 나왔으면 다음은 반드시 「뽑기에만」
 export const GRADE = [['흔한 것', 55], ['예쁜 것', 30], ['귀한 것', 10], ['뽑기에만', 5]]
 /** 뽑기에서만 나오는 모자 */
 export const WEAR3 = { berryhat: { s: 'hat', name: '딸기 모자', g: 1 }, mushhat: { s: 'hat', name: '버섯 모자', g: 1 }, froghat: { s: 'hat', name: '개구리 모자', g: 1 }, planet: { s: 'hat', name: '행성 모자', g: 1 }, shellhat: { s: 'hat', name: '알껍데기', g: 1 }, breadhat: { s: 'hat', name: '식빵 모자', g: 1 }, ghosthat: { s: 'hat', name: '꼬마 유령', x: 1 }, borihat: { s: 'hat', name: '보리의 빨간 천', x: 1 }, threehat: { s: 'hat', name: '세 갈래 꽃', x: 1 } }
 /** 아직 없는 것들: [종류, id, 등급] */
 export function pool(s, DECOR, WEAR, ROOM) { const L = [], g = c => c < 300 ? 0 : c < 900 ? 1 : 2; for (const k in DECOR) if (DECOR[k].c && !s.decor.includes(k)) L.push(['decor', k, g(DECOR[k].c)]); for (const k in WEAR) if (!s.wear.includes(k) && (WEAR[k].c || WEAR[k].g)) L.push(['wear', k, WEAR[k].g ? 3 : g(WEAR[k].c)]); for (const p in ROOM) for (const id in ROOM[p]) if (Array.isArray(ROOM[p][id]) && ROOM[p][id][1] && !s.own.includes(p + '.' + id)) L.push(['room', p + '.' + id, g(ROOM[p][id][1])]); return L }
 /** 등급을 먼저 정하고 그 안에서 하나. 다 모은 등급은 남은 등급끼리 나눈다 */
+/** 오늘의 진열장 셋. 날마다 바뀌고, 하나는 뽑기에만 있는 것 */
+const mix = t => { let a = 2166136261; for (const c of t) a = Math.imul(a ^ c.charCodeAt(0), 16777619); a = Math.imul(a ^ a >>> 15, 2246822507); return (a ^ a >>> 13) >>> 0 }
+export function shelf(L, key) { const S = L.map(q => [q, mix(key + q[1])]).sort((a, b) => a[1] - b[1]).map(q => q[0]), out = []; for (const f of [q => q[2] < 2, q => q[2] === 2, q => q[2] === 3]) { const q = S.find(q => f(q) && !out.includes(q)); if (q) out.push(q) } for (const q of S) if (out.length < 3 && !out.includes(q)) out.push(q); return out.map(q => [...q, LUCK.pick[q[2]]]) }
 export const odds = L => { const has = GRADE.map(([, w], i) => L.some(q => q[2] === i) ? w : 0), t = has.reduce((a, b) => a + b, 0); return has.map(w => t ? w / t * 100 : 0) }
 export function draw(L, miss, rnd) { let g = 3; if (!(miss >= LUCK.sure && L.some(q => q[2] === 3))) { let r = rnd() * 100; const o = odds(L); g = o.findIndex(w => (r -= w) < 0); if (g < 0) g = L.at(-1)[2] } const l = L.filter(q => q[2] === g); return l[rnd() * l.length | 0] }
 /** 숨은 직업. 재주 옷으로 갈아입는다 */

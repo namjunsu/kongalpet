@@ -1,0 +1,5 @@
+@font-face{font-family:Galmuri;src:url(galmuri.woff2)}
+body.win{margin:0;height:100vh;overflow:hidden;background:transparent;display:grid;place-items:center;user-select:none;cursor:pointer}
+#sp{position:relative;width:260px;height:240px;background:#FBE8CB;color:#3a2230;font-family:Galmuri,sans-serif;box-shadow:0 -4px 0 #3a2230,0 4px 0 #3a2230,-4px 0 0 #3a2230,4px 0 0 #3a2230;overflow:hidden;display:grid;justify-items:center;align-content:end;padding-bottom:20px;transition:opacity .18s steps(4)}
+#sp.off{opacity:0}#sp .bn{image-rendering:pixelated;width:88px;height:96px;object-fit:contain;object-position:50% 100%;transform-origin:50% 100%;z-index:1}#sp .sh{position:absolute;bottom:88px;width:70px;height:6px;background:#e3c79e}#sp .logo{font-weight:400;font-size:26px;margin-top:14px;line-height:30px}#sp .hi{font-size:14px;height:20px;line-height:20px;color:#7a4a34;opacity:0}#sp.on .hi{opacity:1}
+#sp.full{position:fixed;inset:0;width:auto;height:auto;z-index:20;box-shadow:none;align-content:center;padding:0 0 6vh}#sp.full .sh{position:static;grid-row:2;margin-top:-5px}#sp.full .bn{grid-row:1;width:120px;height:130px}
