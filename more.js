@@ -1,7 +1,7 @@
 // 오래 즐길 거리: 옷장, 소품, 계절 물건, 오늘의 부탁, 배지, 설정값. 글과 숫자만 있다.
 /** 설정마다 고를 수 있는 값. 첫 값이 아니라 DEF가 처음 값이다 */
-export const OPTS = { talk: [0, 1, 2], size: [2, 3, 4, 5, 6], full: [0, 1], key: [0, 1], act: [0, 1, 2], area: [0, 1, 2, 3, 4, 5], from: [0, 10, 20, 30, 40, 50, 60, 70, 80], to: [20, 30, 40, 50, 60, 70, 80, 90, 100], pro: [0, 1], scr: [0, 1, 2, 3, 9], dim: [0, 1, 2], fx: [0, 1], fest: [0, 1], red: [0, 1], offd: [...Array(128).keys()], rest: [0, 30, 60, 90], deco: [0, 1], theme: [0, 1, 2, 3, 4, 5], work: [0, 8, 9, 10], pc: [0, 1], duty: [0, 1], pal: [0, 1, 2], snd: [0, 1], city: [-1, ...Array(18).keys()] }
-export const DEF = { talk: 1, size: 4, full: 1, key: 1, act: 1, area: 0, from: 0, to: 100, pro: 0, scr: 0, dim: 0, fx: 1, fest: 1, red: 0, offd: 65, rest: 60, deco: 1, theme: 0, work: 0, pc: 1, duty: 1, pal: 2, snd: 0, city: 0 }
+export const OPTS = { talk: [0, 1, 2], size: [2, 3, 4, 5, 6], full: [0, 1], key: [0, 1], act: [0, 1, 2], area: [0, 1, 2, 3, 4, 5], from: [0, 10, 20, 30, 40, 50, 60, 70, 80], to: [20, 30, 40, 50, 60, 70, 80, 90, 100], pro: [0, 1], low: [0, 1, 2], scr: [0, 1, 2, 3, 9], dim: [0, 1, 2], fx: [0, 1], fest: [0, 1], red: [0, 1], offd: [...Array(128).keys()], rest: [0, 30, 60, 90], deco: [0, 1], theme: [0, 1, 2, 3, 4, 5], work: [0, 8, 9, 10], pc: [0, 1], duty: [0, 1], pal: [0, 1, 2], snd: [0, 1], city: [-1, ...Array(18).keys()] }
+export const DEF = { talk: 1, size: 4, full: 1, key: 1, act: 1, area: 0, from: 0, to: 100, pro: 0, low: 0, scr: 0, dim: 0, fx: 1, fest: 1, red: 0, offd: 65, rest: 60, deco: 1, theme: 0, work: 0, pc: 1, duty: 1, pal: 2, snd: 0, city: 0 }
 /** 일하는 시간인가. 시작 시각부터 아홉 시간, 점심 한 시간은 뺀다 */
 export const atWork = (o, t) => { const d = new Date(t), h = d.getHours(); return !!o.work && !rest(t, o) && h >= o.work && h < o.work + 9 && h !== 12 }
 // 옷장. c가 없으면 배지로만 얻는다
