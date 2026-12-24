@@ -10,7 +10,7 @@ import { DISHES } from './kitchen.js'
 export const canGive = (s, p, g) => typeof g === 'string' && !Object.hasOwn(KEEPS, g) && (!newer(g) || p?.g >= 2) && (Object.hasOwn(PRICE, g) ? s.acorn >= PRICE[g] && !s.today.deco : s.finds[g] > 1)
 const pay = (s, p, g) => { if (!canGive(s, p, g)) return null; if (Object.hasOwn(PRICE, g)) { s.acorn -= PRICE[g]; s.today.deco = 1 } else s.finds[g]--; return g }
 /** 선물을 받는다. 처음이면 참 */
-const take = (s, p, g) => { if (!g) return false; if (Object.hasOwn(PRICE, g)) { const k = g.slice(2); if (s.decor.includes(k)) { s.acorn += SAME; return false } s.decor.push(k); s.stow.push(k); return true } if (Object.hasOwn(DISHES, g)) s.today.by = { ...s.today.by, [g]: p.name }; return gain(s, g) }
+const take = (s, p, g) => { if (!g) return false; if (Object.hasOwn(PRICE, g)) { const k = g.slice(2); if (s.decor.includes(k)) { if ((s.today.same ?? 0) < 3) { s.today.same = (s.today.same ?? 0) + 1; s.acorn += SAME } return false } /* 하루 세 번까지: 끝없이 보내 도토리를 만들지 못하게 */ s.decor.push(k); s.stow.push(k); return true } if (Object.hasOwn(DISHES, g)) s.today.by = { ...s.today.by, [g]: p.name }; return gain(s, g) }
 const text = t => String(t ?? '').replace(/[\u0000-\u001f\u007f\u200b-\u200f\u2028-\u202e\u2066-\u2069]/g, ' ').trim().slice(0, TEXT)
 export const online = (p, now) => p.seen > 0 && now - p.seen < WARM && p.seen <= now + 6e4
 const pal = (s, id) => s.pals.find(p => p.id === id)

@@ -8,10 +8,10 @@ export function rollRare(album, rnd) { const l = album.filter(a => a.egg).slice(
 export const FEEL = {
   joy: ['신났어요', '같이 있어서 기분이 최고예요', '♥'], calm: ['편안해요', '느긋하게 하루를 보내고 있어요', '♪'], bored: ['심심해요', '공을 던져 주거나 쓰다듬어 주면 좋아해요', '…'],
   scared: ['무서워해요', '세게 던져져서 놀랐어요. 천천히 여러 번 쓰다듬어 주세요', '…'],
-  miss: ['보고 싶었어요', '오래 못 봐서 내내 기다렸어요. 한 번 안아 주세요', '!'], sulk: ['삐졌어요', '너무 많이 들었다 놨어요. 쓰다듬어 주면 풀려요', '흥'],
+  miss: ['반가워요', '바빴죠? 저는 잘 지내고 있었어요. 한 번 안아 주세요', '!'], sulk: ['삐졌어요', '너무 많이 들었다 놨어요. 쓰다듬어 주면 풀려요', '흥'],
 }
 /** 지금 기분. 못 만난 시간과 놀아 준 정도에서 나온다 */
-export const feel = (s, now) => (s.fear ?? 0) >= FEAR ? 'scared' : s.sulk > now ? 'sulk' : now - s.care > 12 * 36e5 ? 'miss' : s.mood >= 75 ? 'joy' : s.mood < 35 ? 'bored' : 'calm'
+export const feel = (s, now) => (s.fear ?? 0) >= FEAR ? 'scared' : s.sulk > now ? 'sulk' : now - s.care > 72 * 36e5 ? 'miss' : s.mood >= 75 ? 'joy' : s.mood < 35 ? 'bored' : 'calm'
 const UP = { feed: 15, gift: 6, did: 8, look: 4, buy: 6, stroke: 6 }
 /** 놀아 준 일을 마음에 새긴다 */
 export function care(s, n, a, now) {

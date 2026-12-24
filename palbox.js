@@ -11,7 +11,7 @@ export function palbox(get, changed, lines, to, ask = globalThis.fetch) {
     const at = new Map(); for (const [p, c] of L) { at.set(await name(c.topic, s.uid), [p.id, c, s.uid]); if (p.mine && !p.who) at.set(await name(c.topic, 'host'), [p.id, c, 'host']) } if (!at.size) return
     const R = await call('mail_get', { p_boxes: [...at.keys()] }), done = new Map(); if (!Array.isArray(R)) return
     for (const r of R) { const a = at.get(r.box); if (!a) continue; const m = await unseal(a[1].key, r.body, 'box:' + a[2]), p = here(s, a[0]); if (!p) return; done.set(r.box, [...done.get(r.box) ?? [], r.id]); if (!m) continue
-      changed(E.unbox(get(), p, m, Date.now()).ev) }
+      let ev = []; try { ev = E.unbox(get(), p, m, Date.now()).ev } catch (e) { console.error('이상한 쪽지', e.message) } if (changed(ev) === false) throw Error('저장 못 함') } // 저장하지 못했으면 서버 것을 남겨 두고 다음에 다시. 같은 쪽지는 두 번 받지 않는다
     for (const [b, l] of done) await call('mail_del', { p_box: b, p_ids: l }) // 저장한 다음에 지운다
   }
   /** 신고 보내기. 받았다는 답이 와야 지운다. 같은 번호는 서버가 한 번만 적는다 */

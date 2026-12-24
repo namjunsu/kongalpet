@@ -4,7 +4,7 @@ export const RELAY = { url: 'wss://ucfdkkcwsemgnhxldsex.supabase.co/realtime/v1/
 export function open(to, topic, side, on, state = () => {}, WS = globalThis.WebSocket) {
   const name = 'realtime:kongal-' + topic, hear = side === 'f' ? 'f' : side === 'h' ? 'q' : 'a', tell = side === 'f' ? 'f' : side === 'h' ? 'a' : 'q'; let ws = null, up = false, off = false, ref = 1, wait = 1000, again, beat, late
   const put = (event, payload, topic = name) => { try { ws.send(JSON.stringify({ topic, event, payload, ref: String(++ref), join_ref: '1' })) } catch { down(ws) } }
-  function down(w) { if (w !== ws || !w) return; ws = null; clearInterval(beat); clearTimeout(late); try { w.close() } catch { /* 이미 닫힘 */ } if (up) { up = false; state(false) } if (!off) { clearTimeout(again); again = setTimeout(go, wait); wait = Math.min(wait * 2, 30000) } }
+  function down(w) { if (w !== ws || !w) return; ws = null; clearInterval(beat); clearTimeout(late); try { w.close() } catch { /* 이미 닫힘 */ } if (up) { up = false; state(false) } if (!off) { clearTimeout(again); again = setTimeout(go, wait * (.7 + Math.random() * .6)); wait = Math.min(wait * 2, 30000) } }
   function go() {
     clearTimeout(again); if (off || ws || !to.url) return; let w; try { w = ws = new WS(`${to.url}?apikey=${encodeURIComponent(to.key)}&vsn=1.0.0`) } catch { ws = null; again = setTimeout(go, 30000); return } late = setTimeout(() => down(w), 10000)
     w.onopen = () => { if (w === ws) put('phx_join', { config: { broadcast: { ack: false, self: false }, presence: { enabled: false }, private: false } }) }; w.onclose = w.onerror = () => down(w)

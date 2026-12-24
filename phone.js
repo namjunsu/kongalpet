@@ -1,4 +1,4 @@
-import * as E from './engine.js'; import { act, VER } from './host.js'; import { goodSecret, makeKey, readCode, seal, unseal } from './link.js'; import { asker, RELAY } from './relay.js'; import { finds } from './art.js'; import { sky as skyOf } from './weather.js'; import { palnet } from './palnet.js'; import { looks } from './look.js'; import { cloudy, falling, hourKind, sky } from './sky.js'
+import * as E from './engine.js'; import { act, VER } from './host.js'; import { goodSecret, makeKey, readCode, seal, unseal } from './link.js'; import { asker, RELAY } from './relay.js'; import { farTake } from './far.js'; import { finds } from './art.js'; import { sky as skyOf } from './weather.js'; import { palnet } from './palnet.js'; import { looks } from './look.js'; import { cloudy, falling, hourKind, sky } from './sky.js'
 const $ = s => document.querySelector(s), KEY = 'kongal:phone', get = k => { try { return JSON.parse(localStorage.getItem(k)) } catch { return null } }, esc = t => String(t).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`)
 // mode: none 펫 없음 · own 폰에 있음(trip이 있으면 PC에서 놀러 옴) · visit PC에 있음
 const PF = window.Capacitor?.Plugins?.Preferences, deep = async () => { try { return JSON.parse((await PF.get({ key: KEY })).value) } catch { return null } }
@@ -9,8 +9,8 @@ P.old = [P.old ?? []].flat(); if (P.link && !goodSecret(P.link.secret)) P.bad = 
 /** 다른 탭이 더 새로운 기록을 남겼으면 덮어쓰지 않고 다시 읽는다. 둘 다 펴 둔 때는 하나만 쓰게 알려 준다 */
 let lost = 0; const theirs = () => !PF && (get(KEY)?.t ?? 0) > P.t
 function stale() { if (lost) return; lost = 1; let n = 0; try { n = +sessionStorage.again || 0; sessionStorage.again = Date.now() } catch { /* 없어도 된다 */ } if (Date.now() - n > 3e4) return location.reload(); const e = document.createElement('div'), b = document.createElement('button'); e.id = 'twice'; e.innerHTML = '<p>콩알펫이 다른 창에서도 열려 있어요.<br>펫은 한 창에서만 만나요</p>'; b.textContent = '여기서 만나기'; b.onclick = () => location.reload(); e.append(b); document.body.append(e) }
-const save = () => { if (lost || theirs()) { stale(); return false } P.t = Math.max(P.t + 1, Date.now()); PF?.set({ key: KEY, value: JSON.stringify(P) }).catch(() => {}); try { const o = localStorage.getItem(KEY); if (o) localStorage.setItem(KEY + ':bak', o); localStorage.setItem(KEY, JSON.stringify(P)); return true } catch { return false } }
-const now = () => Date.now(), uid = () => crypto.randomUUID(), online = () => now() - ok < 25000
+const save = () => { if (lost || theirs()) { stale(); return false } P.t = Math.max(P.t + 1, Date.now()); PF?.set({ key: KEY, value: JSON.stringify(P) }).catch(() => {}); try { const o = localStorage.getItem(KEY); if (o) localStorage.setItem(KEY + ':bak', o); localStorage.setItem(KEY, JSON.stringify(P)); nosave = 0; return true } catch { nosave++; return !!PF } }; let nosave = 0, told = 0 // 앱은 다른 곳(Preferences)에도 저장한다
+const now = () => Date.now(), uid = () => crypto.randomUUID(), online = () => now() - ok < (lostNet ? 25000 : 50000); let lostNet = 0, touched = Date.now(); addEventListener('focus', () => { touched = Date.now() })
 
 // ── 안쪽 화면(PC와 같은 것)과 말하기 ──
 const L = new Set(); const emit = m => { for (const f of L) try { f(m) } catch (e) { console.error(e) } }
@@ -35,13 +35,13 @@ let WX = null
 const push = (ev = []) => { if (P.S && !stage) { pend.push(...ev); ev = [] } const S = P.S; emit({ s: S && { ...S, hide: 0, tips: mine() ? S.tips : { ...S.tips, how: 9 }, title: E.title(S), combo: E.combo(S), grown: P.mode === 'own' && E.grown(S), leave: P.mode === 'own' && E.canLeave(S), out: null, link: { on: 0 }, wx: WX?.now() ?? null }, dev: { roam: Roam ? P.roam ?? 0 : null, asked: P.asked ?? 0 }, ev, cur, idle: 0 }); head(); outfit() }
 window.bridge = () => ({ phone: true, on: f => L.add(f), hello: () => push(), cmd: (n, ...a) => cmd(n, a) })
 const SOFT = ['stroke', 'feed', 'did'], HARD = ['openall', 'help', 'boo', 'bop', 'ease', 'eased', 'cook', 'treat', 'rt', 'rtset', 'rtdel', 'pick', 'deed', 'fetch', 'luck', 'buy', 'gift', 'look', 'sets', 'puton', 'call', 'rename', 'stow', 'focus', 'wage', 'chore', 'room', 'snack', 'how', 'palnew', 'paladd', 'palcut', 'visit', 'write', 'pat', 'mailseen', 'palban', 'palfree', 'palmute', 'maildel', 'palrep', 'pageseen', 'cardseen']
-function cmd(n, a) {
+function cmd(n, a) { touched = now()
   if (P.sent && [...SOFT, ...HARD, 'next'].includes(n)) return moving ? undefined : waitWin()
   if (n === 'open' && a[0] === 'diary') { emit({ tab: 'diary' }); return push() } if (n === 'share') return void Roam?.share({ b: a[0] ?? undefined, t: a[1] }).catch(() => win(h2('보내지 못했어요') + p('잠시 뒤에 다시 해 주세요.'), [['알겠어요', shut, 'main']])); if (n === 'pageseen' && P.S && P.mode === 'visit') { P.S.page = 0; if (!online()) return push() }
   if (n === 'link') return linkWin(); if (n === 'roam') return void roam(a[0]); if (n === 'start' && P.mode === 'none') { P.S = E.first(a[0], a[1], now()); P.mode = 'own'; P.trip = null; save(); layout(); return push([{ k: 'born' }]) } if (!P.S) return
   if (P.mode === 'own') { if (n === 'next') { const s = E.graduate(P.S, a[0], a[1], now(), Math.random, a[2] ? 1 : 0); if (!s) return; const o = P.S, old = { pet: o.pet, name: o.name, jobs: o.jobs, combo: E.combo(o), look: o.look }; P.S = s; save(); return push([{ k: 'born', old }]) } const ev = act(P.S, n, a, now()); save(); return push(ev) }
   if (n === 'opt') { act(P.S, n, a, now()); return push() } if (SOFT.includes(n)) { const ev = act(P.S, n, a, now()); if (!ev.length) return; P.q.push({ id: uid(), c: n, a, pid: P.S.pid }); P.q = P.q.slice(-60); save(); push(ev); return void look() }
-  if (HARD.includes(n)) { if (!online()) return win(h2('지금은 멀리 있어요') + p(`${E.josa(P.S.name, '이', '가')} PC에 있어서, PC가 켜져 있을 때만 할 수 있어요. 쓰다듬기와 간식은 지금도 전해 줄게요.`), [['알겠어요', shut, 'main']]); P.q.push({ id: uid(), c: n, a, pid: P.S.pid, for: n === 'pick' ? JSON.stringify(P.S.offer) : undefined }); save(); look() }
+  if (HARD.includes(n)) { if (!online()) return win(h2('지금은 멀리 있어요') + p(`${E.josa(P.S.name, '이', '가')} PC에 있어서, PC가 켜져 있을 때만 할 수 있어요. 「폰으로 데려가기」를 누르면 여기서 할 수 있어요. 쓰다듬기와 간식은 지금도 전해 줄게요.`), [['알겠어요', shut, 'main']]); P.q.push({ id: uid(), c: n, a, pid: P.S.pid, for: n === 'pick' ? JSON.stringify(P.S.offer) : undefined }); save(); look() }
 }
 
 // ── 초대 링크로 들어왔을 때: 펫이 있고 처음 안내가 끝나면 물어본다 ──
@@ -54,12 +54,12 @@ function greet() {
 addEventListener('hashchange', invited)
 // ── 친구와 말하기: 펫이 폰에 살 때만 ──
 WX = skyOf(async u => { const c = new AbortController(), k = setTimeout(() => c.abort(), 9000); try { const r = await fetch(u, { credentials: 'omit', referrerPolicy: 'no-referrer', signal: c.signal }); if (!r.ok) throw Error(r.status); return await r.json() } finally { clearTimeout(k) } }, () => push()); setInterval(() => { if (!document.hidden && P.S && mine()) WX.step(P.S.opt.city) }, 5000)
-const F = palnet(() => P.mode === 'own' && !P.sent && !moving && !document.hidden ? P.S : null, ev => { save(); push(ev) }); setInterval(() => { if (!document.hidden) F.step() }, 1000); setInterval(() => F.reset(), 6e4)
+const F = palnet(() => P.mode === 'own' && !P.sent && !moving && !document.hidden && !lost ? P.S : null, ev => { const ok = save(); push(ev); return ok }); setInterval(() => { if (!document.hidden) F.step() }, 1000); setInterval(() => F.reset(), 6e4)
 // ── PC와 말하기 ──
 async function ask(m, again = 1) {
   if (!P.link) return { err: 'off' }; const sec = P.link.secret; if (key?.sec !== sec) { const k = { ...await makeKey(sec), sec }; if (P.link?.secret !== sec) return { err: 'off' }; key = k } if (line2?.topic !== key.topic) { line2?.stop(); line2 = asker(RELAY, key.topic) } const K = key.key; P.n = Math.max(P.n + 1, now()); const n = P.n, body = await seal(K, { n, v: VER, ...m }, 'p')
   const t = await line2.ask(body); if (!t) return { err: 'net' }
-  const r = await unseal(K, t, 'h'); if (!r) return { err: 'key' }; if (r.err === 'old' && again) { P.n = r.last; return ask(m, 0) } if (r.n !== n) return { err: 'net' }; if (r.v !== VER && !(r.v > VER && r.min <= VER)) return { err: r.v > VER ? 'self' : 'what' }; ok = now(); return r
+  const r = await unseal(K, t, 'h'); if (!r) return { err: 'key' }; if (r.err === 'old' && again) { P.n = r.last; return ask(m, 0) } if (r.n !== n) return { err: 'net' }; if (r.v !== VER && !(r.v > VER && r.min <= VER)) return { err: r.v > VER ? 'self' : 'what' }; ok = now(); lostNet = 0; return r
 }
 /** 폰에 잠재워 둔다. 같은 펫의 더 어린 모습이 있으면 그것과 바꾼다 */
 const asleep = s => { P.old = [...P.old.filter(o => !(E.pidOf(o) === s.pid && (o.secs ?? 0) <= s.secs && (o.petted ?? 0) <= s.petted)), s] }
@@ -72,17 +72,18 @@ async function look() {
   try { await turn(look1) } finally { busy = false }
 }
 async function look1() {
-    const ops = P.mode === 'visit' && !P.want ? [...P.q] : [], r = await ask({ k: 'look', ops, trip: P.trip ?? undefined }); if (r.err) { if (r.err === 'key' && !P.bad) { P.bad = 1; save() } return head() } P.bad = 0
+    const ops = P.mode === 'visit' && !P.want ? [...P.q] : [], r = await ask({ k: 'look', ops, trip: P.trip ?? undefined, want: P.want ?? undefined }); if (r.err) { lostNet = 1; if (r.err === 'key' && !P.bad) { P.bad = 1; save() } return head() } P.bad = 0
     if (P.want) { if (r.out === P.want) return await take(1); P.want = null; save() } // PC가 정말 내줬을 때만 이어서 데려온다
     if (P.trip && P.sent && r.out === P.trip && !moving) { P.sent = 0; P.S.last = now(); save(); if (waiting) { waiting = 0; shut() } push() }
     if (P.mode === 'own' && P.trip && r.fin) { const more = !arrived(P.S, r.S); if (more) asleep(P.S); P.sent = 0; P.mode = 'visit'; P.trip = null; if (r.S) fromPC(r.S); save(); win(h2(`${E.josa(P.S.name, '은', '는')} PC로 돌아갔어요`) + p(more ? 'PC에서 되찾았어요. 폰에서 지내던 모습은 버리지 않고 폰에 잠재워 뒀어요. 잇기를 끊으면 다시 나와요.' : '방금 PC에 잘 도착했어요.'), [['알겠어요', shut, 'main']]); return push() }
     if (P.mode === 'visit') { if (r.S) { P.q = P.q.filter(o => !ops.some(x => x.id === o.id)); fromPC(r.S) } save(); push((r.ev ?? []).filter(e => !['heart', 'eat', 'full', 'bond'].includes(e.k))) }
 }
-const WHY = { net: 'PC가 대답하지 않아요. PC의 콩알펫이 켜져 있는지, 폰이 인터넷에 연결되어 있는지 봐 주세요.', key: '잇기 글자가 바뀌었어요. PC 설정에 보이는 글자를 다시 넣어 주세요.', busy: '다른 폰에 놀러 가 있어요.', none: 'PC에 아직 펫이 없어요.', save: 'PC에 저장하지 못했어요. 펫은 그대로 있어요.', what: 'PC의 콩알펫을 먼저 업데이트해 주세요. 펫은 그대로 있어요.', self: '폰의 콩알펫을 먼저 업데이트해 주세요. 펫은 그대로 있어요.' }
+const WHY = { soon: 'PC가 방금까지 켜져 있었어요. 10분쯤 뒤에 다시 눌러 주세요. 펫은 그대로 있어요.', empty: 'PC가 대답하지 않고, 맡겨 둔 펫도 아직 없어요. PC의 콩알펫을 켜고 다시 눌러 주세요. PC 콩알펫이 예전 것이면 업데이트해 주세요.', net: 'PC가 대답하지 않아요. PC의 콩알펫이 켜져 있는지, 폰이 인터넷에 연결되어 있는지 봐 주세요.', key: '잇기 글자가 바뀌었어요. PC 설정에 보이는 글자를 다시 넣어 주세요.', busy: '다른 폰에 놀러 가 있어요.', none: 'PC에 아직 펫이 없어요.', save: 'PC에 저장하지 못했어요. 펫은 그대로 있어요.', what: 'PC의 콩알펫을 먼저 업데이트해 주세요. 펫은 그대로 있어요.', self: '폰의 콩알펫을 먼저 업데이트해 주세요. 펫은 그대로 있어요.' }
 async function take(quiet) {
   if (P.mode !== 'visit') return
-  P.want ??= uid(); if (!save()) { P.want = null; return oops('save') } const r = await ask({ k: 'take', id: P.want, ops: P.q })
-  if (r.ok && fromPC(r.S)) { P.trip = P.want; P.want = null; P.mode = 'own'; P.q = []; P.S.last = now(); P.S.hide = 0; save(); push([{ k: 'born', again: 1 }]) } else { if (r.err !== 'net') P.want = null; save(); head(); if (!quiet) oops(r.err) }
+  P.want ??= uid(); if (!save()) { P.want = null; return oops('save') } let r = await ask({ k: 'take', id: P.want, ops: P.q }), far = ''
+  if (r.err === 'net' && key && P.link) { const f = await farTake(key, P.want, P.q, Math.max(P.n + 1, now()), RELAY); if (f.ok) { P.n = f.n; r = f } else far = f.err } // PC가 꺼져 있으면 맡겨 둔 펫을 데려온다
+  if (r.ok && fromPC(r.S)) { P.trip = P.want; P.want = null; P.mode = 'own'; P.q = []; P.S.last = now(); P.S.hide = 0; save(); push([{ k: 'born', again: 1 }]) } else { if (r.err !== 'net') P.want = null; save(); head(); if (!quiet) oops(far || r.err) }
 }
 async function back() {
   if (!P.trip) return; const q = await ask({ k: 'look', ops: [], trip: P.trip }); if (q.err) return oops(q.err)
@@ -103,7 +104,7 @@ function linkWin(msg = '') {
   if (P.link) return win(h2('PC와 이어져 있어요') + p(online() ? '지금 PC와 이야기하고 있어요.' : 'PC가 꺼져 있거나 인터넷이 끊겼어요.'), [['글자 다시 넣기', () => codeWin(), 'main'], ...([['잇기 끊기', () => { if (moving) return; P.link = null; key = null; P.q = []; P.want = null; if (P.mode === 'visit') { P.S = P.old.length ? wakeOld() : null; P.mode = P.S ? 'own' : 'none' } P.bad = 0; save(); shut(); layout(); push() }]]), ['닫기', shut]]); codeWin(msg)
 }
 function codeWin(msg = '') {
-  const w = win(h2('PC와 잇기') + p('PC 콩알펫의 첫 화면에서 「폰에 있는 펫 데려오기」를 누르거나, 펫이 이미 있으면 「설정 → 이름과 잇기」에서 「폰과 잇기」를 켜요. 거기 나온 글자 열두 개를 넣어요.') + (window.WEB ? p('PC에 콩알펫이 없으면 PC에서 이 주소를 열어요. ' + location.host) : '') + '<input maxlength="14" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="잇기 글자" placeholder="ABCD-EFGH-JKLM">' + p(msg, 'err'), [['잇기', go, 'main'], ...(P.mode === 'own' && !P.trip && P.old.length ? [[`잠든 ${E.josa(String(P.old.at(-1)?.name ?? '펫'), '과', '와')} 바꾸기`, () => { if (going) return; const s = wakeOld(); if (s) { P.S.last = now(); P.old.unshift(P.S); P.S = s; P.give = null } save(); shut(); push() }]] : []), ['닫기', shut]]), i = w.querySelector('input')
+  const w = win(h2('PC와 잇기') + p('PC 콩알펫의 첫 화면에서 「폰에 있는 펫 데려오기」를 누르거나, 펫이 이미 있으면 「설정 → 이름과 잇기」에서 「폰과 잇기」를 켜요. 거기 나온 글자 열두 개를 넣어요.') + (window.WEB ? p('PC에 콩알펫이 없으면 PC에서 이 주소를 열어 윈도우용을 깔아 주세요. 깔지 않고 보는 화면과는 이을 수 없어요. ' + location.host + location.pathname) : '') + '<input maxlength="14" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="잇기 글자" placeholder="ABCD-EFGH-JKLM">' + p(msg, 'err'), [['잇기', go, 'main'], ...(P.mode === 'own' && !P.trip && P.old.length ? [[`잠든 ${E.josa(String(P.old.at(-1)?.name ?? '펫'), '과', '와')} 바꾸기`, () => { if (going) return; const s = wakeOld(); if (s) { P.S.last = now(); P.old.unshift(P.S); P.S = s; P.give = null } save(); shut(); push() }]] : []), ['닫기', shut]]), i = w.querySelector('input')
   i.oninput = () => { const s = i.value.toUpperCase().replace(/[^0-9A-Z]/g, '').slice(0, 12); i.value = s.replace(/(.{4})(?=.)/g, '$1-') }
   let going = 0; const sent = g => { const more = g.S && (P.S.pid !== g.S.pid || P.S.last - (P.gave || P.S.last) > 6e4); if (more) asleep(P.S); // 보내는 사이 폰에서 더 자랐으면 버리지 않는다
     P.give = null; P.trip = null; P.want = null; P.bad = 0; P.mode = 'visit'; if (g.S) fromPC(g.S); save(); win(h2(`${E.josa(P.S.name, '이', '가')} PC로 갔어요`) + p('이제 폰과 PC를 오갈 수 있어요. 데리고 나가려면 「폰으로 데려가기」를 눌러요.' + (more ? ' 폰에서 더 자란 모습은 폰에 잠들어 있어요. 잇기를 끊으면 다시 나와요.' : '')), [['알겠어요', shut, 'main']]); layout(); push() }
@@ -116,7 +117,7 @@ function codeWin(msg = '') {
     if (was && P.mode === 'visit' && (was.secret === c.secret || r.S && r.S.pid === P.S.pid)) { save(); shut(); return void setTimeout(look) }
     if (P.mode === 'visit' && r.S) return win(h2('다른 PC와 이을까요?') + p(`이제 ${E.josa(P.S.name, '은', '는')} 원래 PC에서만 만날 수 있어요.`), [['이을래요', () => { P.link = c; key = null; P.q = []; P.want = null; fromPC(r.S); save(); shut(); push() }, 'main'], ['그만두기', () => { P.link = was; key = null; shut() }]]), void (P.link = was, key = null)
     if (!r.S && !r.out) { if (P.mode !== 'own') return no('PC에서 먼저 펫을 골라 주세요'); P.give ??= uid(); P.S.last = P.gave = now(); save(); const g = await ask({ k: 'give', id: P.give, S: P.S }); if (!g.ok) return no(g.err === 'net' ? '가는 길에 연결이 끊겼어요. 이미 도착했을 수도 있으니 「잇기」를 한 번 더 눌러 주세요' : WHY[g.err] ?? WHY.net); return sent(g) }
-    if (!r.S) return no(WHY.busy); const join = () => { if (P.mode === 'own') asleep(P.S); P.link = c; key = null; P.q = []; P.mode = 'visit'; fromPC(r.S); save(); shut(); layout(); push() }
+    if (!r.S) return no(WHY.busy); const join = () => { if (P.mode === 'own') asleep(P.S); P.link = c; key = null; P.q = []; P.mode = 'visit'; fromPC(r.S); save(); shut(); layout(); push(); win(h2('이어졌어요!') + p(`${E.josa(P.S.name, '은', '는')} 지금 PC에 있어요. 위쪽 「폰으로 데려가기」를 누르면 폰으로 와요. PC를 끈 뒤에도 돼요. 돌아갈 때는 「PC로 보내기」를 눌러요.`), [['알겠어요', shut, 'main']]) }
     if (P.mode === 'own') win(h2('PC 펫과 이을까요?') + p(`지금 폰에 있는 ${E.josa(P.S.name, '은', '는')} 폰에 잠들어 있다가, 잇기를 끊으면 다시 나와요.`), [['이을래요', join, 'main'], ['그만두기', () => { P.link = was; key = null; shut() }]]), P.link = was, key = null; else join()
   } }
 }
@@ -127,7 +128,7 @@ const HERE = window.WEB && /Windows NT/.test(navigator.userAgent) ? '여기' : '
 function head() {
   if (!P.S) return; const n = esc(P.S.name), d = $('#scene iframe')?.contentWindow?.dev?.().do ?? '', b = $('#mv'), v = P.mode === 'visit', s = $('#scene'), pc = v && !going2; s.classList.toggle('pc', pc); s.classList.toggle('off', pc && !online()); s.dataset.t = online() ? 'PC 화면을 보고 있어요' : 'PC가 꺼져 있어요'
   $('#st').innerHTML = `${n} · ${going2 ? 'PC로 가요' : v ? online() ? 'PC에 있어요' : 'PC에 두고 왔어요' : P.trip ? HERE + '에 놀러 왔어요' : HERE + '에 살아요'}<small>${going2 ? '다녀올게요!' : P.sent ? '잘 도착했는지 확인하는 중' : P.bad ? 'PC의 잇기 글자가 바뀌었어요' : v ? online() ? `폰으로 들여다보는 중${P.want ? ' · 데려오는 중' : ''}` : P.q.length ? `전해 줄 것 ${P.q.length}개` : '마지막으로 본 모습이에요' : esc(d)}</small>`
-  b.textContent = moving ? '가는 중' : P.bad ? '글자 다시 넣기' : v ? '폰으로 데려가기' : P.trip ? 'PC로 보내기' : 'PC와 잇기'; b.disabled = moving
+  b.textContent = moving ? '가는 중' : P.bad ? '글자 다시 넣기' : v ? '폰으로 데려가기' : P.trip ? 'PC로 보내기' : 'PC와 잇기'; b.disabled = moving; b.classList.toggle('main', !!(v || P.trip || P.bad)) // 이을 PC가 없을 때는 조용한 색
 }
 $('#mv').onclick = async () => { if (P.bad) return codeWin(); if (P.sent) return waitWin(); if (P.mode === 'own' && !P.trip) return linkWin(); moving = true; head(); try { P.mode === 'visit' ? await turn(() => take()) : await turn(back) } finally { moving = false; head() } }
 function layout() {
@@ -135,7 +136,7 @@ function layout() {
   const k = hourKind(new Date().getHours()), s = E.seasonOf(Date.now()); if (skyAt !== k + s) { skyAt = k + s; const put = (n, u) => $('#scene').style.setProperty(n, u ? `url(${u})` : 'none'); put('--sky', sky(k, s, 160, 90, .2, 0)); put('--cloud', cloudy(k, 160, 90)); put('--fall', falling(k, s, 160, 90)) } $('#scene').className = k === 'day' ? '' : k; $('#scene').classList.toggle('calm', !P.S?.opt.fx); head()
 }
 function wake() { if (lost || theirs()) return stale(); layout(); if (P.mode === 'own' && !P.sent && now() - P.S.last > 120e3) { const { ev, bag, sec } = E.stroll(P.S, now()); save(); const sm = ev.filter(e => e.k === 'small'); push(bag.length ? ev.filter(e => e.k !== 'small') : ev); if (bag.length) { bagWin(bag, sec); after = () => push(sm) } } look() }
-let beat = 0; setInterval(() => { if (document.hidden || !P.S || lost) return; beat++; greet(); if (P.sent) { head(); if (beat % 5 === 0) look() } else if (P.mode === 'own') { if (now() - P.S.last > 120e3) return wake(); if (!moving) push(E.tick(P.S, now(), 0)); if (beat % 10 === 0) save(); if (P.trip && beat % 15 === 0) look() } else { head(); if (beat % 5 === 0) look() } }, 1000)
+let beat = 0; setInterval(() => { if (document.hidden || !P.S || lost) return; beat++; greet(); if (nosave > 2 && !PF && !told && $('#ui').hidden) { told = 1; win(h2('저장하지 못하고 있어요') + p('이 브라우저에 자리가 없거나 저장이 막혀 있어요. 이대로 닫으면 방금 자란 것이 사라질 수 있어요. 시크릿 창이면 보통 창에서 열고, 폰의 저장 공간을 조금 비워 주세요.'), [['알겠어요', shut, 'main']]) } if (P.sent) { head(); if (beat % 5 === 0) look() } else if (P.mode === 'own') { if (now() - P.S.last > 120e3) return wake(); if (!moving) push(E.tick(P.S, now(), 0)); if (beat % 10 === 0) save(); if (P.trip && beat % 15 === 0) look() } else { head(); if (beat % (now() - touched < 30000 || P.want || P.q.length ? 5 : 20) === 0) look() } }, 1000) // 가만히 보고만 있으면 천천히 묻는다
 document.addEventListener('visibilitychange', () => { if (document.hidden) { save(); F.stop(); if (!moving) { line2?.stop(); line2 = null } } else { wake(); indoors() } })
 try { const A = window.Capacitor?.Plugins?.App; A?.addListener('backButton', () => { $('#ui').hidden ? A.exitApp() : shut() }) } catch { /* 브라우저 */ }
 if (location.hash === '#dev') window.P = () => P; invited(); $('#home').src = 'home.html'; wake(); indoors()
