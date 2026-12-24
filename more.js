@@ -5,12 +5,12 @@ export const DEF = { talk: 1, size: 4, full: 1, key: 1, act: 1, area: 0, scr: 0,
 /** 일하는 시간인가. 시작 시각부터 아홉 시간, 점심 한 시간은 뺀다 */
 export const atWork = (o, t) => { const d = new Date(t), h = d.getHours(); return !!o.work && d.getDay() % 6 > 0 && h >= o.work && h < o.work + 9 && h !== 12 }
 // 옷장. c가 없으면 배지로만 얻는다
-import { bops } from './monster.js'; import { dishes } from './kitchen.js'; import { WEAR3 } from './luck.js'
+import { bops } from './monster.js'; import { dishes } from './kitchen.js'; import { WEAR3 } from './luck.js'; import { CLOTHES } from './wardrobe.js'
 export const WEAR = {
   clips: { s: 'hat', name: '머리핀 두 개', c: 50 }, ribbon: { s: 'hat', name: '빨간 리본', c: 60 }, beret: { s: 'hat', name: '베레모', c: 90 }, cap: { s: 'hat', name: '야구 모자', c: 120 }, beanie: { s: 'hat', name: '방울 털모자', c: 160 }, wreath: { s: 'hat', name: '꽃관', c: 220 },
   santa: { s: 'hat', name: '산타 모자', c: 300 }, phones: { s: 'hat', name: '헤드폰', c: 400 }, gat: { s: 'hat', name: '갓', c: 550 }, wizard: { s: 'hat', name: '마법사 모자', c: 800 },
-  bow: { s: 'acc', name: '나비넥타이', c: 70 }, glasses: { s: 'acc', name: '동그란 안경', c: 100 }, scarf: { s: 'acc', name: '줄무늬 목도리', c: 150 }, shades: { s: 'acc', name: '선글라스', c: 200 }, cape: { s: 'acc', name: '빨간 망토', c: 600 }, wings: { s: 'acc', name: '작은 날개', c: 1200 },
-  party: { s: 'hat', name: '고깔모자' }, grad: { s: 'hat', name: '학사모' }, halo: { s: 'hat', name: '천사 고리' }, crown: { s: 'hat', name: '왕관' }, ...WEAR3,
+  bow: { s: 'acc', name: '나비넥타이', c: 70 }, glasses: { s: 'eye', name: '동그란 안경', c: 100 }, scarf: { s: 'acc', name: '줄무늬 목도리', c: 150 }, shades: { s: 'eye', name: '선글라스', c: 200 }, cape: { s: 'back', name: '빨간 망토', c: 600 }, wings: { s: 'back', name: '작은 날개', c: 1200 },
+  party: { s: 'hat', name: '고깔모자' }, grad: { s: 'hat', name: '학사모' }, halo: { s: 'hat', name: '천사 고리' }, crown: { s: 'hat', name: '왕관' }, ...WEAR3, ...CLOTHES,
 }
 export const DECOR2 = {
   ball: { name: '빨간 공', c: 40, d: '끌어서 던지면 쫓아가요' }, cactus: { name: '선인장', c: 200, d: '조심조심 다가가요' }, books: { name: '책 더미', c: 260, d: '가끔 책을 읽어요' }, mlamp: { name: '버섯등', c: 350, d: '저녁이면 켜져요' }, radio: { name: '라디오', c: 450, d: '노래가 나오면 춤춰요' },

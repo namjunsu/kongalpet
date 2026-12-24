@@ -7,15 +7,15 @@ function one(S, n, a, now) {
   switch (n) {
     case 'palnew': case 'paladd': case 'palcut': case 'visit': case 'write': case 'pat': case 'treat': case 'mailseen': return E.pals(S, n, a, now)
     case 'pick': return E.pick(S, Number(a[0]), now); case 'buy': return E.buy(S, String(a[0]), now); case 'luck': return E.luck(S, now); case 'fetch': return E.swap(S, String(a[0]), now); case 'deed': return E.deed(S, a[0], a[1], now); case 'openall': S.open = 1; return []; case 'help': return E.help(S); case 'boo': return E.boo(S, String(a[0]), a[1]); case 'bop': return E.bop(S, String(a[0]), now); case 'cook': return E.cook(S, String(a[0]), String(a[1]), a[2] | 0, now); case 'rt': return E.routine(S, a[0], a[1], now); case 'rtset': return E.rtSet(S, a[0]); case 'rtdel': return E.rtDel(S, String(a[0])); case 'stow': return E.stow(S, String(a[0])); case 'gift': return E.takeGift(S, now)
-    case 'stroke': return E.stroke(S, now); case 'feed': return E.feed(S, String(a[0]), now); case 'look': { const o = JSON.stringify(S.look); E.setLook(S, String(a[0]), a[1]); if (o !== JSON.stringify(S.look)) S.today.dress++; return [] } case 'focus': return E.focus(S, a[0], now, a[1]); case 'wage': return E.wage(S); case 'chore': return E.chore(S, String(a[0]), a[1], now); case 'room': { const r = E.room(S, String(a[0]), String(a[1])); if (r.length) S.today.dress++; return r } case 'snack': return E.snack(S, String(a[0])); case 'did': return E.did(S, a[0]); case 'spot': return E.spot(S, a[0], a[1])
+    case 'stroke': return E.stroke(S, now); case 'feed': return E.feed(S, String(a[0]), now); case 'sets': E.saveSet(S, a[0]); return []; case 'puton': { const o = JSON.stringify(S.look); E.puton(S, a[0]); if (o !== JSON.stringify(S.look)) S.today.dress++; return [] } case 'look': { const o = JSON.stringify(S.look); E.setLook(S, String(a[0]), a[1]); if (o !== JSON.stringify(S.look)) S.today.dress++; return [] } case 'focus': return E.focus(S, a[0], now, a[1]); case 'wage': return E.wage(S); case 'chore': return E.chore(S, String(a[0]), a[1], now); case 'room': { const r = E.room(S, String(a[0]), String(a[1])); if (r.length) S.today.dress++; return r } case 'snack': return E.snack(S, String(a[0])); case 'did': return E.did(S, a[0]); case 'spot': return E.spot(S, a[0], a[1])
     case 'call': S.call = String(a[0]).trim().slice(0, 8); return []; case 'rename': S.name = String(a[0]).trim().slice(0, 8) || S.name; return []
     case 'opt': E.setOpt(S, a[0], a[1]); return []; case 'seen': S.away = null; return []; case 'pageseen': S.page = 0; return []; case 'cardseen': S.cardNew = 0; return []
   } return []
 }
-const AFAR = ['openall', 'help', 'boo', 'bop', 'cook', 'treat', 'rt', 'rtset', 'rtdel', 'pick', 'deed', 'fetch', 'luck', 'buy', 'gift', 'stroke', 'feed', 'look', 'call', 'rename', 'stow', 'did', 'focus', 'wage', 'chore', 'room', 'snack', 'palnew', 'paladd', 'palcut', 'visit', 'write', 'pat', 'mailseen', 'pageseen', 'cardseen']
+const AFAR = ['openall', 'help', 'boo', 'bop', 'cook', 'treat', 'rt', 'rtset', 'rtdel', 'pick', 'deed', 'fetch', 'luck', 'buy', 'gift', 'stroke', 'feed', 'look', 'sets', 'puton', 'call', 'rename', 'stow', 'did', 'focus', 'wage', 'chore', 'room', 'snack', 'palnew', 'paladd', 'palcut', 'visit', 'write', 'pat', 'mailseen', 'pageseen', 'cardseen']
 /** 그 펫에게 한 일. 그사이 다른 펫이 나와 있으면 전하지 않는다 */
 const HIS = ['deed', 'stroke', 'feed', 'pick', 'look', 'rename', 'pat']
-export const VER = 6 // 주고받는 말의 판. 규칙이 바뀌면 올린다
+export const VER = 7 // 주고받는 말의 판. 규칙이 바뀌면 올린다
 export const newLink = () => ({ on: 0, secret: '', n: 0, out: null, done: [], ops: [], seen: 0, two: 0, here: 0, me: '', rev: 0 })
 /** L: 잇기 기록, box.S: 펫. 같은 부탁이 두 번 와도 결과는 한 번이다. */
 export function handle(L, box, m, now) {

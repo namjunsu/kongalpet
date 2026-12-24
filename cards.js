@@ -40,7 +40,7 @@ export function snap(s, now, X) {
   for (const L of [CARD, CARD2]) for (const id in L) {
     const c = L[id], y = c.yr ? yearOf(now) : 0; if (has.has(cardKey({ id, pid: s.pid, y })) || !c.f(s, X) || s.cards.length >= CMAX) continue
     const st = c.st ?? s.stage, old = c.late ? s.days > c.late + 1 : c.st != null && s.stage > c.st + 1
-    s.cards.push({ id, y, pid: s.pid, n: s.name, p: s.pet, r: s.rare ?? 0, st, j: st < 3 ? {} : { ...s.jobs }, k: LK.map(k => s.look[k] ?? 0), d: c.late ?? s.days, t: old ? 0 : now }); got.push(id)
+    s.cards.push({ id, y, pid: s.pid, n: s.name, p: s.pet, r: s.rare ?? 0, st, j: st < 3 ? {} : { ...s.jobs }, k: LK.map(k => k === 'acc' && s.look.acc === 'none' ? [s.look.eye, s.look.back].find(v => v && v !== 'none') ?? 'none' : s.look[k] ?? 0), d: c.late ?? s.days, t: old ? 0 : now }); got.push(id)
   }
   if (!got.length) return []; s.cardNew = Math.min(99, (s.cardNew ?? 0) + got.length); return [{ k: 'card', id: got[0], n: got.length }]
 }
