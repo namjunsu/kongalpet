@@ -12,6 +12,7 @@ export const RUMOR = [
   ['calm', '화날 때 뽁뽁이를 터뜨리면 속이 시원해진대요', '@calm', s => !s.bopAt && isOpen(s, 'job.mon')],
   ['cal', '구글 캘린더를 보여 주면 회의 10분 전에 제가 알려 줄 수 있대요', 'cal', (s, c) => !!c.cal && isOpen(s, 'job.bell')],
   ['work', '표나 문서처럼 보이는 변장 화면이 있대요. 회사에서 몰래 쓰는 거래요', 'look', (s, c) => !c.phone && !(s.opt.theme >= 4)],
+  ['say', '개발자에게 바라는 걸 적어 보내면 진짜로 읽는대요. 하고 싶은 말 있어요?', 'help', s => s.days >= 5 && !s.today.fb],
 ]
 /** 지금 들려줄 소문. 처음 이레는 하루에 하나, 그다음은 사흘에 하나. 다른 것을 물어본 날에는 쉰다 */
 export function rumor(s, now, c = {}) { const q = s.rum ?? { at: 0, no: [] }, ago = t => now - (t || 0); if (s.egg || s.days < 2 || ago(q.at) < (s.days < 8 ? .8 : 3) * D1 || ago(s.rtq?.at) < .8 * D1 || ago(s.mind?.said?.palask) < .8 * D1) return null; const r = RUMOR.find(([k, , , f]) => !q.no.includes(k) && f(s, c)); return r ? { k: 'rumor', id: r[0], t: r[1], go: r[2] } : null }

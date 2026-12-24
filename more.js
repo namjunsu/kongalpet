@@ -26,7 +26,7 @@ export const isNight = t => { const h = new Date(t).getHours(); return h >= 21 |
 // 오늘의 부탁: [글, 몇 번, 오늘 한 만큼, 부탁할 수 있을 때]
 export const WANTS = {
   pet: ['다섯 번 쓰다듬어 주기', 5, t => t.pet], fed: ['간식 하나 주기', 1, t => t.fed, (s, food) => food], finds: ['물건 열 개 찾는 동안 같이 있기', 10, t => t.finds], gift: ['선물 상자 하나 줍기', 1, t => t.gift], time: ['한 시간 같이 있기', 60, t => t.secs / 60 | 0], lift: ['한 번 들어 올려 주기', 1, t => t.lift],
-  went: ['친구 집에 한 번 놀러 보내기', 1, t => t.went, s => s.pals.some(p => p.who)], ball: ['공 세 번 던져 주기', 3, t => t.ball, s => s.decor.includes('ball') && !s.stow.includes('ball')], focus: ['한 번 같이 집중하기', 1, t => t.focus], chore: ['집사 일거리 한 번 하기', 1, t => t.chore], dug: ['광산에서 세 번 캘 동안 같이 있기', 3, t => t.dug, s => s.opt.duty && s.lv >= 3], dress: ['새로 꾸며 주기', 1, t => t.dress],
+  went: ['친구 집에 한 번 놀러 보내기', 1, t => t.went, s => s.pals.some(p => p.who)], ball: ['공 세 번 던져 주기', 3, t => t.ball, s => s.decor.includes('ball') && !s.stow.includes('ball')], focus: ['한 번 같이 집중하기', 1, t => t.focus], chore: ['미니게임 한 판 하기', 1, t => t.chore], dug: ['광산에서 세 번 캘 동안 같이 있기', 3, t => t.dug, s => s.opt.duty && s.lv >= 3], dress: ['새로 꾸며 주기', 1, t => t.dress],
 }
 const n = o => Object.keys(o ?? {}).length
 // 배지: [이름, 하는 법, 도토리, 됐나, 얼마나 [지금, 끝], 옷]
