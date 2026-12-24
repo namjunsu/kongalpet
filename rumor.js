@@ -10,6 +10,7 @@ export const RUMOR = [
   ['cook', '제가 요리에 소질이 있다는 소문이에요. 확인해 볼래요?', 'cook', s => !s.mind?.lun?.length && !s.today.cook && isOpen(s, 'job.cook')],
   ['focus', '옆에 앉아서 25분만 같이 집중하면 일이 술술 풀린대요', '@focus', s => !s.focused && !s.focus],
   ['calm', '화날 때 뽁뽁이를 터뜨리면 속이 시원해진대요', '@calm', s => !s.bopAt && isOpen(s, 'job.mon')],
+  ['cal', '구글 캘린더를 보여 주면 회의 10분 전에 제가 알려 줄 수 있대요', 'cal', (s, c) => !!c.cal && isOpen(s, 'job.bell')],
   ['work', '표나 문서처럼 보이는 변장 화면이 있대요. 회사에서 몰래 쓰는 거래요', 'look', (s, c) => !c.phone && !(s.opt.theme >= 4)],
 ]
 /** 지금 들려줄 소문. 처음 이레는 하루에 하나, 그다음은 사흘에 하나. 다른 것을 물어본 날에는 쉰다 */
