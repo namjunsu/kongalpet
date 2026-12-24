@@ -35,3 +35,16 @@ export const ROOM3 = {
   hang: { plants: ['매달린 화분', 320], stars: ['별 모빌', 420], shelf: ['벽 선반', 360] },
   rug: { cloud: ['구름 러그', 380], fish: ['생선 러그', 420], heart: ['하트 러그', 450] },
 }
+/** 일렁이는 모닥불. 장작 위 불꽃만 바뀐다. 회의/도구/모닥불그림.mjs로 만들었다 */
+const FLAMES = [['..............', '.......r......', '......rnr.....', '.....rnr......', '...rrnnr...r..', '..rnnynnr..rr.', '..rnyyynr.rnr.', '..rnyyyynrnnr.', '..rnyYYyynnnr.', '...ryYYYynynr.', '...ryYYYynyyr.'],
+  ['..............', '......rr......', '.....rnr......', '...rrnnr......', '...rnnnr......', '...rnyynr.....', '...rnyyynrr...', '..rnyyyyynnr..', '..rnyYYyynnr..', '...ryYYYynynr.', '...ryYYYynyyr.'],
+  ['..............', '.....rrn......', '....rnr.......', '...rnnnr......', '...rnnnnr.....', '...rnnynnr....', '...rnyyynrr...', '..rnyyyynnnr..', '..rnyYYyyrnnr.', '...ryYYYynynr.', '...ryYYYynyyr.'],
+  ['........n.....', '....rr........', '....rnr.......', '....rnnr......', '....rnnnr.....', '...rnnynnrr...', '...rnyyynrnr..', '..rnyyyynrnnr.', '..rnyYYyynnnr.', '...ryYYYynynr.', '...ryYYYynyyr.'],
+  ['..............', '..............', '......r.......', '.....rnr......', '....rnnnr.r...', '...rnnynr.rr..', '...rnyyynrnr..', '..rnnyyynnnr..', '..rnyyYyynnnr.', '...ryYYYynynr.', '...ryYYYynyyr.'],
+  ['..............', '..............', '......r.......', '.....rr.......', '....rnnr......', '....rnnnr.r...', '...rnnyynrr...', '...rnyyyynnr..', '..rnyyYyynnnr.', '..rnyYYYynynr.', '...ryYYYynyyr.'],
+  ['..............', '....n.........', '..............', '.....rr.......', '.....rnr......', '....rnnnr.....', '....rnyynr....', '...rnyyynrrr..', '..rnyYYynrnnr.', '..rnyYYynnynr.', '...ryYYYynyyr.'],
+  ['..............', '..............', '......r.......', '......rr......', '.....rnnr.....', '....rnnnnr....', '...rnyynnrrr..', '..rnyyyynrnnr.', '..rnyYYynrnnr.', '..rnyYYYnnynr.', '...ryYYYynyyr.'],
+  ['..............', '..............', '......rr......', '......rnr.....', '....rrnnr.r...', '...rnnynr.rr..', '..rnyyynr.rnr.', '..rnyyyynrnnr.', '..rnyYYynnnnr.', '...ryYYYynynr.', '...ryYYYynyyr.']]
+const LOGS = PROP3.campfire.slice(-5)
+export const FIRE = FLAMES.map(f => [...f, ...LOGS])
+PROP3.campfire = FIRE[0]

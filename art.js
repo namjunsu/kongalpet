@@ -1,4 +1,4 @@
-import { BACK, EYES, HAND, HAT3, MOVED, NECK, PALE, SKIN, tone, TOP } from './wardrobe.js'; import { DISHART } from './kitchenart.js'; import { ANIMALS } from './pets.js'; import { TAIL2 } from './breeds.js'; import './breeds2.js'; import { HELD, KIDS, KTAIL, sprout, SUITS } from './grow.js'; import { PROP3 } from './furniture.js'; import { GOODS, HAT2, SITE, TOOL2 } from './gear.js'; import { PALF, BAG, BITS, HATS, MINE, ORE, PICK, PROPS, SEAS, TREES } from './pix.js'
+import { BACK, EYES, HAND, HAT3, MOVED, NECK, PALE, SKIN, tone, TOP } from './wardrobe.js'; import { DISHART } from './kitchenart.js'; import { ANIMALS } from './pets.js'; import { TAIL2 } from './breeds.js'; import './breeds2.js'; import { HELD, KIDS, KTAIL, sprout, SUITS } from './grow.js'; import { FIRE, PROP3 } from './furniture.js'; import { GOODS, HAT2, SITE, TOOL2 } from './gear.js'; import { PALF, BAG, BITS, HATS, MINE, ORE, PICK, PROPS, SEAS, TREES } from './pix.js'
 export const P = { o: '#3a2230', r: '#D9483F', R: '#A8322C', y: '#F6C945', Y: '#FFE9A0', g: '#5FA05A', G: '#3f7a45', b: '#3E7CB1', B: '#8CC4E8', w: '#FFF8E8', t: '#A9774A', T: '#7A4A24', l: '#D9AE7A', p: '#F39AB0', s: '#8a8596', S: '#c4c0cf', k: '#4a3560', n: '#EE8434', N: '#FFC27A' }
 const cv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c }
 const put = (g, rows, pal, x0 = 0, y0 = 0) => rows.forEach((r, y) => [...r].forEach((q, x) => { if (pal[q]) { g.fillStyle = pal[q]; g.fillRect(x + x0, y + y0, 1, 1) } }))
@@ -189,3 +189,5 @@ export const tabs = Object.fromEntries(Object.entries({
 /** 털색 하나씩 고르기: 지금 털색을 시작 색으로 바꿔 준다 */
 export const lumOf = c => [1, 3, 5].reduce((s, i, k) => s + parseInt(c.slice(i, i + 2), 16) * [.3, .59, .11][k], 0), shadeOf = c => mix(c, lumOf(c) > 225 ? '#b09a88' : '#3a1c18', lumOf(c) > 225 ? .24 : .22)
 export const furNow = (id, l) => { const A = ANIMALS[id], C = COAT[l.coat], b = hex(C?.[0] ?? A.natural).toLowerCase(), d = hex(C?.[1] ?? A.shade).toLowerCase(); return { b, d, m: l.mark === 8 ? '#d98e3f' : l.mark === 3 ? '#ffffff' : d, M: '#4c484c', w: '', e: '', dark: 0 } }
+/** 일렁이는 모닥불 그림 아홉 장을 가로로 이은 것 */
+export const fireRow = bake(FIRE[0].map((_, y) => FIRE.map(f => f[y]).join('')))
