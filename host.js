@@ -15,13 +15,15 @@ function one(S, n, a, now) {
 const AFAR = ['openall', 'help', 'boo', 'bop', 'cook', 'treat', 'rt', 'rtset', 'rtdel', 'pick', 'deed', 'fetch', 'luck', 'buy', 'gift', 'stroke', 'feed', 'look', 'sets', 'puton', 'call', 'rename', 'stow', 'did', 'focus', 'wage', 'chore', 'room', 'snack', 'palnew', 'paladd', 'palcut', 'visit', 'write', 'pat', 'mailseen', 'pageseen', 'cardseen']
 /** 그 펫에게 한 일. 그사이 다른 펫이 나와 있으면 전하지 않는다 */
 const HIS = ['deed', 'stroke', 'feed', 'pick', 'look', 'rename', 'pat']
-export const VER = 8 // 주고받는 말의 판. 규칙이 바뀌면 올린다
+export const VER = 8 // 주고받는 말의 판. 저장에 새 칸이나 새 물건이 생기면 올린다
+/** 이 판부터의 폰은 업데이트하지 않아도 PC와 오간다. 새 동물, 재주, 찾은 물건을 더하거나 규칙을 바꾸면 VER와 같게 올린다 */
+export const MIN = 8
 export const newLink = () => ({ on: 0, secret: '', n: 0, out: null, done: [], ops: [], seen: 0, two: 0, here: 0, me: '', rev: 0 })
 /** L: 잇기 기록, box.S: 펫. 같은 부탁이 두 번 와도 결과는 한 번이다. */
-export function handle(L, box, m, now) {
+export function handle(L, box, m, now, min = MIN) {
   if (!m || typeof m.n !== 'number' || !(m.n > L.n)) return { err: 'old', last: L.n }; L.n = m.n; L.seen = now; const id = String(m.id ?? '').slice(0, 40), ev = []
-  const fin = m.trip ? L.done.includes(m.trip) : undefined, R = o => ({ n: m.n, v: VER, fin, out: L.out ? L.out.id : null, S: L.out ? null : box.S, ...o })
-  if (m.v !== VER && (m.k === 'take' || m.k === 'give')) return R({ err: 'what', S: null })
+  const fin = m.trip ? L.done.includes(m.trip) : undefined, older = m.v < VER && m.v >= min, R = o => ({ n: m.n, v: VER, min, fin, out: L.out ? L.out.id : null, S: L.out ? null : box.S, ...o })
+  if (m.v !== VER && !older && (m.k === 'take' || m.k === 'give')) return R({ err: 'what', S: null })
   const ops = () => {
     if (box.S && !L.out) for (const o of Array.isArray(m.ops) ? m.ops.slice(0, 60) : []) {
       if (!o || !AFAR.includes(o.c) || !Array.isArray(o.a) || L.ops.includes(o.id)) continue; L.ops.push(String(o.id)); if (o.pid && o.pid !== box.S.pid && HIS.includes(o.c)) continue; if (o.c === 'pick' && o.for !== JSON.stringify(box.S.offer)) continue; ev.push(...act(box.S, o.c, o.a, now)) }
@@ -29,7 +31,7 @@ export function handle(L, box, m, now) {
   }
   if (m.k === 'look') { ops(); return R({ ev }) }
   if (m.k === 'take') { if (!box.S || !id) return R({ err: 'none' }); if (L.done.includes(id)) return R({ err: 'done' }); if (L.out && L.out.id !== id) return R({ err: 'busy' }); if (!L.out) { ops(); box.S.hide = 0; box.S.today.trip = 1; L.out = { id, at: now } } return R({ S: box.S, ok: 1, ev }) }
-  if (m.k === 'back') { if (L.done.includes(id)) return R({ ok: 1 }); if (L.out?.id !== id) return R({ err: 'unknown' }); const B = box.S, same = B && m.S?.born === B.born, s = E.clean(m.v === VER || !B ? m.S : { ...m.S, rev: 2, pid: same ? B.pid : undefined, pets: same ? B.pets : [...B.pets, B], ...(same && { stage: B.stage, days: B.days, metAt: B.metAt, grewAt: B.grewAt }), opt: B.opt, stow: B.stow, small: B.small, tips: B.tips, wear: B.wear, badge: B.badge, wants: B.wants, pouch: B.pouch, dug: B.dug, earned: B.earned, best: B.best, own: B.own, room: B.room, focused: B.focused, spot: B.spot, rare: B.rare, hatched: B.hatched, mood: B.mood, uid: B.uid, pals: B.pals, mail: B.mail, mailNew: B.mailNew, care: B.care, look: { ...B.look, ...m.S?.look } }); if (!s) return R({ err: 'bad' }); s.last = now; box.S = s; home(L); return R({ ok: 1, ev: [{ k: 'born', again: 1 }] }) }
+  if (m.k === 'back') { if (L.done.includes(id)) return R({ ok: 1 }); if (L.out?.id !== id) return R({ err: 'unknown' }); const B = box.S, same = B && m.S?.born === B.born, s = E.clean(m.v === VER || !B ? m.S : older ? E.rejoin(B, m.S) : { ...m.S, rev: 2, pid: same ? B.pid : undefined, pets: same ? B.pets : [...B.pets, B], ...(same && { stage: B.stage, days: B.days, metAt: B.metAt, grewAt: B.grewAt }), opt: B.opt, stow: B.stow, small: B.small, tips: B.tips, wear: B.wear, badge: B.badge, wants: B.wants, pouch: B.pouch, dug: B.dug, earned: B.earned, best: B.best, own: B.own, room: B.room, focused: B.focused, spot: B.spot, rare: B.rare, hatched: B.hatched, mood: B.mood, uid: B.uid, pals: B.pals, mail: B.mail, mailNew: B.mailNew, care: B.care, look: { ...B.look, ...m.S?.look } }); if (!s) return R({ err: 'bad' }); s.last = now; box.S = s; home(L); return R({ ok: 1, ev: [{ k: 'born', again: 1 }] }) }
   if (m.k === 'give') { if (L.done.includes(id)) return R({ ok: 1 }); if (box.S) return R({ err: 'have' }); const s = E.clean(m.S); if (!s) return R({ err: 'bad' }); s.last = now; box.S = s; L.done.push(id); return R({ ok: 1, ev: [{ k: 'born', again: 1 }] }) }
   return { err: 'what' }
 }

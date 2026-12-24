@@ -5,7 +5,7 @@ import { isOpen } from './opens.js'; export { allOpen, isOpen, opened, OPENS } f
 import { cleanHelp } from './shelter.js'; export { FRIENDS, help, homes, now1, STEP } from './shelter.js'
 import { bop, cleanMon, soothe } from './monster.js'; export { bop, bops, boo, FEAR, MON } from './monster.js'
 import { BASIC, cook as cook1, COFFEE, COOKFOOD, DISHES, dishes, gain } from './kitchen.js'; export { BASIC, CHEER, COFFEE, DISH, dishes, recipe, STUFF } from './kitchen.js'
-import { cardOf, cleanCards, snap } from './cards.js'; export { CARD, CARD2, cardKey, cardOf, CMAX, daysOf, faceOf, SHINE, shine } from './cards.js'
+import { cardKey, cardOf, cleanCards, snap } from './cards.js'; export { CARD, CARD2, cardKey, cardOf, CMAX, daysOf, faceOf, SHINE, shine } from './cards.js'
 import { cleanRout, first as firstRout, rtMark } from './routine.js'; export { clock, RMAX, RT, rtDel, rtDue, rtSay, rtSet, runs } from './routine.js'
 import { draw, found, HIDDEN, LUCK, pool, SECRETS } from './luck.js'; export { GRADE, HIDDEN, LUCK, odds, SECRETS } from './luck.js'; import { ache, HEALED, housed, news, ROOM_FOR } from './lonely.js'; export { ACHE, ache, BACK, HEALED, housed, ROOM_FOR, WEAK } from './lonely.js'; import { DECOR3 } from './furniture.js'; import { answer, cleanDeeds, DEEDS, depth, happen, HEART, lean, words } from './deeds.js'; export { DEEDS, depth, HEART, lean, words }; import { chapters } from './story.js'; export { chapters, STORY } from './story.js'
 import { LITTLE as LITTLE1 } from './little.js'; import { COMBOS2, EASY3, FINDS3, FOOD3, JOBS2, LITTLE2, START, TRAITS2 } from './jobs.js'; export const LITTLE = { ...LITTLE1, ...LITTLE2 }
@@ -252,11 +252,18 @@ export const setLook = (s, k, v) => { if (k === 'suit') { if (v === 'job' || v =
 /** 한 벌로 갈아입기 */
 export const puton = (s, o) => { for (const k of WORN) if (o && Object.hasOwn(o, k)) setLook(s, k, o[k]) }
 /** 어울리는 옷을 처음 같이 입으면 이름이 생기고 도토리를 준다 */
-export const duo = (s, now) => duosOn(s.look).filter(k => !s.duos.includes(k)).map(id => { s.duos.push(id); s.acorn += DUOPAY; note(s, now, `짝꿍 코디 「${DUOS[id][0]}」${josa(DUOS[id][0], '을', '를').slice(DUOS[id][0].length)} 찾았어요`); return { k: 'duo', id } })
+export const duo = (s, now) => duosOn(s.look).filter(k => !s.duos.includes(k)).map(id => { s.duos.push(id); s.acorn += DUOPAY; note(s, now, `짝꿍 코디 「${DUOS[id][0]}」${josa(DUOS[id][0], '을', '를').slice(DUOS[id][0].length)} 찾았어요`); return { k: 'pair', id } })
 export const saveSet = (s, i) => { if (!Number.isInteger(i) || i < 0 || i > 2) return; while (s.sets.length < 3) s.sets.push(null); s.sets[i] = Object.fromEntries(WORN.map(k => [k, s.look[k] ?? LOOK0[k]])) }
 /** 안 입은 새 자리는 적지 않는다. 펫과 앨범이 많아도 한 번에 보낼 수 있게 */
 const slim = l => Object.fromEntries(Object.entries(l).filter(([k, v], i) => i < 6 || v !== LOOK0[k]))
 const cleanSets = (l, wear) => (Array.isArray(l) ? l.slice(0, 3) : []).map(o => { if (!o || typeof o !== 'object') return null; const q = { wear, look: { ...LOOK0 }, jobs: {}, forms: Object.keys(HIDDEN), stage: 0, days: 0 }; puton(q, o); if (typeof o.suit === 'string' && Object.values(COMBOS).some(c => c.id === o.suit)) q.look.suit = o.suit; return Object.fromEntries(WORN.map(k => [k, q.look[k]])) })
+/** 예전 판 폰에 다녀온 저장에는 그 폰이 모르는 것이 빠져 있다. 모으기만 하고 줄지 않는 것은 집에 있던 것과 합친다 */
+export function rejoin(B, o) {
+  if (!o || typeof o !== 'object') return o; const n = { ...o }, same = n.pid === B.pid, add = (a, b, key = v => v) => { const l = Array.isArray(a) ? a : [], has = new Set(l.filter(Boolean).map(key)); return [...l, ...b.filter(v => !has.has(key(v)))] }
+  for (const k of [...OF_HOME, ...(same ? OF_PET : [])]) if (n[k] === undefined) n[k] = B[k]
+  const had = new Set(Array.isArray(n.decor) ? n.decor : []); for (const k of ['wear', 'duos', 'forms', 'decor', 'own', 'met']) n[k] = add(n[k], B[k]); n.stow = add(n.stow, B.stow.filter(k => !had.has(k))); n.cards = add(n.cards, B.cards, cardKey); for (const k of ['badge', 'secrets']) n[k] = { ...B[k], ...n[k] }
+  if (same) n.look = { ...B.look, ...n.look }; return n
+}
 export const FAR = 8.64e15, LOOKS = ['coat', 'mark', 'collar', 'hat', 'acc', 'suit', 'top', 'eye', 'back', 'hand', 'skin', ...DYED.map(k => 'd' + k)]
 /** 처음 안내. 1 누르기, 2 들기, 3 방 열기, 4 간식 주기, 9 끝. 시킨 것을 해 보면 다음으로 간다 */
 export function how(s, n, a = []) {

@@ -59,7 +59,7 @@ const F = palnet(() => P.mode === 'own' && !P.sent && !moving && !document.hidde
 async function ask(m, again = 1) {
   if (!P.link) return { err: 'off' }; const sec = P.link.secret; if (key?.sec !== sec) { const k = { ...await makeKey(sec), sec }; if (P.link?.secret !== sec) return { err: 'off' }; key = k } if (line2?.topic !== key.topic) { line2?.stop(); line2 = asker(RELAY, key.topic) } const K = key.key; P.n = Math.max(P.n + 1, now()); const n = P.n, body = await seal(K, { n, v: VER, ...m }, 'p')
   const t = await line2.ask(body); if (!t) return { err: 'net' }
-  const r = await unseal(K, t, 'h'); if (!r) return { err: 'key' }; if (r.err === 'old' && again) { P.n = r.last; return ask(m, 0) } if (r.n !== n) return { err: 'net' }; if (r.v !== VER) return { err: r.v > VER ? 'self' : 'what' }; ok = now(); return r
+  const r = await unseal(K, t, 'h'); if (!r) return { err: 'key' }; if (r.err === 'old' && again) { P.n = r.last; return ask(m, 0) } if (r.n !== n) return { err: 'net' }; if (r.v !== VER && !(r.v > VER && r.min <= VER)) return { err: r.v > VER ? 'self' : 'what' }; ok = now(); return r
 }
 /** 폰에 잠재워 둔다. 같은 펫의 더 어린 모습이 있으면 그것과 바꾼다 */
 const asleep = s => { P.old = [...P.old.filter(o => !(E.pidOf(o) === s.pid && (o.secs ?? 0) <= s.secs && (o.petted ?? 0) <= s.petted)), s] }
