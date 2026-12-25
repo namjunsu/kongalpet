@@ -11,7 +11,7 @@ export function dig(s, rnd) { let r = rnd() * 100, id = 'coal'; for (const [k, p
 export function wage(s) { const a = s.pouch; if (!a) return []; s.pouch = 0; s.acorn += a; s.earned += a; return [{ k: 'wage', a }] }
 // 집사의 일거리. 오늘 벌 수 있는 만큼이 정해져 있고, 다 벌어도 놀 수는 있다
 export const CHORES = {
-  catch: { name: '도토리 받기', d: '마우스로 움직여서 떨어지는 도토리를 받아요. 40초', max: 300, per: .3, unit: '점', medal: [30, 60, 95] },
+  catch: { name: '도토리 받기', d: '좌우로 움직여서 떨어지는 도토리를 받아요. 40초', max: 300, per: .3, unit: '점', medal: [30, 60, 95] },
   toss: { name: '바구니에 쏙', d: '새총처럼 당겼다 놓아 바구니에 넣어요. 40초', max: 300, per: 1.3, unit: '점', medal: [6, 13, 20] },
   crack: { name: '도토리 까기', d: '콕콕 눌러서 껍질을 까요. 전화 받으면서도 할 수 있어요', max: 5, unit: '개' },
   bread: { name: '붕어빵 굽기', d: '노릇할 때 뒤집고, 노릇할 때 꺼내요. 40초', max: 40, unit: '마리', medal: [6, 12, 18] },

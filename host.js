@@ -38,3 +38,12 @@ export function handle(L, box, m, now, min = MIN) {
 }
 /** 펫이 집에 왔다. 되찾기도 같다. 끝난 나들이로는 다시 못 덮어쓴다. */
 export function home(L) { if (L.out) { L.done.push(L.out.id); L.done = L.done.slice(-50); L.out = null } }
+/** 폰에 남은 기록들(새것부터) 가운데 쓸 것을 고른다. 가장 새것의 펫이 읽히지 않으면 bad로 돌려주어 지우지 않고 따로 남기게 한다.
+  같은 펫이 같은 곳에 있던 바로 앞 기록이 읽히면 그것을 쓴다(펫이 PC에 가 있던 기록으로 폰의 옛 기록을 되살리면 펫이 둘이 된다).
+  kept는 전에 못 읽어 따로 남긴 것. 지금 펫이 없고 그것이 이제 읽히면 되돌린다(healed) */
+export function pickSave(l, kept, load) {
+  const top = l[0], ok = c => !!c?.S && !!load(structuredClone(c.S))
+  if (top?.S && !ok(top)) { const o = l.slice(1).find(c => c.mode === top.mode && c.S?.pid && c.S.pid === top.S.pid && ok(c)); return { P: o ?? top, bad: top } }
+  if (!top?.S && (top?.mode ?? 'none') === 'none' && ok(kept)) return { P: kept, healed: 1 }
+  return { P: top ?? null }
+}
