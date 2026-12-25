@@ -37,6 +37,7 @@ const F = {
 }
 export const finds = Object.fromEntries(Object.entries({ ...F, ...DISHART, ...GOODS, ...SEAS, ...ORE, ...PALF }).map(([k, [r, p]]) => [k, bake(r, { ...P, ...p })]))
 
+const LAMP0 = ['.....oo.....', '....oTTo....', '..oooooooo..', '.oTTTTTTTTo.', '..orrrrrro..', '..orYYYYro..', '..orYYYYro..', '..orYYYYro..', '..orrrrrro..', '...oooooo...', '.....TT.....', '.....TT.....', '.....TT.....', '.....TT.....', '....oTTo....', '...oTTTTo...']
 export const props = {
   office: bake(SITE.office), dream: bake(SITE.dream), ...Object.fromEntries(Object.entries(PROP3).map(([k, r]) => [k, bake(r)])),
   mine: bake(MINE), bag: bake(BAG), dish: bake(['..oooooooooo..', '.oBwBBBBBBBBo.', 'oobbbbbbbbbboo', 'orrrrrrrrrrRRo', '.orrrwwrrrRRo.', '..oooooooooo..']),
@@ -45,7 +46,7 @@ export const props = {
   plot: [['................'], ['.......gg.......'], ['......g..g......', '.......gg.......'], ['.....gg.gg......', '....g.gGg.g.....', '......gGg.......'], ['.....gg.gg.g....', '...gg.rGggr.....', '....grgGgg.g....', '......gGg.......']].map(t => bake([...Array(5 - t.length).fill('................'), ...t, '.oooooooooooooo.', 'oTtTTTtTTTTtTTto', 'oTTTtTTTTtTTTTTo', '.oooooooooooooo.'])),
   gift: bake(['...oo..oo...', '..oyyooyyo..', '...oyyyyo...', 'oooooyyooooo', 'orrrryyrrrro', 'orrrryyrrrro', '.orrryyrrro.', '.oyyyyyyyyo.', '.orrryyrrro.', '.oooooooooo.']),
   cushion: bake(['...oooooooooooooo...', '.oopppppppppppppppoo'.slice(0, 20), 'opppwppppppppppwpppo', 'opppppppwwpppppppppo', '.ooRRRRRRRRRRRRRRoo.', '...oooooooooooooo...']),
-  lamp: bake(['.....oo.....', '....oTTo....', '..oooooooo..', '.oTTTTTTTTo.', '..orrrrrro..', '..orYYYYro..', '..orYYYYro..', '..orYYYYro..', '..orrrrrro..', '...oooooo...', '.....TT.....', '.....TT.....', '.....TT.....', '.....TT.....', '....oTTo....', '...oTTTTo...']),
+  lamp: bake(LAMP0),
   flower: bake(['....rr..yy..', '...rYYryYYy.', '...rYYryrry.', '....rr..yy..', '....g...g...', '..g..g.g....', '...g.gg..g..', '....gGg.g...', '..oooooooo..', '.onnnnnnnno.', '..oNnnnnno..', '..onnnnnno..', '...oooooo...']),
   post: bake(['..oooooooo..','.orrrrrrrro.','orrrrrrrrrro','orkkkkkkkkro','orrrrrrrrrro','.oRrrrrrrRo.','.oRwwwwwwRo.','.oRSwwwwSRo.','.oRwSwwSwRo.','.oRwwSSwwRo.','.oRwwwwwwRo.','.oRrrrrrrRo.','oRRRRRRRRRRo','oooooooooooo']),
   snow: bake(['....kkkkk...', '....kkkkk...', '..kkkkkkkkk.', '...owwwwwo..', '...owowowo..', '...owwnnwo..', '...rrrrrrr..', '..owwwwrrwo.', '.owwwwkwrwwo', '.owwwwwwwwSo', '.owwwwkwwwSo', '..owwwwwwSo.', '...ooooooo..']),
@@ -64,7 +65,10 @@ const HAT = {
   melon: [['...ooooo...', '..ogGgGgo..', '.oggGgGggo.', '.ogGggGggo.', 'ooooooooooo'], 3],
   diner: [['..ooooooo..', '.owrrwrrwo.', '.orrwrrwro.', 'oorwrrwrroo', 'oo.ooooo...'], 3], ...HAT2,
 }
-for (const k in PROPS) props[k] = bake(PROPS[k][0], { ...P, ...PROPS[k][1] }); export const trees = Object.fromEntries(Object.entries(TREES).map(([k, [r, p]]) => [k, bake(r, { ...P, ...p })])); props.tree = trees.summer
+for (const k in PROPS) props[k] = bake(PROPS[k][0], { ...P, ...PROPS[k][1] })
+/** 저녁에 켜지는 등불의 꺼진 모습(낮). 불빛 자리(Y)만 꺼진 종이 색으로 바꾼다. 가게와 도감의 그림은 켜진 모습 그대로 둔다 */
+export const unlit = { lamp: bake(LAMP0, { ...P, Y: P.l }), lantern: bake(PROPS.lantern[0], { ...P, ...PROPS.lantern[1], Y: P.l }), mlamp: bake(PROPS.mlamp[0], { ...P, ...PROPS.mlamp[1], Y: P.l }) }
+export const trees = Object.fromEntries(Object.entries(TREES).map(([k, [r, p]]) => [k, bake(r, { ...P, ...p })])); props.tree = trees.summer
 export const bits = Object.fromEntries(Object.entries(BITS).map(([k, r]) => [k, bake(r, k === 'z' ? { ...P, w: '#8CC4E8' } : P)]))
 const mid = r => { const a = r.search(/[^.]/), b = r.length - [...r].reverse().join('').search(/[^.]/); return (a + b) / 2 }
 const COAT = [null, ['#F7E3C0', '#DDB982'], ['#F1F5FF', '#C9D3EA'], ['#A9ABB8', '#7F8296'], ['#A06A48', '#7A4A30'], ['#F9C3CF', '#E8929F'], ['#BFE5D0', '#86C2A4'], ['#D6C8F0', '#A994D6'], ['#5C638F', '#434973'], ['#FBEB9A', '#E3C258'], ['#FFD9E6', '#C9B2F2'], ['#A5F0DC', '#8D9BF0'], ['#FFD75A', '#F0983A']], BAND = [null, '#D9483F', '#3E7CB1', '#4f9250', '#7d5bb0', '#F08AA5', '#7CC3E6', '#3b3350']
