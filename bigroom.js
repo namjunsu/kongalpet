@@ -1,7 +1,9 @@
 // 폰의 큰 방. 고른 벽지, 바닥, 창, 가구를 세로로 긴 방에 다시 그린다. 점 하나는 화면의 4px
 import { P } from './art.js'; import { FIRE } from './furniture.js'; import { isGray, SET, skyAt } from './room.js'; import { isNight, seasonOf } from './more.js'
 /** DOT 점 하나의 크기 · FLOOR 바닥의 깊이 · LANE 펫이 다니는 줄 (모두 화면 아래에서 센 점) */
-export const DOT = 4, FLOOR = 42, LANE = 14
+export let DOT = 4; export const FLOOR = 42, LANE = 14
+/** 폰 방은 점을 더 크게 그릴 수 있다(4~6). 껍데기와 띠는 문서가 달라 저마다 한 번씩 부른다 */
+export const setDot = n => { DOT = [4, 5, 6].includes(n) ? n : 4 }
 const K = P.o, RW = 104, OLD = 41
 const oval = (g, c, cx, cy, rx, ry) => { for (let y = -ry; y <= ry; y++) { const w = Math.round(rx * Math.sqrt(1 - y * y / (ry * ry + 1))); g(c, cx - w, cy + y, w * 2, 1) } }
 const rows = (g, r, x, y) => r.forEach((l, j) => [...l].forEach((c, i) => P[c] && g(P[c], x + i, y + j, 1, 1)))
@@ -57,7 +59,16 @@ export const roomKey = (r, W, H, now, wx, X) => [W, H, wx, +!!X, isNight(now), n
  * W, H는 점의 수. u 방 그림, a와 b는 번갈아 보일 불빛과 눈비, fire는 벽난로 불꽃 자리(왼쪽 아래 기준)
  * 크리스마스에는 처음 그대로인 벽지와 러그만 빨갛게 바꾸고, 산 것은 건드리지 않는다
  */
-export function bigRoom(r, W, H, now = Date.now(), wx = null, X = false) {
+export function bigRoom(r, W, H, now = Date.now(), wx = null, X = false, top = 0, front = 0) {
+  const q = room1(r, W, H - top - front, now, wx, X), lay1 = l => { if (!top && !front) return l.c.toDataURL(); const n = layer(W, H); n.x.drawImage(l.c, 0, top); return n }
+  if (!top && !front) return { u: lay1(q.o), a: lay1(q.A), b: lay1(q.B), fire: q.fire }
+  /** 세로로 긴 폰: 벽을 늘리는 대신 맨 위는 어두운 천장 띠로, 맨 아래는 소품을 놓지 않는 앞마루로 채운다 */
+  const o = lay1(q.o), g = o.g, nt = c => !q.night ? c : '#' + [.44, .42, .64].map((k, i) => Math.round(parseInt(c.slice(1 + i * 2, 3 + i * 2), 16) * k).toString(16).padStart(2, '0')).join(''), y = H - front
+  if (top) { g(nt('#5B3B4A'), 0, 0, W, top); for (let a = 9; a < W; a += 26) g(nt('#4A2E3C'), a, 0, 3, top - 4); g(nt('#7A5564'), 0, top - 4, W, 1); g(nt('#3a2230'), 0, top - 3, W, 3); for (let a = 0; a < W; a += 2) g('#3a22302e', a, top, 1, 1) }
+  if (front) { g(nt('#B9824C'), 0, y, W, front); g(nt('#7A4A24'), 0, y, W, 1); g(nt('#D9A468'), 0, y + 1, W, 1); for (const [d, s] of [[7, 13], [13, 37], [front - 1, 0]]) { if (d < front) g(nt('#8E5E32'), 0, y + d, W, 1); if (s) for (let a = s; a < W; a += 46) g(nt('#8E5E32'), a, y + (d === 7 ? 2 : 8), 1, d === 7 ? 5 : 5) } }
+  return { u: o.c.toDataURL(), a: lay1(q.A).c.toDataURL(), b: lay1(q.B).c.toDataURL(), fire: q.fire }
+}
+function room1(r, W, H, now, wx, X) {
   const o = layer(W, H), A = layer(W, H), B = layer(W, H), { x, g } = o, F = H - FLOOR, c = W >> 1, ox = (W - RW) / 2 | 0, night = isNight(now), more = Math.max(0, F - 55), dy = F - OLD, up = dy - (more * .5 | 0)
   const lx = Math.max(0, ox), rx = Math.min(W - RW, ox), right = X && r.right === 'none' ? 'fire' : r.right, tr = !X ? null : r.left === 'none' ? lx : right === 'none' ? W - 36 : null, L = [[c, H - LANE - 4, 40, .5]], after = []
   wall(o, r.wall, W, F, ox)
@@ -88,5 +99,5 @@ export function bigRoom(r, W, H, now = Date.now(), wx = null, X = false) {
     if (more > 8 && r.hang !== 'clock') { const a = W - 17, y = F - 47; oval(g, K, a, y, 8, 8); oval(g, '#3f7a45', a, y, 7, 7); oval(g, '#5FA05A', a - 1, y - 1, 5, 5); oval(g, K, a, y, 4, 4); oval(g, r.wall === 'plain' ? '#B8614F' : '#3f7a45', a, y, 3, 3); for (const [q, e] of [[-5, -5], [4, -3], [-6, 2], [5, 3], [0, -7]]) g('#F6C945', a + q, y + e, 1, 1); rows(g, ['rr.rr', 'rRrRr', '.r.r.'], a - 2, y + 6) }
   }
   if (night) dim(x, W, H, L); for (const f of after) f()
-  return { u: o.c.toDataURL(), a: A.c.toDataURL(), b: B.c.toDataURL(), fire }
+  return { o, A, B, fire, night }
 }
