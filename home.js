@@ -396,16 +396,19 @@ const upRow = () => { const u = DV.up, b = btn(u.p != null ? `받는 중 ${u.p}%
 const feedGrid = lead => { const g = h('div', 'grid' + (lead ? ' lead' : '')); for (const k of E.FOOD.filter(k => S.finds[k] > 1).slice(0, lead ? 4 : 99)) g.append(btn(`<img src="${finds[k]}" alt="">${E.FINDS[k][0]}<em>${S.finds[k] - 1}</em>`, () => api.cmd('feed', k), 'f')); return g }
 /** 폰의 펫 칸은 방이 화면 전체다: 큰 단추만 방의 앞마루에 남기고, 나머지(날짜, 소식)는 표지를 눌렀을 때 판으로 올라온다 */
 let cpt = 0, navAt = 0, pillAt = ''
+/** PC의 펫 칸도 폰처럼 방과 큰 단추만 먼저 보인다. 소식은 한 줄로 접혀 있다가 누르면 올라온다 */
+const pcOK = () => !api.phone && S && !S.out && !S.egg && !nowPg() && S.tips.how > 8 && (S.open || S.days >= 2) && tab === 'pet' && !adding && !(sub.ped && E.peddling(S, Date.now()))
 const cptOK = () => api.phone && S.rm && !S.out && !S.egg && !nowPg() && S.tips.how > 8 && (S.open || S.days >= 2) && tab === 'pet' && !(sub.ped && E.peddling(S, Date.now()))
 const pill = (t, n) => { const q = t + '|' + n; if (q !== pillAt) { pillAt = q; api.cmd('pill', t, n) } }
 const V = {
   job(m) { if (!game) { const b = h('div', 'backrow'); b.append(btn('‹ 펫으로', () => { tab = 'pet'; sub.pet = 'now'; sub.act = ''; more = 0; draw(1) }, 'back'), h('b', '', '놀이')); m.append(b) } if (S.out) return gone(m); if (S.egg) return eggs(m); if (!game) { m.append(segs('job', [['play', '미니게임'], ['cook', '부엌'], ['mon', '스트레스 풀기'], ['help', '길 친구']])); if (sub.job === 'play') { const rich = S.pouch >= 10; if (rich) chores(m); chores(m, 1); if (!rich) chores(m); return } if (sub.job === 'cook') return kitchen(m); if (sub.job === 'mon') return stress(m); if (sub.job === 'help') return care1(m) } chores(m) },
   pet(m) {
-    const ok = cptOK() && sub.pet === 'now', was = cpt; if (ok && sub.more) sub.news = 1
+    const pc = pcOK(), ok = (cptOK() || pc) && sub.pet === 'now', was = cpt; if (ok && sub.more) sub.news = 1
     V.pet0(m); cpt = 0; const G = ok && m.querySelector(':scope > .acts'); if (!G) return pill('', 0)
     const K = [...m.children], back = t => { const b = h('div', 'backrow'); b.append(btn('‹ 방으로', () => { sub.more = 0; sub.act = ''; sub.news = 0; draw(1) }, 'back'), h('b', '', t)); return b }
     /* 단추를 누르면 그 일만 판으로 올라온다. 소식 표지를 누르면 날짜와 소식이 올라온다 */
     if (was) m.classList?.add('rise') /* 방에서 판으로 바뀌는 순간에만 올라오는 움직임 */
+    if (pc) { const gi = K.indexOf(G), tail = K.slice(gi + 1), seg = K[0]?.matches('.seg') ? [K[0]] : []; if (sub.act) return void m.replaceChildren(...seg, back({ feed: '간식', focus: '집중', trip: '나들이' }[sub.act] ?? ''), ...tail.filter(e => !e.matches('.news, .fold'))); if (sub.more) return void m.replaceChildren(...seg, back('소식'), ...K.slice(0, gi).filter(e => e.matches('.today1')), ...tail.filter(e => !e.matches('.fold'))); const N = tail.filter(e => e.matches('.news, .row:not(.wx):not(.feel)')), tt = e => { const d = (e.querySelector('.row > div') ?? e.querySelector(':scope > div'))?.cloneNode(true); d?.querySelector('small')?.remove(); return d?.textContent.trim() ?? '' }, T = N.map(tt).filter(Boolean), q = E.nextMile(S), b = btn(`<span><b>${esc(T[0] ?? `함께 ${S.days}일${q ? ` / ${q[0]}일` : ''}`)}</b><small>${T.length > 1 ? `외 ${T.length - 1}개` : T.length ? '' : '오늘의 부탁'}</small></span><em>보기 ›</em>`, () => { sub.more = 1; draw(1); A.querySelector('main').scrollTop = 0 }, 'peek1' + (T.length ? ' new' : '')); m.classList?.add('pc1'); return void m.replaceChildren(...K.slice(0, gi), G, b) }
     if (sub.act) { m.replaceChildren(back({ feed: '간식', focus: '집중', trip: '나들이' }[sub.act] ?? ''), ...K.slice(K.indexOf(G) + 1).filter(e => !e.matches('.today1, .news, .fold'))); return pill('', 0) }
     if (sub.more) { G.remove(); m.querySelector(':scope > .fold')?.remove(); m.prepend(back('소식')); return pill('', 0) }
     const ttl = e => { const d = e.querySelector('.row > div')?.cloneNode(true); d?.querySelector('small')?.remove(); return d?.textContent.trim() ?? '' }, N = K.filter(e => e.matches('.news, .row:not(.wx):not(.feel)') && ttl(e))
