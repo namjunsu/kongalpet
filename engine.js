@@ -118,7 +118,7 @@ function ripen(s, now, rnd, ev) {
 /** 다 자란 뒤의 진화. 가까워지면 하루에 한 번 몸이 간질간질하다고만 흘린다 */
 function evolve(s, now, rnd, ev) {
   if (s.stage < 5 || s.offer || s.today.near < 600) return; const d = evoDay(s); if (s.days < d) { if (s.days >= d - 4 && !s.today.itch) { s.today.itch = 1; ev.push({ k: 'itch', t: ITCH[Math.min(ITCH.length - 1, rnd() * ITCH.length | 0)] }) } return }
-  const k = nextEvo(s), was = s.look.evo; s.evo.push({ k, d: s.days }); s.look.evo = k; s.today.big = `나는 ${EVO[k].name} ${PETS[s.pet]}! 나도 몰랐던 내가 있었다.`; note(s, now, `${josa(s.name, '이', '가')} 「${EVO[k].name}」 모습으로 진화했어요!`); s.mood = 100; ev.push({ k: 'evo', id: k, was, name: EVO[k].name, say: EVO[k].say })
+  const k = nextEvo(s), was = s.look.evo; s.evo.push({ k, d: s.days }); const keep = !!s.look.fur; if (!keep) s.look.evo = k; /* 사진으로 우리 아이 털색을 입혔으면 덮지 않고 받아 두기만 한다 */ s.today.big = keep ? `「${EVO[k].name}」 모습이 생겼다. 그래도 지금 내 털이 좋다.` : `나는 ${EVO[k].name} ${PETS[s.pet]}! 나도 몰랐던 내가 있었다.`; note(s, now, keep ? `「${EVO[k].name}」 모습이 생겼어요. 꾸미기에서 입어 볼 수 있어요` : `${josa(s.name, '이', '가')} 「${EVO[k].name}」 모습으로 진화했어요!`); s.mood = 100; ev.push({ k: 'evo', id: k, was, name: EVO[k].name, say: EVO[k].say, keep })
 }
 export function roll(s, rnd, now = s.last) {
   const c = combo(s), src = [['base', 1], [seasonOf(now), 1], ...(isNight(now) ? [['moon', .8]] : []), ...Object.entries(s.jobs).map(([k, r]) => [k, 1 + r]), ...(c ? [[c.id, 3]] : [])]
@@ -132,10 +132,10 @@ const hours = n => n < 3600 ? `${Math.max(1, Math.round(n / 60))}분` : `${Math.
 /** 그날 정말 있었던 일로만 펫이 일기를 쓴다 */
 export function diary(s) {
   const T = s.today, me = s.call || '집사', L = [], P = s.nature === 'proud'
-  L.push(T.secs >= 60 ? `${josa(me, '이랑', '랑')} ${hours(T.secs)} 같이 있었다.` : '오늘은 거의 못 만났다.')
+  L.push(T.secs >= 60 ? `${josa(me, '이랑', '랑')} ${hours(T.secs)} 같이 있었다.` : s.days < 2 ? '오늘 처음 만났다.' : '오늘은 혼자 창밖을 봤다. 구름이 재밌었다.')
   const M = []; if (T.big) M.push(T.big); if (T.pal) M.push(T.pal.w === 'went' ? `${T.pal.card.name}네 놀러 갔다 왔다. ${P ? '뭐, 나쁘지 않았다.' : '또 가고 싶다.'}` : `${josa(T.pal.card.name, '이', '가')} 놀러 왔다. ${P ? '내 방석은 안 빌려줬다.' : '내 방석을 빌려줬다.'}`)
   if (T.small && LITTLE[T.small]) M.push(LITTLE[T.small][4]); if (T.trip) M.push('폰에도 다녀왔다. 주머니 속은 생각보다 아늑했다.'); if (T.best) M.push(`${josa(FINDS[T.best][0], '을', '를')} 찾은 게 제일 자랑스럽다.`); if (T.focus) M.push(`${josa(me, '이', '가')} 집중하는 동안 옆에서 조용히 있었다. 나도 잘했다.`); if (T.dug) M.push(`광산에서 ${T.dug}번 캤다. 발이 까매졌다.`); L.push(...M.slice(0, 3))
-  L.push(T.pet > 1 ? `${T.pet}번이나 쓰다듬어 줬다. ${P ? '딱히 좋진 않았다. 조금 좋았다.' : '따뜻했다.'}` : T.pet ? '한 번 쓰다듬어 줬다. 내일은 더 해 주면 좋겠다.' : P ? '쓰다듬어 주지 않았다. 흥. 하나도 안 서운하다.' : '쓰다듬어 달라고 말할 걸 그랬다.')
+  L.push(T.pet > 1 ? `${T.pet}번이나 쓰다듬어 줬다. ${P ? '딱히 좋진 않았다. 조금 좋았다.' : '따뜻했다.'}` : T.pet ? `한 번 쓰다듬어 줬다. ${P ? '나쁘지 않았다.' : '기분이 좋았다.'}` : P ? '나는 혼자서도 잘 논다. 진짜다.' : '나는 나대로 잘 놀았다.')
   if (T.ate) L.push(T.ate === s.fav ? `${josa(FINDS[T.ate][0], '을', '를')} 줬다! 내가 제일 좋아하는 건데 어떻게 알았지.` : `${josa(FINDS[T.ate][0], '을', '를')} 얻어먹었다.`); if (T.hid) L.push('숨바꼭질도 했다. 나는 아주 잘 숨는다.')
   L.push({ sweet: '내일도 옆에 붙어 있어야지.', slow: '졸려서 그만 쓴다.', curious: '내일은 화면 저쪽 끝을 조사할 거다.', foodie: '내일은 뭘 먹을까.', proud: '이 일기는 아무도 보지 마.' }[s.nature]); return L.join(' ')
 }
@@ -180,7 +180,7 @@ export function tick(s, now, idle = 0, rnd = Math.random) {
   if (s.pets.length && s.today.near >= 60) { const e = tourMail(s, now); if (e.length) { note(s, now, `${e[0].name}에게서 편지가 왔어요`); ev.push(...e) } }
   { const q = qletter(s, now, idle); if (q.length) { note(s, now, '모험 초대장이 왔어요'); ev.push(...q) } }
   { const w = s.hide ? '' : comes(s, now, idle); if (w) { if (STALL[w]) stall(s, now, w); else unpack(s, now, wares(s, w), w); if (!['capybara', 'squirrel'].includes(w)) note(s, now, `${josa(sellerOf(s.ped).title, '이', '가')} 왔어요`); ev.push({ k: 'ped', w }) } }
-  s.today.secs += sec; if (!sleep && !s.hide) { if (idle < 60) s.today.near += sec; if (s.today.near >= 600) ev.push(...meet(s, now, rnd)); if (idle < 60 && !s.visit && !s.focus) { ripen(s, now, rnd, ev); evolve(s, now, rnd, ev) } deal(s, rnd, ev) }
+  s.today.secs += sec; if (!sleep && !s.hide) { if (idle < 60) s.today.near += sec; if (s.today.near >= 60) ev.push(...meet(s, now, rnd)); /* 만지지 않아도 1분 곁에 있으면 만난 날 */ if (idle < 60 && !s.visit && !s.focus) { ripen(s, now, rnd, ev); evolve(s, now, rnd, ev) } deal(s, rnd, ev) }
   if (s.focus) for (const p of s.pals) if (p.fo > now && P.online(p, now)) (s.today.fw ??= {})[p.id] = (s.today.fw[p.id] ?? 0) + sec
   if (s.focus && now >= s.focus) { const W = s.pals.find(p => s.today.fw?.[p.id] >= 300), b = W && (s.today.duo ?? 0) < 4 ? 6 : 0; s.today.fw = {}; if (W) { s.today.duo = (s.today.duo ?? 0) + 1; s.acorn += b; ev.push({ k: 'duo', name: W.name, a: b }); note(s, now, `${josa(W.name, '과', '와')} 같이 집중했어요`) } s.focus = 0; s.focused++; const a = s.today.focus++ < 4 ? 8 : 0; s.acorn += a; note(s, now, '같이 집중했어요'); ev.push({ k: 'focus', a }) }
   ev.push(...bookDia(s, now)); const so = P.social(s, now, idle, rnd), hf = so.find(e => e.k === 'homefrom'); ev.push(...so); if (hf && (!s.deeds.steal || rnd() < .7)) { if (!s.deeds.steal && !s.deed && s.stage > 0) s.deed = { id: 'steal', f: hf.name }; else happen(s, 'trip', hf.name, rnd) }
@@ -322,8 +322,8 @@ const cleanSets = (l, wear) => (Array.isArray(l) ? l.slice(0, 3) : []).map(o => 
 /** 굴 탐험에서 남는 것: 모은 광석, 강화, 도구, 가구, 기념품. 굴 지도는 기기에 두고 저장에는 넣지 않는다 */
 export function cleanCave(c) {
   if (!c || typeof c !== 'object' || Array.isArray(c)) return null; const b = {}, n = (v, hi) => Number.isFinite(+v) ? Math.max(0, Math.min(hi, Math.floor(+v))) : 0
-  for (const k of ['love', 'treat', 'stg', 'sky', 'tier', 'trips', 'deep', 'won', 'zone']) b[k] = n(c[k], 1e6); b.seed = n(c.seed, 1e9); b.at = n(c.at, 1e14); b.plantAt = n(c.plantAt, 1e14)
-  for (const k of ['bank', 'tr', 'gad', 'furn', 'souv', 'grow']) { b[k] = {}; const q = c[k]; if (q && typeof q === 'object' && !Array.isArray(q)) for (const [j, v] of Object.entries(q).slice(0, 80)) if (/^[a-z0-9]{0,12}$/.test(j)) b[k][j] = n(v, 1e6) }
+  for (const k of ['love', 'treat', 'stg', 'sky', 'tier', 'trips', 'deep', 'won', 'zone']) b[k] = n(c[k], 1e6); for (const k of ['keys', 'fr', 'rel', 'flw', 'stars']) if (c[k] !== undefined) b[k] = n(c[k], 1e6); /* 예전 판에서 온 것에는 없다. 0으로 적으면 있던 것을 지운다 */ b.seed = n(c.seed, 1e9); b.at = n(c.at, 1e14); b.plantAt = n(c.plantAt, 1e14)
+  for (const k of ['bank', 'tr', 'gad', 'furn', 'souv', 'grow', 'off']) { if (k === 'off' && c.off === undefined) continue; b[k] = {}; const q = c[k]; if (q && typeof q === 'object' && !Array.isArray(q)) for (const [j, v] of Object.entries(q).slice(0, 80)) if (/^[a-z0-9]{0,12}$/.test(j)) b[k][j] = n(v, 1e6) }
   for (const k of ['size', 'mod', 'wear']) b[k] = typeof c[k] === 'string' && /^[a-z0-9]{0,12}$/.test(c[k]) ? c[k] : ''; return b
 }
 /** 굴에서 만든 가구는 펫 방이나 띠에도 하나씩 생긴다 */

@@ -113,11 +113,13 @@ export function talk(s, p, now, last) {
   if (now - (last.hi ?? 0) > 9e4 || (last.fo ?? 0) !== s.focus) { last.hi = now; last.fo = s.focus; L.push({ k: 'hi', card: card(s), box: 1, g: 2, fo: s.focus }) } if (!p.who) return L
   if (v?.st === 'ask' && now - (last.go ?? 0) > 2500) { last.go = now; L.push({ k: 'go', id: v.id, card: card(s), note: v.note, gift: v.gift }) }
   if (g && g.pats !== last.pats) { last.pats = g.pats; if (g.pats) L.push({ k: 'pat', id: g.id, c: g.pats }) }
-  const o = p.out.find(o => p.box || !o.gift && o.t); if (o && online(p, now) && now - (last.note ?? 0) > 5e3) { last.note = now; L.push(paper(o)) } return L
+  const o = p.out.find(o => p.box || !o.gift && o.t); if (o && online(p, now) && now - (last.note ?? 0) > 5e3) { last.note = now; L.push(paper(o)) } return L.map(m => ({ ...m, to: p.who }))
 }
 /** 친구가 한 말을 듣는다. washed: 모습을 씻는 함수. 돌려줄 말은 say에 담는다 */
-export function hear(s, p, m, now, washed, FINDS) {
+export function hear(s, p, m, now, washed, FINDS) { const r = listen(s, p, m, now, washed, FINDS); if (p.who) r.say = r.say.map(o => ({ ...o, to: p.who })); return r }
+function listen(s, p, m, now, washed, FINDS) {
   const ev = [], say = [], R = { ev, say }; if (!m || typeof m !== 'object' || typeof m.who !== 'string' || !/^[0-9a-f-]{36}$/.test(m.who) || m.who === s.uid || !Number.isFinite(m.n)) return R
+  if (typeof m.to === 'string' && m.to && m.to !== s.uid) { if (!p.who && !p.mine) { cutPal(s, p.id); ev.push({ k: 'palno', why: 'full' }) } return R } // 다른 사람에게 하는 말이다. 초대 하나를 둘이 받으면 같은 길에서 들린다. 아직 못 이어졌으면 자리가 찬 초대다
   if (p.who && p.who !== m.who) return R; if (m.n <= p.n || m.n > now + 864e5) return R; p.n = m.n; if (m.v !== 1) return R; const no = banned(s, p, m.who); if (no) { ev.push(no); return R }
   const id = typeof m.id === 'string' && /^[0-9a-f-]{36}$/.test(m.id) ? m.id : null, first = !p.who, was = online(p, now); if (m.k === 'cut') { if (!first) { ev.push({ k: 'palcut', name: p.name }); cutPal(s, p.id) } return R }
   if (m.card) { const c = washed(m.card); if (!c) return R; p.card = c; p.name = c.name } if (first) { if (!p.card) return R; p.who = m.who; p.at = now; ev.push({ k: 'palnew', name: p.name }) } p.seen = now; if (m.k === 'hi') { if (m.g >= 2) p.g = 2; p.fo = Number.isFinite(m.fo) && m.fo > now && m.fo < now + 36e5 ? m.fo : 0 } if (m.box && !p.box) { p.box = 1; p.out = p.out.filter(o => !o.box) } if (!was && m.k === 'hi') { say.push({ k: 'hi', card: card(s), box: 1, g: 2, fo: s.focus }); if (!first) ev.push({ k: 'palon', name: p.name }) }

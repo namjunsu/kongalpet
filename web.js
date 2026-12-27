@@ -10,7 +10,7 @@ addEventListener('pointerdown', () => { touched = true }, true); addEventListene
 navigator.storage?.persist?.().catch(() => {})
 addEventListener('DOMContentLoaded', () => {
   const UA = navigator.userAgent, win = /Windows NT/.test(UA), ios = /iPhone|iPad|iPod/.test(UA) || /Macintosh/.test(UA) && navigator.maxTouchPoints > 1, kakao = /KAKAOTALK/i.test(UA)
-  const inApp = kakao || /NAVER\(|Instagram|FBAN|FBAV|Line\//i.test(UA), app = navigator.standalone || matchMedia('(display-mode: standalone)').matches
+  const inApp = kakao || /NAVER\(|Instagram|FBAN|FBAV|Line\/|Barcelona|Threads|Twitter|; wv\)/i.test(UA), app = navigator.standalone || matchMedia('(display-mode: standalone)').matches
   document.querySelector('#home').addEventListener('load', e => e.target.contentWindow.addEventListener('focusout', () => setTimeout(() => scrollTo(0, 0), 60))) // 자판이 닫힌 뒤 밀린 화면을 되돌린다
   let has = false; try { has = !!JSON.parse(localStorage.getItem('kongal:phone'))?.S } catch { /* 새로 시작 */ }
   if (win && !app) { const a = document.createElement('a'); a.id = 'get'; a.href = SETUP; a.textContent = '윈도우용 받기'; named(a); document.body.append(a) }
@@ -34,6 +34,6 @@ addEventListener('DOMContentLoaded', () => {
     add('p', '홈 화면에 추가하면 앱처럼 쓸 수 있고, 펫도 안전하게 지낼 수 있어요.')
     if (inv) { const b = add('button', '1. 초대 복사하기', 'main'); b.onclick = () => keep(b); add('p', '2. 홈 화면에 추가하기') }
     steps(['주소 왼쪽의 줄 세 개 그림을 눌러요. 없으면 ··· 를 눌러요', '「공유」를 눌러요. 안 보이면 주소를 길게 눌러요', '아래로 내려 「홈 화면에 추가」를 눌러요', '「추가」를 눌러요', '홈 화면에 생긴 콩알펫을 열어요', ...(inv ? ['펫을 고르고 「친구」에서 「초대 받기」를 눌러요'] : [])])
-    add('button', '여기서 잠깐만 볼래요').onclick = () => { w.replaceChildren(); add('h2', '여기서 볼까요?'); add('p', '여기서 키운 펫은 홈 화면의 콩알펫으로 옮길 수 없어요. 한동안 안 열면 사라질 수도 있어요.'); add('button', '홈 화면에 추가할래요', 'main').onclick = () => location.reload(); add('button', '그래도 볼래요').onclick = close }
+    add('button', '여기서 잠깐만 볼래요').onclick = () => { w.replaceChildren(); add('h2', '여기서 볼까요?'); add('p', '일주일 넘게 안 열면 여기서 키운 펫이 사라질 수 있어요. 나중에 홈 화면으로 옮기려면 「설정 → 이름과 잇기」에서 이사 번호를 만들어요.'); add('button', '홈 화면에 추가할래요', 'main').onclick = () => location.reload(); add('button', '그래도 볼래요').onclick = close }
   }
 })
