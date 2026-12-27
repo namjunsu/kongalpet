@@ -35,13 +35,15 @@ export const cardOf = id => CARD[id] ?? CARD2[id]
 export const shine = d => SHINE.findLastIndex(q => d >= q[0])
 const yearOf = t => { const d = new Date(t); return d.getFullYear() + (d.getMonth() === 11 ? 1 : 0) } // 십이월은 다음 해 겨울과 한 장
 export const cardKey = c => CARD[c.id] ? c.id + c.pid : c.id + (c.y || '')
+/** 지금 모습을 적어 둔다. faceOf로 되돌린다 */
+export const faceNow = (s, st = s.stage) => ({ n: s.name, p: s.pet, r: s.rare ?? 0, st, j: st < 3 ? {} : { ...s.jobs }, k: LK.map(k => s.look[k] ?? 0), w: worn(s.look) })
 /** 새로 생긴 카드를 넣는다. 이미 한참 지난 날의 것은 날짜를 비운다 */
 export function snap(s, now, X) {
   if (s.egg || s.cards.length >= CMAX) return []; const has = new Set(s.cards.map(cardKey)), got = []
   for (const L of [CARD, CARD2]) for (const id in L) {
     const c = L[id], y = c.yr ? yearOf(now) : 0; if (has.has(cardKey({ id, pid: s.pid, y })) || !c.f(s, X) || s.cards.length >= CMAX) continue
     const st = c.st ?? s.stage, old = c.late ? s.days > c.late + 1 : c.st != null && s.stage > c.st + 1
-    s.cards.push({ id, y, pid: s.pid, n: s.name, p: s.pet, r: s.rare ?? 0, st, j: st < 3 ? {} : { ...s.jobs }, k: LK.map(k => s.look[k] ?? 0), w: worn(s.look), d: c.late ?? s.days, t: old ? 0 : now }); got.push(id)
+    s.cards.push({ id, y, pid: s.pid, ...faceNow(s, st), d: c.late ?? s.days, t: old ? 0 : now }); got.push(id)
   }
   if (!got.length) return []; s.cardNew = Math.min(99, (s.cardNew ?? 0) + got.length); return [{ k: 'card', id: got[0], n: got.length }]
 }
@@ -50,9 +52,10 @@ export const daysOf = (s, c) => s.pid === c.pid ? s.days : Math.max(c.d, s.pets.
 /** 카드 속 모습 */
 export const faceOf = c => ({ pet: c.p, stage: c.st, rare: c.r, jobs: c.j, look: { ...Object.fromEntries(LK.map((k, i) => [k, c.k[i]])), ...c.w } })
 /** 밖에서 온 카드 검사. X: 아는 펫·재주·꾸미기인지 보는 것 */
+export function cleanFace(c, X) { const n = (v, hi) => Number.isFinite(v) ? Math.min(hi, Math.max(0, Math.floor(v))) : 0; return X.pet(c.p) ? { n: String(c.n ?? '').slice(0, 8), p: c.p, r: n(c.r, 3), st: n(c.st, 5), j: X.jobs(c.j), k: X.look(c.k), w: X.worn(c.w) } : null }
 export function cleanCards(b, s, X) {
   const n = (v, hi) => Number.isFinite(v) ? Math.min(hi, Math.max(0, Math.floor(v))) : 0, seen = new Set(), L = Array.isArray(s.cards) ? s.cards.slice(0, CMAX) : []
   b.cards = L.map(c => { if (!c || typeof c.id !== 'string' || !(Object.hasOwn(CARD, c.id) || Object.hasOwn(CARD2, c.id)) || !X.pet(c.p) || typeof c.pid !== 'string' || !/^[\w-]{1,40}$/.test(c.pid)) return null
-    const o = { id: c.id, y: cardOf(c.id).yr ? n(c.y, 9999) : 0, pid: c.pid, n: String(c.n ?? '').slice(0, 8), p: c.p, r: n(c.r, 3), st: n(c.st, 5), j: X.jobs(c.j), k: X.look(c.k), w: X.worn(c.w), d: n(c.d, 9999), t: n(c.t, 4e12) }, k = cardKey(o); return seen.has(k) ? null : (seen.add(k), o) }).filter(Boolean)
+    const o = { id: c.id, y: cardOf(c.id).yr ? n(c.y, 9999) : 0, pid: c.pid, ...cleanFace(c, X), d: n(c.d, 9999), t: n(c.t, 4e12) }, k = cardKey(o); return seen.has(k) ? null : (seen.add(k), o) }).filter(Boolean)
   b.cardNew = Math.min(b.cards.length, n(s.cardNew, 99))
 }

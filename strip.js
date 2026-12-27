@@ -131,7 +131,7 @@ function* shoStand(d) { act = 'outing'; while (shoO?.play) { dir = d; yield } ac
 function shoDone(e) {
   const o = shoO, at0 = placeNow === 'beach'; shoO = null; if (rtE?.dataset.sho) unbell(); clearInterval(o?.t); o?.b?.remove()
   if (o?.e) { const w = o.e; w.classList.remove('hit'); w.onclick = null; const far = { letter: e.st < 3 ? 'float' : 'walk', turtle: 'walk', crab: 'walk' }[e.id] ?? 'gone'; w.classList.add(far); setTimeout(() => w.remove(), far === 'gone' ? 700 : 3600) }
-  if (S.hide || S.out || !here) return; if (!hush()) say(`${at0 ? '' : '바닷가에서요, '}${e.t}${e.keep && !/[!?.]$/.test(e.t) ? '.' : ''}${e.keep ? ` 「${E.FINDS[e.keep][0]}」${E.josa(E.FINDS[e.keep][0], '을', '를').slice(-1)} 얻었어요` : ''}${e.a ? ` (도토리 ${e.a}개)` : ''}`, 'new long', 9000, 1)
+  if (S.hide || S.out || !here) return; if (!hush()) say(`${at0 ? '' : '바닷가에서요, '}${e.t}${e.keep && !/[!?.]$/.test(e.t) ? '.' : ''}${e.keep ? ` 「${E.FINDS[e.keep][0]}」${E.josa(E.FINDS[e.keep][0], '을', '를').slice(-1)} 얻었어요` : ''}${e.a ? ` (도토리 ${e.a}개)` : ''}${e.pc ? `${/[!?.]$/.test(e.t) && !e.keep && !e.a ? '' : '.'} 엽서도 써 뒀어요!` : ''}`, 'new long', 9000, 1)
   if (!held && !cards && now() > shiftT) { reset(); brain = shoJoy(e) }
 }
 function* shoJoy(e) { act = 'outing'; if (e.keep) { showItem({ id: e.keep, fresh: e.fresh }, 1); sfx('win') } face = 'happy'; spark(e.keep ? 8 : 3); yield* jump(22); yield* rest(.6); yield* jump(16); yield* rest(2.4); face = 'open'; act = '' }

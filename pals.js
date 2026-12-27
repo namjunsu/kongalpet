@@ -4,7 +4,7 @@ export const KEEPS = { bracelet: ['우정 팔찌', 'pal', 1], photo: ['같이 �
 const ODDS = [['bracelet', 44], ['photo', 34], ['ribbon', 18], ['pairkey', 4]], uid = () => crypto.randomUUID()
 /** 가구처럼 도토리로 사서 보내는 선물의 값. engine이 채운다 */
 export const PRICE = {}, SAME = 30 // 이미 있는 가구를 받으면 도토리로
-import { SOUV } from './shore.js'; import { gain } from './kitchen.js'
+import { SOUV } from './shore.js'; import { faceNow, faceOf } from './cards.js'; import { pcOf } from './pcard.js'; import { gain } from './kitchen.js'
 export const newer = g => Object.hasOwn(PRICE, g) || Object.hasOwn(DISHES, g) // 예전 판은 모르는 선물
 import { DISHES } from './kitchen.js'; import { duetEnd } from './duet.js'
 export const canGive = (s, p, g) => typeof g === 'string' && !Object.hasOwn(KEEPS, g) && !Object.hasOwn(SOUV, g) && (!newer(g) || p?.g >= 2) && (Object.hasOwn(PRICE, g) ? s.acorn >= PRICE[g] && !s.today.deco : s.finds[g] > 1)
@@ -69,7 +69,7 @@ export const full = (p, now) => !online(p, now) && p.out.length >= 5
 export function visit(s, id, note, gift, now, self = 0) { const p = pal(s, id); if (cant(s, p, now)) return [{ k: 'visitno', why: cant(s, p, now) }]; s.visit = { id: uid(), pal: id, st: 'ask', at: now, until: 0, note: text(note), gift: canGive(s, p, gift) ? gift : null, pats: 0, self: self ? 1 : 0, far: 0 }; return online(p, now) ? [] : far(s, p, now) }
 function far(s, p, now) { const v = s.visit; if (p.out.length >= 5) { v.st = 'on'; v.far = 2; v.until = now + VISIT; v.gift = null; v.note = ''; return [{ k: 'visit', name: p.name, far: 2 }] } v.st = 'on'; v.far = 1; v.until = now + VISIT; v.gift = pay(s, p, v.gift); if (v.gift) mem(p, { gave: v.gift }); p.out.push({ id: v.id, t: v.note, at: now, gift: v.gift, came: 1, box: 0 }); return [{ k: 'visit', name: p.name, far: 1 }] }
 /** 쪽지 남기기. 상대가 꺼져 있으면 잠가서 우편함에 맡긴다 */
-export function write(s, id, t, now) { const p = pal(s, id); t = text(t); if (!p?.who || !t || p.out.length >= 5) return []; p.out.push({ id: uid(), t, at: now, gift: null, came: 0, box: 0 }); return [{ k: 'wrote', name: p.name, on: online(p, now) }] }
+export function write(s, id, t, now, pc = '') { const p = pal(s, id); t = text(t); if (!p?.who || !t || p.out.length >= 5) return []; p.out.push({ id: uid(), t, at: now, gift: null, came: 0, box: 0, ...(pc && { pc }) }); return [{ k: 'wrote', name: p.name, on: online(p, now) }] }
 /** 커피 보내기. 정해 둔 말과 함께 바로 간다 */
 export function treat(s, id, t, now, cost) { const p = pal(s, id); t = text(t); if (!p?.who || !(p.g >= 2) || p.out.length >= 5 || s.acorn < cost) return []; s.acorn -= cost; mem(p, { gave: 'coffee' }); p.out.push({ id: uid(), t, at: now, gift: 'coffee', came: 0, box: 0 }); return [{ k: 'treat', name: p.name, on: online(p, now) }] }
 /** 둘이 가는 모험을 마쳤다. 만난 것으로 치고, 자리가 있으면 친구에게 소식이 간다 */
@@ -88,7 +88,7 @@ export function social(s, now, idle, rnd) {
   if (s.opt.pal === 2 && s.pals.length && idle < 300 && s.today.alone < 2 && rnd() < 1 / 5400) { const l = s.pals.filter(p => online(p, now) && !cant(s, p, now)); if (l.length) { s.today.alone++; ev.push(...visit(s, l[rnd() * l.length | 0].id, '', null, now, 1)) } } return ev
 }
 export const card = s => ({ name: s.name, pet: s.pet, stage: s.stage, lv: s.lv, rare: s.rare, jobs: s.jobs, look: s.look, egg: s.egg ? 1 : 0 })
-const paper = o => ({ k: 'note', id: o.id, t: o.t, gift: o.gift, came: o.came })
+const paper = o => ({ k: 'note', id: o.id, t: o.t, gift: o.gift, came: o.came, ...(o.pc && { pc: o.pc }) })
 /** 우편함에 맡길 것: 꺼져 있는 친구에게 갈 쪽지와, 아직 이어지지 않은 친구에게 하는 첫인사 */
 export function parcels(s, p, now, last) {
   if (!p.who) return p.mine || last.first ? [] : [{ to: 'host', id: uid(), m: { k: 'hi', card: card(s), g: 2 } }]
@@ -105,7 +105,7 @@ export function unbox(s, p, m, now, washed, FINDS) {
 function open(s, p, m, now, FINDS) {
   const id = typeof m.id === 'string' && /^[0-9a-f-]{36}$/.test(m.id) ? m.id : null, t = p.mute ? '' : text(m.t), gift = typeof m.gift === 'string' && Object.hasOwn(FINDS, m.gift) && !Object.hasOwn(KEEPS, m.gift) ? m.gift : null, came = m.came && s.opt.pal ? 1 : 0
   if (!id || !t && !gift && !came || p.got.includes(id)) return []; p.got = [...p.got, id].slice(-40); const fresh = take(s, p, gift); if (gift) mem(p, { got: gift }); if (came) { p.came++; mem(p, { at: now }); if (p.card) s.today.pal = { w: 'came', card: p.card }; s.mood = Math.min(100, s.mood + 10) }
-  const at = Number.isFinite(m.at) && m.at > now - 31 * 864e5 && m.at < now ? m.at : now; box(s, p, t, gift, at, came); return [came || gift ? { k: 'came', name: p.name, t, gift, by: came, fresh, a: 0 } : { k: 'note', name: p.name, t }]
+  const at = Number.isFinite(m.at) && m.at > now - 31 * 864e5 && m.at < now ? m.at : now; box(s, p, t, gift, at, came, t && pcOf(m.pc) ? m.pc : ''); return [came || gift ? { k: 'came', name: p.name, t, gift, by: came, fresh, a: 0 } : { k: 'note', name: p.name, t }]
 }
 /** 지금 이 친구에게 할 말. 1초마다 묻고, 답이 올 때까지 같은 말을 되풀이해도 된다 */
 export function talk(s, p, now, last) {
@@ -136,11 +136,11 @@ function listen(s, p, m, now, washed, FINDS) {
   if (m.k === 'note' && id) { say.push({ k: 'read', id }); ev.push(...open(s, p, m, now, FINDS)) }
   if (m.k === 'read' && id) p.out = p.out.filter(o => o.id !== id); return R
 }
-const box = (s, p, t, gift, now, came = 0) => { s.mail.unshift({ at: now, who: p.who, from: p.name, t, gift, came }); s.mail.length = Math.min(s.mail.length, MAXBOX); s.mailNew = Math.min(99, s.mailNew + 1) }
+const box = (s, p, t, gift, now, came = 0, pc = '') => { s.mail.unshift({ at: now, who: p.who, from: p.name, t, gift, came, ...(pc && p.card && { pc, f: faceNow(p.card) }) }); s.mail.length = Math.min(s.mail.length, MAXBOX); s.mailNew = Math.min(99, s.mailNew + 1) }
 /** 다른 기기에서 온 저장에서 아는 것만 옮긴다 */
-export function cleanPals(b, s, washed, FINDS, good) {
+export function cleanPals(b, s, washed, FINDS, good) { const look = f => { const c = f && typeof f === 'object' && washed({ name: f.n, pet: f.p, stage: f.st, rare: f.r, ...faceOf({ ...f, k: Array.isArray(f.k) ? f.k : [], w: f.w ?? {} }) }); return c ? faceNow(c) : null }
   const num = (v, d = 0) => typeof v === 'number' && v >= 0 && v <= 8.64e15 ? v : d, str = (v, n) => typeof v === 'string' ? v.slice(0, n) : '', arr = (x, n) => Array.isArray(x) ? x.slice(0, n) : [], U = v => typeof v === 'string' && /^[0-9a-f-]{36}$/.test(v), gift = g => typeof g === 'string' && Object.hasOwn(FINDS, g) ? g : null
-  if (U(s.uid)) b.uid = s.uid; b.pals = arr(s.pals, PALS).filter(p => U(p?.id) && good(p.secret)).map(p => ({ id: p.id, secret: p.secret, mine: p.mine ? 1 : 0, who: U(p.who) ? p.who : '', name: str(p.name, 8), card: p.card ? washed(p.card) : null, seen: num(p.seen), n: num(p.n), went: num(p.went), came: num(p.came), at: num(p.at), box: p.box ? 1 : 0, g: p.g >= 2 ? 2 : 0, fo: 0, hi: p.hi ? 1 : 0, mute: p.mute ? 1 : 0, mem: p.mem && typeof p.mem === 'object' ? { at: num(p.mem.at), gave: gift(p.mem.gave), got: gift(p.mem.got), no: num(p.mem.no) } : null, out: arr(p.out, 5).filter(o => U(o?.id)).map(o => ({ id: o.id, t: text(o.t), at: num(o.at), gift: gift(o.gift), came: o.came ? 1 : 0, box: o.box ? 1 : 0 })), got: arr(p.got, 40).filter(U) }))
-  b.ban = arr(s.ban, BANS).filter(x => U(x?.u)).map(x => ({ u: x.u, n: str(x.n, 8) })); b.rep = arr(s.rep, 10).filter(r => U(r?.id) && U(r.u) && Object.hasOwn(WHY, r.why)).map(r => ({ id: r.id, u: r.u, why: r.why, n: str(r.n, r.u === FB ? 20 : 8), t: r.u === FB ? str(r.t, 160) : text(r.t) })); b.mail = arr(s.mail, MAXBOX).map(m => ({ at: num(m?.at), who: U(m?.who) ? m.who : '', from: str(m?.from, 8), t: text(m?.t), gift: gift(m?.gift), came: m?.came ? 1 : 0 })); b.mailNew = Math.min(99, num(s.mailNew)); const has = id => b.pals.some(p => p.id === id), v = s.visit, g = s.guest
+  if (U(s.uid)) b.uid = s.uid; b.pals = arr(s.pals, PALS).filter(p => U(p?.id) && good(p.secret)).map(p => ({ id: p.id, secret: p.secret, mine: p.mine ? 1 : 0, who: U(p.who) ? p.who : '', name: str(p.name, 8), card: p.card ? washed(p.card) : null, seen: num(p.seen), n: num(p.n), went: num(p.went), came: num(p.came), at: num(p.at), box: p.box ? 1 : 0, g: p.g >= 2 ? 2 : 0, fo: 0, hi: p.hi ? 1 : 0, mute: p.mute ? 1 : 0, mem: p.mem && typeof p.mem === 'object' ? { at: num(p.mem.at), gave: gift(p.mem.gave), got: gift(p.mem.got), no: num(p.mem.no) } : null, out: arr(p.out, 5).filter(o => U(o?.id)).map(o => ({ id: o.id, t: text(o.t), at: num(o.at), gift: gift(o.gift), came: o.came ? 1 : 0, box: o.box ? 1 : 0, ...(pcOf(o.pc) && { pc: o.pc }) })), got: arr(p.got, 40).filter(U) }))
+  b.ban = arr(s.ban, BANS).filter(x => U(x?.u)).map(x => ({ u: x.u, n: str(x.n, 8) })); b.rep = arr(s.rep, 10).filter(r => U(r?.id) && U(r.u) && Object.hasOwn(WHY, r.why)).map(r => ({ id: r.id, u: r.u, why: r.why, n: str(r.n, r.u === FB ? 20 : 8), t: r.u === FB ? str(r.t, 160) : text(r.t) })); b.mail = arr(s.mail, MAXBOX).map(m => ({ at: num(m?.at), who: U(m?.who) ? m.who : '', from: str(m?.from, 8), t: text(m?.t), gift: gift(m?.gift), came: m?.came ? 1 : 0, ...(pcOf(m?.pc) && look(m.f) && { pc: m.pc, f: look(m.f) }) })); b.mailNew = Math.min(99, num(s.mailNew)); const has = id => b.pals.some(p => p.id === id), v = s.visit, g = s.guest
   if (v && U(v.id) && has(v.pal)) b.visit = { id: v.id, pal: v.pal, st: v.st === 'on' ? 'on' : 'ask', at: num(v.at), until: num(v.until), note: text(v.note), gift: gift(v.gift), pats: Math.min(99, num(v.pats)), self: v.self ? 1 : 0, far: v.far === 2 ? 2 : v.far ? 1 : 0 }; const c = g?.card && washed(g.card); if (g && U(g.id) && has(g.pal) && c) b.guest = { id: g.id, pal: g.pal, name: c.name, card: c, until: num(g.until), pats: Math.min(99, num(g.pats)), note: text(g.note), gift: gift(g.gift), hi: arr(g.hi, 2).map(text) }
 }
