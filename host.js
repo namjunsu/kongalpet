@@ -16,7 +16,7 @@ function one(S, n, a, now) {
 const AFAR = ['snapadd', 'snapdel', 'snapset', 'fur', 'say', 'dutend', 'fest', 'qstend', 'qstno', 'choose', 'heard', 'palno', 'timer', 'rtask', 'bargain', 'forget', 'openall', 'help', 'boo', 'bop', 'ease', 'eased', 'cook', 'treat', 'rt', 'rtset', 'rtdel', 'pick', 'deed', 'fetch', 'luck', 'buy', 'gift', 'stroke', 'feed', 'look', 'sets', 'puton', 'call', 'rename', 'stow', 'did', 'focus', 'wage', 'chore', 'room', 'snack', 'palnew', 'paladd', 'palcut', 'visit', 'write', 'pat', 'mailseen', 'palban', 'palfree', 'palmute', 'maildel', 'palrep', 'pageseen', 'weekseen', 'cardseen']
 /** 그 펫에게 한 일. 그사이 다른 펫이 나와 있으면 전하지 않는다 */
 const HIS = ['forget', 'deed', 'stroke', 'feed', 'pick', 'look', 'rename', 'pat']
-export const VER = 34 // 주고받는 말의 판. 저장에 새 칸이나 새 물건이 생기면 올린다
+export const VER = 35 // 주고받는 말의 판. 저장에 새 칸이나 새 물건이 생기면 올린다
 /** 이 판부터의 폰은 업데이트하지 않아도 PC와 오간다. 새 동물, 재주, 찾은 물건을 더하거나 규칙을 바꾸면 VER와 같게 올린다 */
 export const MIN = 8
 export const newLink = () => ({ on: 0, secret: '', n: 0, out: null, done: [], ops: [], seen: 0, two: 0, here: 0, me: '', rev: 0 })
@@ -33,7 +33,7 @@ export function handle(L, box, m, now, min = MIN) {
   if (m.k === 'look') { ops(); return R({ ev }) }
   if (m.k === 'take') { if (!box.S || !id) return R({ err: 'none' }); if (L.done.includes(id)) return R({ err: 'done' }); if (L.out && L.out.id !== id) return R({ err: 'busy' }); if (!L.out) { ops(); box.S.hide = 0; box.S.today.trip = 1; L.out = { id, at: now } } return R({ S: box.S, ok: 1, ev }) }
   if (m.k === 'back') { if (L.done.includes(id)) return R({ ok: 1 }); if (L.out?.id !== id) return R({ err: 'unknown' }); const B = box.S, same = B && m.S?.born === B.born, s = E.clean(m.v === VER || !B ? m.S : older ? E.rejoin(B, m.S) : { ...m.S, rev: 2, pid: same ? B.pid : undefined, pets: same ? B.pets : [...B.pets, B], ...(same && { stage: B.stage, days: B.days, metAt: B.metAt, grewAt: B.grewAt }), opt: B.opt, stow: B.stow, small: B.small, tips: B.tips, wear: B.wear, badge: B.badge, wants: B.wants, pouch: B.pouch, dug: B.dug, earned: B.earned, best: B.best, own: B.own, room: B.room, focused: B.focused, spot: B.spot, rare: B.rare, hatched: B.hatched, mood: B.mood, uid: B.uid, pals: B.pals, mail: B.mail, mailNew: B.mailNew, care: B.care, look: { ...B.look, ...m.S?.look } }); if (!s) return R({ err: 'bad' }); s.last = now; const told = E.landed(s, now, 'pc'); box.S = s; home(L); return R({ ok: 1, ev: [{ k: 'born', again: 1, told }] }) }
-  if (m.k === 'give') { if (L.done.includes(id)) return R({ ok: 1 }); if (box.S) return R({ err: 'have' }); const s = E.clean(m.S); if (!s) return R({ err: 'bad' }); s.last = now; box.S = s; L.done.push(id); return R({ ok: 1, ev: [{ k: 'born', again: 1 }] }) }
+  if (m.k === 'give') { if (L.done.includes(id)) return R({ ok: 1 }); if (box.S) return R({ err: 'have' }); const s = E.clean(m.S); if (!s) return R({ err: 'bad' }); s.last = now; if (s.sho?.now) delete s.sho.now.w; box.S = s; L.done.push(id); return R({ ok: 1, ev: [{ k: 'born', again: 1 }] }) }
   return { err: 'what' }
 }
 /** 펫이 집에 왔다. 되찾기도 같다. 끝난 나들이로는 다시 못 덮어쓴다. */

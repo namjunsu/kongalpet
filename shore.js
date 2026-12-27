@@ -58,7 +58,7 @@ export function cleanSho(q) {
   b.day = typeof q.day === 'string' && /^\d{4}-\d{1,2}-\d{1,2}$/.test(q.day) ? q.day : ''; b.n = int(q.n, 0, SHO.day); b.a = int(q.a, 0, SHO.cap); b.trip = time(q.trip); b.away = time(q.away); b.best = int(q.best, 0, 99); b.di = has(EV, q.di) ? q.di : ''
   for (const k in EV) { const n = int(q.seen?.[k], 0, 99999); if (n) b.seen[k] = n } b.last = (Array.isArray(q.last) ? q.last : []).filter(k => has(EV, k)).slice(-3)
   for (const k in EV) if (EV[k].S && q.th?.[k] && typeof q.th[k] === 'object') b.th[k] = { st: int(q.th[k].st, 0, EV[k].S.length + 1), at: time(q.th[k].at), c: int(q.th[k].c, 0, 2) }
-  if (has(EV, q.now?.id) && time(q.now.at)) b.now = { id: q.now.id, at: q.now.at }; if (has(SOUV, q.show?.id) || ['shell', 'stone'].includes(q.show?.id)) b.show = { id: q.show.id, at: time(q.show.at) }
+  if (has(EV, q.now?.id) && time(q.now.at)) b.now = { id: q.now.id, at: q.now.at, ...(q.now.w ? { w: 1 } : {}) }; if (has(SOUV, q.show?.id) || ['shell', 'stone'].includes(q.show?.id)) b.show = { id: q.show.id, at: time(q.show.at) }
   return b
 }
 /** 지금 보여 줄 장면. 이어지는 이야기는 몇째인지에 따라, 가벼운 일은 전에 만났는지에 따라 말이 다르다 */
@@ -81,8 +81,14 @@ export function shoTick(s, now, day, here, idle, rnd = Math.random) {
   const q = roll(s, day); if (q.now || !here || q.n >= SHO.day || q.trip === s.place.at || now - s.place.at < SHO.wait || s.place.till - now < 9e4 || idle > 120) return null
   const id = nextSho(s, now, rnd); if (EV[id].S) q.th[id] ??= { st: 0, at: 0, c: 0 }; q.now = { id, at: now }; q.trip = s.place.at; q.n++; return id
 }
+/** 폰을 닫아 둔 동안 혼자 다녀온 것으로 친다. 하루 세 번과 사이 시간은 PC와 같다. w: 집사가 열어서 고를 때까지 기다린다(사흘이 지나면 펫이 고른다) */
+const KEEP = 72 * H
+export function shoHome(s, now, day, rnd = Math.random) {
+  const q = roll(s, day); if (q.now) { q.now.w = 1; return q.now.id } if (!(s.opt.roam ?? 1) || q.n >= SHO.day || now - Math.max(q.away, s.place?.till ?? 0) < SHO.gap) return null
+  const id = nextSho(s, now, rnd); if (EV[id].S) q.th[id] ??= { st: 0, at: 0, c: 0 }; q.now = { id, at: now, w: 1 }; q.away = now; q.n++; return id
+}
 /** 기다릴 만큼 기다렸나. 바닷가를 떠났어도 펫이 마저 한다 */
-export const shoLate = (s, now, here) => !!s.sho?.now && (!here || now - s.sho.now.at >= SHO.hold || now < s.sho.now.at)
+export const shoLate = (s, now, here) => !!s.sho?.now && (s.sho.now.w ? !(now - s.sho.now.at < KEEP && now >= s.sho.now.at) : !here || now - s.sho.now.at >= SHO.hold || now < s.sho.now.at)
 /** i: 몇째를 골랐나, 'me'면 못 봐서 펫이 고른다, 'you'면 펫에게 맡겼다. n: 물수제비를 몇 번 튕겼나. 돌려주는 것: { id, i, t 말, keep 기념품, fresh, a 도토리 } */
 export function shoEnd(s, i, n, now, day, rnd = Math.random) {
   const q = s.sho, c = shoCard(s); if (!c) return null; roll(s, day); const e = EV[c.id], S = e.S ? e.S[c.st] : e, was = q.seen[c.id] ?? 0, me = i === 'me', own = (me || i === 'you') && !e.rare, by = e.rare ? null : S.by[s.nature] ?? S.by.sweet

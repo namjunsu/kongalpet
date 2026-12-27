@@ -4,6 +4,7 @@ const FAR = 4e12, sum = o => Object.values(o ?? {}).reduce((a, b) => a + b, 0), 
 const span = ms => { const m = Math.floor(ms / 6e4); return m < 60 ? `${m}분` : m < 1440 ? `${Math.floor(m / 60)}시간` : `${Math.floor(m / 1440)}일` }
 /** to('pc' | 'phone')에 막 도착했다. 들려줄 말을 돌려주고 여기서부터 다시 센다. 할 말이 없으면 '' */
 export function landed(s, now, to) {
+  if (to === 'pc' && s.sho?.now) delete s.sho.now.w // 폰에서 못 고른 이야기는 펫이 마저 한다. 남겨 두면 PC의 다음 이야기를 막는다
   const a = s.trek, b = { at: now, to, pet: s.petted, foc: s.focused, got: sum(s.finds) }; s.trek = b
   if (!a || a.to === to || !(now - a.at >= 6e5)) return ''
   const n = k => b[k] - a[k], bits = [n('pet') > 0 && `${n('pet')}번 쓰다듬어 줘서 좋았어요`, n('foc') > 0 && `${n('foc')}번 같이 집중했어요`, n('got') > 0 && `물건도 ${n('got')}개 주웠어요`].filter(Boolean).slice(0, 2)
