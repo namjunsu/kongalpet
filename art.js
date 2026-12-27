@@ -181,6 +181,7 @@ export const minis = {
 
 /** 아래 줄 단추 그림 (10×10) */
 export const tabs = Object.fromEntries(Object.entries({
+  all: ['oooo..oooo', 'orro..oyyo', 'orro..oyyo', 'oooo..oooo', '..........', '..........', 'oooo..oooo', 'obbo..oggo', 'obbo..oggo', 'oooo..oooo'],
   pet: ['..NN..NN..', '..NN..NN..', '..NN..NN..', 'NN......NN', 'NN..NN..NN', 'NN.NNNN.NN', '..NNNNNN..', '.NNNNNNNN.', '.NNNNNNNN.', '..NN..NN..'],
   job: ['...oooo...', '..oT..To..', 'oooooooooo', 'otttttttto', 'ottttttTto', 'ooooyyoooo', 'oTTTyyTTTo', 'oTTTTTTTTo', 'oTTTTTTTTo', 'oooooooooo'],
   book: ['.oooooooo.', 'orrrrrrrwo', 'orYYYYrrwo', 'orYrrYrrwo', 'orYYYYrrwo', 'orrrrrrrwo', 'orrrrrrrwo', 'oRRRRRRRwo', 'oRwwwwwwwo', '.oooooooo.'],

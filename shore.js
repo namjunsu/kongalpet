@@ -1,7 +1,7 @@
 // 바닷가에서 벌어지는 일. 펫이 스스로 다녀오기도 하고, 가 있는 동안 하나씩 일이 생긴다. 고르면 그대로 되고, 못 보고 지나쳐도 펫이 제 성격대로 고른다. 벌은 없다
 const MIN = 6e4, H = 36e5
 /** wait 도착하고 얼마 뒤에, hold 얼마나 기다리나, day 하루에 몇 번, cap 하루 도토리, stay 스스로 간 나들이의 길이, gap 스스로 가는 사이, near 오늘 곁에 있은 초 */
-export const SHO = { wait: 4e4, hold: 4 * MIN, day: 3, cap: 10, stay: 15 * MIN, gap: 2.5 * H, near: 900, rare: .1 }
+export const SHO = { wait: 4e4, hold: 4 * MIN, day: 3, cap: 10, stay: 15 * MIN, gap: 2.5 * H, near: 900, rare: .1, again: 14 * 24 * H, twice: 2 * 24 * H }
 /** 바닷가에서만 얻는 것. 도감에 남고, 선물하거나 재료로 쓰지 않는다 */
 export const SOUV = { conch: ['노래하는 소라', 'shore', 1], seaglass: ['바다 유리', 'shore', 1], turtlestone: ['거북 조약돌', 'shore', 2], lighthouse: ['모모의 작은 등대', 'shore', 2], whaledrop: ['고래 물방울', 'shore', 3] }
 /** 일마다: n 이름, p 그림, hi 멀리서 보이는 한마디, t 펫의 말, a 고를 것, r 고른 것마다 나오는 일([말, 기념품, 나올 확률]), by 성격마다 스스로 고르는 것([몇째, 말]), d 일기 한 줄 */
@@ -51,12 +51,12 @@ export const EV = {
 /** 처음 만나는 차례. 다 만난 뒤에는 오래된 것부터 섞는다 */
 export const FIRST = ['letter', 'skip', 'turtle', 'crab', 'foot', 'conch', 'castle'], LIGHT = ['crab', 'castle', 'conch', 'foot', 'skip']
 const has = (o, k) => typeof k === 'string' && Object.hasOwn(o, k), int = (v, lo, hi, d = lo) => Number.isInteger(v) && v >= lo && v <= hi ? v : d, time = v => Number.isFinite(v) && v >= 0 && v <= 4e12 ? v : 0
-export const sho0 = () => ({ day: '', n: 0, a: 0, trip: 0, away: 0, seen: {}, last: [], th: {}, now: null, best: 0, show: null, di: '' })
+export const sho0 = () => ({ day: '', n: 0, a: 0, trip: 0, away: 0, seen: {}, last: [], on: {}, th: {}, now: null, best: 0, show: null, di: '' })
 /** 저장에서 읽은 것을 믿을 수 있는 모양으로 */
 export function cleanSho(q) {
   if (!q || typeof q !== 'object' || Array.isArray(q)) return null; const b = sho0()
   b.day = typeof q.day === 'string' && /^\d{4}-\d{1,2}-\d{1,2}$/.test(q.day) ? q.day : ''; b.n = int(q.n, 0, SHO.day); b.a = int(q.a, 0, SHO.cap); b.trip = time(q.trip); b.away = time(q.away); b.best = int(q.best, 0, 99); b.di = has(EV, q.di) ? q.di : ''
-  for (const k in EV) { const n = int(q.seen?.[k], 0, 99999); if (n) b.seen[k] = n } b.last = (Array.isArray(q.last) ? q.last : []).filter(k => has(EV, k)).slice(-3)
+  for (const k in EV) { const n = int(q.seen?.[k], 0, 99999); if (n) b.seen[k] = n } for (const k in EV) if (time(q.on?.[k])) b.on[k] = q.on[k]; b.last = (Array.isArray(q.last) ? q.last : []).filter(k => has(EV, k)).slice(-3)
   for (const k in EV) if (EV[k].S && q.th?.[k] && typeof q.th[k] === 'object') b.th[k] = { st: int(q.th[k].st, 0, EV[k].S.length + 1), at: time(q.th[k].at), c: int(q.th[k].c, 0, 2) }
   if (has(EV, q.now?.id) && time(q.now.at)) b.now = { id: q.now.id, at: q.now.at, ...(q.now.w ? { w: 1 } : {}) }; if (has(SOUV, q.show?.id) || ['shell', 'stone'].includes(q.show?.id)) b.show = { id: q.show.id, at: time(q.show.at) }
   return b
@@ -66,26 +66,31 @@ export function shoCard(s) {
   const q = s.sho, id = q?.now?.id; if (!id) return null; const e = EV[id], t = q.th[id], st = e.S ? t?.st ?? 0 : 0, c = e.S ? e.S[st] : e; if (!c) return null; const k = e.S ? t?.c ?? 0 : Math.min(1, q.seen[id] ?? 0)
   return { id, st, n: e.n, p: c.p, hi: c.hi, t: Array.isArray(c.t) ? c.t[Math.min(k, c.t.length - 1)] : c.t, a: c.a, game: e.game ? 1 : 0, rare: e.rare ? 1 : 0 }
 }
-const roll = (s, day) => { const q = s.sho ??= sho0(); if (q.day !== day) Object.assign(q, { day, n: 0, a: 0, di: '' }); return q }
+export const roll = (s, day) => { const q = s.sho ??= sho0(); if (q.day !== day) Object.assign(q, { day, n: 0, a: 0, di: '' }); return q }
+/** 다시 겪어도 될 만큼 지났나. 두 번째는 다른 말이 나오니 이틀, 세 번째부터는 같은 말이라 두 주. 물수제비는 놀이라 이틀 */
+const rested = (q, k, now) => { const t = q.on[k] ?? 0; return !t || now < t || now - t >= (k === 'skip' || (q.seen[k] ?? 0) < 2 ? SHO.twice : SHO.again) }
+const light = (q, now) => LIGHT.filter(k => !q.last.includes(k) && rested(q, k, now))
 /** 이어지는 이야기 가운데 때가 된 것 */
 const due = (q, now) => Object.keys(EV).filter(k => EV[k].S && q.th[k] && q.th[k].st < EV[k].S.length && now >= q.th[k].at)
 export function nextSho(s, now, rnd = Math.random) {
   const q = s.sho ?? sho0(), d = due(q, now); if (d.length) return d[0]; const f = FIRST.find(k => !q.seen[k] && !q.th[k]), met = Object.values(q.seen).reduce((a, b) => a + b, 0)
-  if (met > 3 && !q.last.includes('whale') && rnd() < SHO.rare * (q.seen.whale ? .4 : 1 + met / 20)) return 'whale'; if (f) return f
-  const L = LIGHT.filter(k => !q.last.includes(k)), lo = Math.min(...L.map(k => q.seen[k] ?? 0)), M = L.filter(k => (q.seen[k] ?? 0) <= lo + 1); return M[Math.min(M.length - 1, rnd() * M.length | 0)]
+  if (met > 3 && !q.last.includes('whale') && rested(q, 'whale', now) && rnd() < SHO.rare * (q.seen.whale ? .4 : 1 + met / 20)) return 'whale'; if (f) return f
+  const L = light(q, now); if (!L.length) return ''; const lo = Math.min(...L.map(k => q.seen[k] ?? 0)), M = L.filter(k => (q.seen[k] ?? 0) <= lo + 1); return M[Math.min(M.length - 1, rnd() * M.length | 0)]
 }
+/** 새로 겪을 일이 남았나 */
+const any = (q, now) => !q || !!due(q, now).length || FIRST.some(k => !q.seen[k] && !q.th[k]) || !!light(q, now).length
 /** 스스로 다녀올 때인가. 할 일이 있을 때만 가고, 하루 세 번을 넘기지 않는다 */
-export const wants = (s, now, day) => { const q = s.sho, n = q?.day === day ? q.n : 0; return !!s.opt.roam && s.days >= 2 && s.tips.how > 8 && s.today.near >= SHO.near && n < SHO.day && now - Math.max(q?.away ?? 0, s.place?.till ?? 0) >= SHO.gap }
+export const wants = (s, now, day) => { const q = s.sho, n = q?.day === day ? q.n : 0; return !!s.opt.roam && s.days >= 2 && s.tips.how > 8 && s.today.near >= SHO.near && n < SHO.day && any(q, now) && now - Math.max(q?.away ?? 0, s.place?.till ?? 0) >= SHO.gap }
 /** 바닷가에 있는 동안 1초마다. 새 일이 생기면 그 이름을 돌려준다 */
 export function shoTick(s, now, day, here, idle, rnd = Math.random) {
   const q = roll(s, day); if (q.now || !here || q.n >= SHO.day || q.trip === s.place.at || now - s.place.at < SHO.wait || s.place.till - now < 9e4 || idle > 120) return null
-  const id = nextSho(s, now, rnd); if (EV[id].S) q.th[id] ??= { st: 0, at: 0, c: 0 }; q.now = { id, at: now }; q.trip = s.place.at; q.n++; return id
+  q.trip = s.place.at; const id = nextSho(s, now, rnd); if (!id) return null; if (EV[id].S) q.th[id] ??= { st: 0, at: 0, c: 0 }; q.now = { id, at: now }; q.n++; return id
 }
 /** 폰을 닫아 둔 동안 혼자 다녀온 것으로 친다. 하루 세 번과 사이 시간은 PC와 같다. w: 집사가 열어서 고를 때까지 기다린다(사흘이 지나면 펫이 고른다) */
 const KEEP = 72 * H
 export function shoHome(s, now, day, rnd = Math.random) {
   const q = roll(s, day); if (q.now) { q.now.w = 1; return q.now.id } if (!(s.opt.roam ?? 1) || q.n >= SHO.day || now - Math.max(q.away, s.place?.till ?? 0) < SHO.gap) return null
-  const id = nextSho(s, now, rnd); if (EV[id].S) q.th[id] ??= { st: 0, at: 0, c: 0 }; q.now = { id, at: now, w: 1 }; q.away = now; q.n++; return id
+  const id = nextSho(s, now, rnd); if (!id) return null; if (EV[id].S) q.th[id] ??= { st: 0, at: 0, c: 0 }; q.now = { id, at: now, w: 1 }; q.away = now; q.n++; return id
 }
 /** 기다릴 만큼 기다렸나. 바닷가를 떠났어도 펫이 마저 한다 */
 export const shoLate = (s, now, here) => !!s.sho?.now && (s.sho.now.w ? !(now - s.sho.now.at < KEEP && now >= s.sho.now.at) : !here || now - s.sho.now.at >= SHO.hold || now < s.sho.now.at)
@@ -95,7 +100,7 @@ export function shoEnd(s, i, n, now, day, rnd = Math.random) {
   if (!own && !e.rare && !(Number.isInteger(i) && i >= 0 && i < c.a.length)) return null; const k = own ? by[0] : i, L = e.rare ? e.show : S.r[k]; let [t, keep, p, win] = L[Math.min(L.length - 1, e.S ? 0 : was % L.length)]
   if (e.rare && was) [t, keep, p, win] = e.show[1]; if (own) { t = by[1]; if (p < 1) keep = 0 } else if (e.game) { n = int(n, 0, 99); t = n > 8 ? `${n}번! 돌이 수평선까지 갔어요!` : n > 4 ? `${n}번이나 튕겼어요! 우리 잘하죠?` : n > 1 ? `${n}번 튕겼어요. 다음엔 더 멀리 보내요` : n ? '한 번 튕기고 퐁당! 돌이 헤엄을 못 치나 봐요' : '퐁당. 바로 가라앉았어요. 물고기가 놀랐겠어요'; win = n > 4; if (n > q.best) { if (q.best) t += ' 새 기록이에요!'; q.best = n } }
   if (keep && !(rnd() < p)) keep = 0; if (keep && e.S === undefined && s.finds[keep] && rnd() < .6) keep = 0
-  const a = Math.min(SHO.cap - q.a, me ? 1 : win ? 3 : 2); q.a += a; s.acorn += a; q.seen[c.id] = was + 1; q.last = [...q.last.filter(x => x !== c.id), c.id].slice(-3); q.now = null; q.di = c.id; if (e.S) q.th[c.id] = { st: c.st + 1, at: now + (S.after ?? 20 * H), c: k }
+  const a = Math.min(SHO.cap - q.a, me ? 1 : win ? 3 : 2); q.a += a; s.acorn += a; q.seen[c.id] = was + 1; q.on[c.id] = now; q.last = [...q.last.filter(x => x !== c.id), c.id].slice(-3); q.now = null; q.di = c.id; if (e.S) q.th[c.id] = { st: c.st + 1, at: now + (S.after ?? 20 * H), c: k }
   let fresh = false; if (keep) { fresh = !s.finds[keep]; s.finds[keep] = (s.finds[keep] ?? 0) + 1; s.today.finds++; q.show = { id: keep, at: now } } return { k: 'shoend', id: c.id, st: c.st, i: me ? -1 : k, t, keep: keep || '', fresh, a, auto: me ? 1 : 0 }
 }
 /** 거북이 집까지 놀러 올 때인가. 한 번뿐이다. 그 뒤로는 바닷속 배경에서 리본을 매고 헤엄친다 */
