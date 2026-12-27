@@ -9,13 +9,15 @@ const keep = async (k, f) => { if (memo.has(k)) return memo.get(k); const p = f(
 /** 그림에서 빈 가장자리를 뺀 자리 [왼쪽, 위, 너비, 높이] */
 const edge = i => { const [, x] = page(i.width, i.height); x.drawImage(i, 0, 0); const d = x.getImageData(0, 0, i.width, i.height).data; let l = i.width, t = i.height, r = 0, b = 0; for (let y = 0; y < i.height; y++) for (let q = 0; q < i.width; q++) if (d[(y * i.width + q) * 4 + 3] > 127) { l = Math.min(l, q); r = Math.max(r, q + 1); t = Math.min(t, y); b = Math.max(b, y + 1) } return r ? [l, t, r - l, b - t] : [0, 0, i.width, i.height] }
 const same = c => JSON.stringify([c.p, c.st, c.r, c.j, c.k, c.w])
+/** 밤 이야기는 늘 밤이다 */
+const hourOf = c => pcOf(c.id).w === 'night' ? 'night' : c.t ? hourKind(new Date(c.t).getHours()) : 'day'
 /** 앞면 */
-export const pcFront = c => keep('f' + c.id + hourKind(new Date(c.t || 432e5).getHours()) + same(c), async () => {
-  const D = pcOf(c.id), [e, x] = page(PW, PH), kind = c.t ? hourKind(new Date(c.t).getHours()) : 'day', [bg, pet, it] = await Promise.all([load(PA.back(D.place, kind)), load(face(c)), load(D.sea ? SA(D.p) : KA(D.p))]); paper(x, '#FFFBEF')
+export const pcFront = c => keep('f' + c.id + hourOf(c) + same(c), async () => {
+  const D = pcOf(c.id), [e, x] = page(PW, PH), kind = hourOf(c), wx = D.wx ?? (D.w === 'night' ? '' : D.w ?? ''), [bg, pet, it] = await Promise.all([load(PA.back(D.place, kind, wx)), load(face(c)), load(D.sea ? SA(D.p) : KA(D.p))]); paper(x, '#FFFBEF')
   x.save(); x.beginPath(); x.rect(4, 4, 96, 64); x.clip(); x.drawImage(bg, 4 - (bg.width - 96 >> 1), 68 - bg.height); const far = D.p === 'hull', G = 63, P = edge(pet), I = edge(it), X = far ? 14 : 52 - (P[2] + 4 + I[2] >> 1), put = (i, e, a) => { x.fillStyle = '#1f1a3438'; x.fillRect(a + 1, G - 1, e[2] - 1, 2); x.drawImage(i, ...e, a, G - e[3], e[2], e[3]) }
-  if (kind === 'night' && D.place === 'beach') { x.fillStyle = '#FFF3C4'; for (const [a, b, w] of [[80, 9, 5], [79, 10, 5], [79, 11, 4], [79, 12, 4], [79, 13, 5], [80, 14, 5]]) x.fillRect(a, b, w, 1); for (const [a, b] of [[14, 9], [30, 14], [47, 8], [61, 15], [69, 9], [93, 18]]) x.fillRect(a, b, 1, 1) }
+  if (kind === 'night' && D.place === 'beach' && !wx) { x.fillStyle = '#FFF3C4'; for (const [a, b, w] of [[80, 9, 5], [79, 10, 5], [79, 11, 4], [79, 12, 4], [79, 13, 5], [80, 14, 5]]) x.fillRect(a, b, w, 1); for (const [a, b] of [[14, 9], [30, 14], [47, 8], [61, 15], [69, 9], [93, 18]]) x.fillRect(a, b, 1, 1) }
   if (far) { const s = await load(SA('spray')); x.drawImage(it, 94 - it.width, 44 - it.height); x.drawImage(s, 94 - (it.width >> 1) - (s.width >> 1), 45 - it.height - s.height) } else put(it, I, X + P[2] + 4)
-  put(pet, P, X); x.restore(); return e
+  put(pet, P, X); if (wx) { let r = 11; const rnd = n => (r = r * 16807 % 2147483647) % n; for (let i = 0; i < 34; i++) { const a = 4 + rnd(96), b = 4 + rnd(62); x.fillStyle = wx === 'snow' ? '#FFFFFF' : '#BFE0F4B0'; if (wx === 'snow') { const n = i % 4 ? 1 : 2; x.fillRect(a, b, n, n) } else { x.fillRect(a, b, 1, 2); x.fillRect(a - 1, b + 2, 1, 2) } } } x.restore(); return e
 })
 /** 삐뚤빼뚤한 글씨. 글자마다 조금씩 어긋나지만 같은 엽서는 늘 같다. 다 쓴 높이를 돌려준다 */
 function hand(x, t, lines, col, seed) {

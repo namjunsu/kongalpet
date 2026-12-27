@@ -1,5 +1,5 @@
 // 챙겨 보내기. 폰을 닫기 전에 짐 하나를 들려 보내면 펫이 그것 때문에 생긴 일을 겪고 온다. 어디로 갈지는 펫 마음이고, 고른 것은 그 자리에 남아 며칠 뒤 이어진다. 벌은 없다
-import { roll, SHO } from './shore.js'
+import { roll, SHO } from './shore.js'; import { ONLY, onlyOpen, ONLYS, WHEN } from './when.js'
 const H = 36e5, DAY = 24 * H
 /** out 이만큼 닫아 두면 다녀온다(초), later 이어지는 일이 생기는 때, wait 이만큼 더 밀리면 짐보다 먼저, rest 같은 이야기를 다시 할 때까지 */
 export const PK = { out: 2400, later: 44 * H, wait: 20 * H, rest: 14 * DAY }
@@ -52,13 +52,14 @@ export const TALES = {
   },
 }
 const has = (o, k) => typeof k === 'string' && Object.hasOwn(o, k), time = v => Number.isFinite(v) && v >= 0 && v <= 4e12 ? v : 0, keys = Object.keys(TALES).flatMap(p => Object.keys(KINDS).map(k => p + '.' + k))
-export const pack0 = () => ({ k: '', f: '', at: 0, day: '', n: 0, now: null, fu: 0, seen: {} })
+export const pack0 = () => ({ k: '', f: '', at: 0, day: '', n: 0, now: null, fu: 0, w: '', seen: {}, only: {} })
 /** 저장에서 읽은 것을 믿을 수 있는 모양으로. st: 1 이어질 일이 남음, 2 끝남 */
 export function cleanPack(q, items) {
   if (!q || typeof q !== 'object' || Array.isArray(q)) return null; const b = pack0(), f = v => has(items, v) ? v : ''
-  if (has(KINDS, q.k) && (!KINDS[q.k].bag || f(q.f))) Object.assign(b, { k: q.k, f: KINDS[q.k].bag ? q.f : '', at: time(q.at) }); if (typeof q.day === 'string' && /^\d{4}-\d{1,2}-\d{1,2}$/.test(q.day)) { b.day = q.day; b.n = [1, 2].includes(q.n) ? q.n : 0 }
+  if (has(KINDS, q.k) && (!KINDS[q.k].bag || f(q.f))) Object.assign(b, { k: q.k, f: KINDS[q.k].bag ? q.f : '', at: time(q.at), w: has(WHEN, q.w) ? q.w : '' }); if (typeof q.day === 'string' && /^\d{4}-\d{1,2}-\d{1,2}$/.test(q.day)) { b.day = q.day; b.n = [1, 2].includes(q.n) ? q.n : 0 }
   for (const k of keys) { const v = q.seen?.[k]; if (v && typeof v === 'object' && [1, 2].includes(v.st)) b.seen[k] = { st: v.st, c: v.c === 1 ? 1 : 0, at: time(v.at), n: Number.isInteger(v.n) && v.n > 0 ? Math.min(v.n, 999) : 1 } }
-  b.fu = q.fu ? 1 : 0; const w = q.now; if (w && typeof w === 'object' && has(TALES, w.p) && has(KINDS, w.k) && (!w.fu || b.seen[w.p + '.' + w.k]?.st === 1)) b.now = { p: w.p, k: w.k, f: f(w.f), fu: w.fu ? 1 : 0 }
+  for (const k of ONLYS) { const v = q.only?.[k]; if (v && typeof v === 'object' && time(v.at)) b.only[k] = { c: v.c === 1 ? 1 : 0, at: v.at, n: Number.isInteger(v.n) && v.n > 0 ? Math.min(v.n, 999) : 1 } }
+  b.fu = q.fu ? 1 : 0; const w = q.now; if (w && typeof w === 'object' && has(TALES, w.p) && has(KINDS, w.k) && (!w.fu || b.seen[w.p + '.' + w.k]?.st === 1)) b.now = { p: w.p, k: w.k, f: f(w.f), fu: w.fu ? 1 : 0, ...(has(WHEN, w.w) && { w: w.w, ...(w.s && !w.fu && ONLY[w.w][w.k]?.at === w.p && { s: 1 }) }) }
   return b
 }
 /** 이 짐으로 새 이야기가 생길 수 있는 곳. 안 가 본 곳이 있으면 거기부터 */
@@ -67,20 +68,21 @@ const met = q => Object.keys(q.seen).length
 /** 하루에 챙겨 줄 수 있는 수. 처음 여섯 가지는 하루 둘, 그 뒤에는 하나라 이야기가 금방 바닥나지 않는다 */
 const most = q => met(q) < 6 ? 2 : 1
 /** 지금 챙겨 줄 수 있는 짐. bag: { eat: 물건, shine: 물건, soft: 물건 }. 하나도 없으면 빈 목록 */
-export function packList(s, now, day, bag) { const q = s.pack ?? pack0(); if (q.k || q.now || q.day === day && q.n >= most(q)) return []; return Object.keys(KINDS).filter(k => (!KINDS[k].bag || bag[k]) && open(q, k, now).length).map(k => ({ k, f: KINDS[k].bag ? bag[k] : '', been: Object.keys(TALES).filter(p => q.seen[p + '.' + k]) })) }
-export function packSet(s, k, now, day, bag) { const o = packList(s, now, day, bag).find(x => x.k === k); if (!o) return null; const q = s.pack ??= pack0(); if (q.day !== day) { q.day = day; q.n = 0 } q.n++; Object.assign(q, { k, f: o.f, at: now }); return o }
+export function packList(s, now, day, bag, w = '') { const q = s.pack ?? pack0(); if (q.k || q.now || q.day === day && q.n >= most(q)) return []; return Object.keys(KINDS).filter(k => (!KINDS[k].bag || bag[k]) && (onlyOpen(q.only, w, k, now) || open(q, k, now).length)).map(k => ({ k, f: KINDS[k].bag ? bag[k] : '', w: onlyOpen(q.only, w, k, now) ? w : '', been: Object.keys(TALES).filter(p => q.seen[p + '.' + k]) })) }
+export function packSet(s, k, now, day, bag, w = '') { const o = packList(s, now, day, bag, w).find(x => x.k === k); if (!o) return null; const q = s.pack ??= pack0(); if (q.day !== day) { q.day = day; q.n = 0 } q.n++; Object.assign(q, { k, f: o.f, at: now, w }); return o }
 /** 닫아 둔 동안: 챙겨 보낸 짐이 먼저, 그다음이 때가 된 뒷이야기. 생기면 참 */
 export function packGo(s, now, sec, day, rnd = Math.random) {
   const q = s.pack; if (!q) return false; if (q.now) return true; if (!(sec >= PK.out)) return false
   const d = keys.filter(k => q.seen[k]?.st === 1 && now >= q.seen[k].at).sort((a, b) => q.seen[a].at - q.seen[b].at)[0], late = d && !q.fu && now - q.seen[d].at >= PK.wait && roll(s, day).n < SHO.day /* 하루 한 번만 여는 사람도 뒷이야기를 만난다. 챙긴 짐은 다음에 쓴다 */
-  if (q.k && !late) { const k = q.k, f = q.f, P = open(q, k, now); q.k = q.f = ''; if (P.length && (!KINDS[k].bag || s.finds[f] > 0)) { if (KINDS[k].bag) s.finds[f]--; q.fu = 0; q.now = { p: P[Math.min(P.length - 1, rnd() * P.length | 0)], k, f, fu: 0 }; return true } }
+  if (q.k && !late) { const k = q.k, f = q.f, w = q.w, s1 = onlyOpen(q.only, w, k, now), P = s1 ? [ONLY[w][k].at] : open(q, k, now); q.k = q.f = q.w = ''; if (P.length && (!KINDS[k].bag || s.finds[f] > 0)) { if (KINDS[k].bag) s.finds[f]--; q.fu = 0; q.now = { p: P[Math.min(P.length - 1, rnd() * P.length | 0)], k, f, fu: 0, ...(w && { w }), ...(s1 && { s: 1 }) }; return true } }
   const h = d && roll(s, day); if (!d || h.n >= SHO.day) return false; h.n++; q.fu = 1; const [p, k] = d.split('.'); q.now = { p, k, f: '', fu: 1 }; return true
 }
 /** 지금 보여 줄 장면. word(글, 물건): 이름을 채운다 */
-export function packCard(s, word) { const w = s.pack?.now; if (!w) return null; const e = TALES[w.p][w.k], c = s.pack.seen[w.p + '.' + w.k]?.c ?? 0, F = e.f[c]; return w.fu ? { place: w.p, k: w.k, fu: 1, n: '그 뒤의 이야기', p: F[2], hi: F[0], t: word(F[1], w.f), a: [F[3]] } : { place: w.p, k: w.k, fu: 0, n: e.n, p: e.p, hi: e.hi, t: word(e.t, w.f), a: e.a } }
+const WET1 = ['umb'] // 우산 이야기는 둘 다 비를 만난 이야기다
+export function packCard(s, word) { const w = s.pack?.now; if (!w) return null; if (w.s) { const e = ONLY[w.w][w.k]; return { place: w.p, k: w.k, fu: 0, w: w.w, n: e.n, p: e.p, hi: e.hi, t: word(e.t, w.f), a: e.a } } const e = TALES[w.p][w.k], c = s.pack.seen[w.p + '.' + w.k]?.c ?? 0, F = e.f[c]; return w.fu ? { place: w.p, k: w.k, fu: 1, n: '그 뒤의 이야기', p: F[2], hi: F[0], t: word(F[1], w.f), a: [F[3]] } : { place: w.p, k: w.k, fu: 0, w: WET1.includes(w.k) && w.w !== 'snow' ? 'rain' : w.w ?? '', n: e.n, p: e.p, hi: e.hi, t: word(e.t, w.f), a: e.a } }
 export function packEnd(s, i, now, day, word) {
-  const q = s.pack, w = q?.now, c = packCard(s, word); if (!c || !(Number.isInteger(i) && i >= 0 && i < c.a.length)) return null; const id = w.p + '.' + w.k, v = q.seen[id], h = roll(s, day), a = Math.min(SHO.cap - h.a, 2); h.a += a; s.acorn += a; q.now = null
-  if (w.fu) { v.st = 2; v.at = now } else q.seen[id] = { st: 1, c: i, at: now + PK.later, n: (v?.n ?? 0) + 1 }; return { k: 'packend', id, fu: w.fu, t: w.fu ? c.t : word(TALES[w.p][w.k].r[i][0], w.f), a, place: w.p }
+  const q = s.pack, w = q?.now, c = packCard(s, word); if (!c || !(Number.isInteger(i) && i >= 0 && i < c.a.length)) return null; const id = w.p + '.' + w.k, v = q.seen[id], h = roll(s, day), a = Math.min(SHO.cap - h.a, 2); h.a += a; s.acorn += a; q.now = null; if (w.s) { const o = w.w + '.' + w.k, r = ONLY[w.w][w.k].r[i]; q.only ??= {}; q.only[o] = { c: i, at: now, n: (q.only[o]?.n ?? 0) + 1 }; return { k: 'packend', id: o, only: 1, c: i, fu: 0, t: word(r[0], w.f), pic: r[1], a, place: w.p } }
+  if (w.fu) { v.st = 2; v.at = now } else q.seen[id] = { st: 1, c: i, at: now + PK.later, n: (v?.n ?? 0) + 1 }; return { k: 'packend', id, fu: w.fu, c: q.seen[id].c, t: w.fu ? c.t : word(TALES[w.p][w.k].r[i][0], w.f), pic: w.fu ? c.p : TALES[w.p][w.k].r[i][1], a, place: w.p }
 }
 /** 그곳에 남아 있는 것들. 지금 이야기의 것은 뺀다 */
 export const packMarks = (s, p, not = '') => Object.keys(KINDS).filter(k => k !== not && s.pack?.seen[p + '.' + k]).map(k => { const v = s.pack.seen[p + '.' + k], e = TALES[p][k]; return { k, pic: v.st === 2 ? e.f[v.c][2] : e.r[v.c][1] } })

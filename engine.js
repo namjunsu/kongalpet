@@ -167,12 +167,13 @@ export function stroll(s, now, rnd = Math.random) {
 /** 가방에서 들려 보낼 것. 종류마다 가장 많은 것 하나. 귀한 것은 고르지 않는다 */
 const packBag = s => { const top = L => L.filter(k => s.finds[k] > 0 && FINDS[k][2] < 2).sort((a, b) => s.finds[b] - s.finds[a])[0] ?? ''; return { eat: top(FOOD), shine: top(['stone', 'shell', 'button', 'stardust', 'copper', 'silver', 'amber'].filter(k => FINDS[k])), soft: top(['leaf', 'feather', 'petal', 'sock', 'dandelion', 'cotton']) } }
 const packWord = s => (t, f) => { const w = f ? FINDS[f][0] : '그것'; return t.replace(/\{f([을이은]?)\}/g, (_, c) => c ? josa(w, c, { 을: '를', 이: '가', 은: '는' }[c]) : w).replaceAll('{n}', s.name) }
-export const packs = (s, now) => s.egg || s.hide || s.visit?.st === 'on' || s.tips.how < 9 ? [] : packList(s, now, day(now), packBag(s))
+/** wx: 지금 날씨 이름. 모르면 비워 둔다 */
+export const packs = (s, now, wx = s.wx?.now) => s.egg || s.hide || s.visit?.st === 'on' || s.tips.how < 9 ? [] : packList(s, now, day(now), packBag(s), whenOf(wx, now))
 export const packCard = s => pkCard(s, packWord(s))
-export const packGone = s => s.pack?.k ? packWord(s)(KINDS[s.pack.k].go, s.pack.f) : ''
+export const packGone = s => s.pack?.k ? onlyOpen(s.pack.only, s.pack.w, s.pack.k, s.pack.at) ? WHEN[s.pack.w].go : packWord(s)(KINDS[s.pack.k].go, s.pack.f) : ''
 /** 방금 고른 것이 그 자리에 남긴 그림 */
 export const packPic = (s, p, k) => packMarks(s, p).find(x => x.k === k)?.pic ?? ''
-export function packSet(s, k, now) { return packs(s, now).length && pkSet(s, k, now, day(now), packBag(s)) ? [{ k: 'packset', id: k }] : [] }
+export function packSet(s, k, now, wx = '') { return packs(s, now, wx).length && pkSet(s, k, now, day(now), packBag(s), whenOf(wx, now)) ? [{ k: 'packset', id: k }] : [] }
 export function packEnd(s, i, now) { const e = pkEnd(s, Number(i), now, day(now), packWord(s)); if (!e) return []; note(s, now, `${TRIPS[e.place].n}: ${e.t}`); return [post(s, e, now)] }
 /** 겪은 일이 엽서로 남는다 */
 const post = (s, e, now) => { const id = pcId(s, e); if (id && pcAdd(s, id, faceNow(s), now)) e.pc = id; return e }
@@ -360,7 +361,7 @@ export function caveSet(s, c, now) {
 export function rejoin(B, o) {
   if (!o || typeof o !== 'object') return o; const n = { ...o }, same = n.pid === B.pid, add = (a, b, key = v => v) => { const l = Array.isArray(a) ? a : [], has = new Set(l.filter(Boolean).map(key)); return [...l, ...b.filter(v => !has.has(key(v)))] }
   for (const k of [...OF_HOME, ...(same ? OF_PET : [])]) if (n[k] === undefined) n[k] = B[k]
-  const had = new Set(Array.isArray(n.decor) ? n.decor : []); for (const k of ['wear', 'duos', 'forms', 'decor', 'own', 'met']) n[k] = add(n[k], B[k]); n.stow = add(n.stow, B.stow.filter(k => !had.has(k))); n.cards = add(n.cards, B.cards, cardKey); n.room = { ...B.room, ...n.room }; for (const k of ['badge', 'secrets']) n[k] = { ...B[k], ...n[k] }
+  const had = new Set(Array.isArray(n.decor) ? n.decor : []); for (const k of ['wear', 'duos', 'forms', 'decor', 'own', 'met']) n[k] = add(n[k], B[k]); n.stow = add(n.stow, B.stow.filter(k => !had.has(k))); n.cards = add(n.cards, B.cards, cardKey); if (B.pcs && Array.isArray(n.pcs)) n.pcs = add(n.pcs, B.pcs, c => c.id); n.room = { ...B.room, ...n.room }; for (const k of ['badge', 'secrets']) n[k] = { ...B[k], ...n[k] }
   if (Array.isArray(n.pals)) n.pals = n.pals.map(p => { const q = p && (p.mute === undefined || p.mem === undefined) && B.pals.find(q => q.id === p.id); return q ? { ...p, mute: p.mute ?? q.mute, mem: p.mem === undefined ? q.mem : p.mem } : p }); if (Array.isArray(n.mail)) n.mail = n.mail.map(m => { const q = m && m.who === undefined && B.mail.find(q => q.at === m.at && q.from === m.from); return q ? { ...m, who: q.who } : m })
   for (const k in SOUV) if (B.finds?.[k] && n.finds && typeof n.finds === 'object') n.finds = { ...n.finds, [k]: Math.max(n.finds[k] || 0, B.finds[k]) } // 선물도 재료도 되지 않아 줄어들 일이 없다
   n.qst = joinQst(B.qst, n.qst); if (B.ped?.cd !== undefined && n.ped?.cd === undefined) n.ped = B.ped; n.fes ??= B.fes; n.best = { ...n.best }; for (const k in B.best) n.best[k] = Math.max(n.best[k] ?? 0, B.best[k]); n.dut = joinDut(B.dut, n.dut); if (same) n.look = { ...B.look, ...n.look }; return n
@@ -409,7 +410,7 @@ export function pals(s, n, a, now) {
 /** 겪은 일을 떠올려 할 일을 고른다. 지어낸 말은 하지 않는다 */
 const dish = k => josa(FINDS[k]?.[0] ?? '간식', '을', '를'); export const MEALS = Object.keys(DISH).filter(k => DISH[k].mix), most = (s, f) => { const q = Object.entries(s.finds).filter(([k]) => Object.hasOwn(FINDS, k) && f(k)).sort((a, b) => b[1] - a[1])[0]; return q ?? ['', 0] }
 export { land } from './mind.js'
-import { cleanPcs, pcAdd, pcId, pcOld } from './pcard.js'; export { PCS, pcOf } from './pcard.js'
+import { cleanPcs, pcAdd, pcId, pcOld } from './pcard.js'; export { PCN, PCS, pcOf } from './pcard.js'; import { onlyOpen, WHEN, whenOf } from './when.js'; export { WHEN, whenOf }
 import { cleanTos } from './toss.js'; export { howOf, TOSS, tosNew, tossIn, tossRead, tossText } from './toss.js'
 export const think = (s, now, o = {}) => { const h = most(s, k => !FOOD.includes(k)), b = most(s, k => FOOD.includes(k)), n = k => josa(FINDS[k][0], '을', '를'); return think1(s, now, { ...o, name: dish, hoard: h[1] >= 10 ? [n(h[0]), h[1]] : null, bag: b[1] > 2 ? [josa(FINDS[b[0]][0], '이', '가'), b[1] - 1] : null }) }
 /** 펫이 까닭을 대고 고른 오늘 점심. 가방의 음식은 줄지 않는다 */

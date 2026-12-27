@@ -135,8 +135,11 @@ const BACK = {
 const BPAL = { forest: { A: '#DDF0C6', Z: '#F1F8DC', F: '#A9D495', K: '#5C3A1E' }, beach: { A: '#BFE8F7', Z: '#DDF3FB', F: '#8FC29A' }, cave: { L: '#34295a', M: '#3f3a78' } }
 const hex = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), mix = (c, t, k) => '#' + hex(c).map((v, i) => Math.round(v + (hex(t)[i] - v) * k).toString(16).padStart(2, '0')).join('')
 /** 해 질 녘과 밤에는 숲과 바닷가의 색을 눌러 준다. 동굴은 늘 같다 */
-const tint = (pal, k, kind) => k === 'cave' || kind === 'day' ? pal : Object.fromEntries(Object.entries(pal).map(([q, c]) => [q, kind === 'night' ? (q === 'Y' ? '#8f9bc4' : q === 'y' ? '#F4F1DC' : mix(c, '#232648', .58)) : 'AZ'.includes(q) ? mix(c, '#F6AE84', .5) : mix(c, '#E8935F', .13)]))
+const tint = (pal, k, kind) => k === 'cave' || kind === 'day' ? pal : Object.fromEntries(Object.entries(pal).map(([q, c]) => [q, kind === 'night' ? (q === 'Y' ? '#8f9bc4' : q === 'y' ? '#F4F1DC' : mix(c, '#232648', '12'.includes(q) ? .26 : .58)) : 'AZ'.includes(q) ? mix(c, '#F6AE84', .5) : mix(c, '#E8935F', .13)]))
 
+/** 비 오는 날은 잿빛으로, 눈 오는 날은 땅과 나무 위에 눈을 얹는다 */
+const SNOW = { 1: '#F4F9FB', 2: '#D6E6EE' }, wet = (pal, kind, wx) => !wx ? pal : Object.fromEntries(Object.entries(pal).map(([q, c]) => [q, (q === 'Y' || q === 'y') ? mix(pal.A ?? c, '#5B6C86', wx === 'rain' ? .4 : .12) : wx === 'rain' ? mix(c, kind === 'night' ? '#1c2140' : '#5B6C86', 'AZ'.includes(q) ? .5 : .3) : 'AZ'.includes(q) ? mix(c, kind === 'night' ? '#4b5580' : '#C9D3E2', .6) : '12'.includes(q) ? c : mix(c, '#C9D3E2', .14)]))
+const snowed = (rows, wx) => wx !== 'snow' ? rows : rows.map((r, y) => [...r].map((c, x) => y >= 72 ? 'G'.includes(c) || c === 'e' ? '2' : y > 72 || 'gafh'.includes(c) ? '1' : c : 'gaG'.includes(c) && [1, 2, 3].some(j => !'gaG'.includes(rows[y - j]?.[x] ?? '.')) ? '1' : c).join(''))
 export const PROP = { stump, log, shroom, palm, parasol, castle, tube, crystal, pool, torch: () => torch(0), chest: () => chest(0) }
 /** 구운 그림을 돌려준다. bake(줄들, 색) → 그림 주소. base는 우리 기본 색 */
 export function placeArt(bake, base) {
@@ -146,7 +149,7 @@ export function placeArt(bake, base) {
     crystalOn: () => m('cg', () => b(crystal(), { ...pal, B: PAL.c, p: '#FBC2D2', b: '#8CC4E8' })), icon: k => m('i' + k, () => b(ICON[k]())),
     edge: k => m('e' + k, () => b(EDGE[k]())), row: k => m('r' + k, () => ({ u: b(ROW[k](0)), on: k === 'forest' ? '' : b(ROW[k](1)), w: k === 'beach' ? 96 : 128, h: k === 'beach' ? 13 : k === 'cave' ? 24 : 22 })),
     bit: k => m('b' + k, () => b(k === 'drip' ? drip() : k === 'glint' ? glint() : leaf(k === 'leaf2' ? 'y' : k === 'leaf3' ? 'r' : 'n'))),
-    back: (k, kind = 'day') => m('k' + k + kind, () => b(BACK[k](), tint({ ...pal, ...BPAL[k] }, k, kind))),
+    back: (k, kind = 'day', wx = '') => m('k' + k + kind + wx, () => b(snowed(BACK[k](), wx), wet(tint({ ...pal, ...BPAL[k], ...SNOW }, k, kind), kind, wx))),
   }
 }
 /** 시험과 미리 보기에 쓴다: 그림마다 줄과 색 */
