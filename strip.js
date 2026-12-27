@@ -171,6 +171,10 @@ function callAt() {
 /** 손님이 오는 동안 반기고, 온 뒤에는 옆에 앉아 있는다 */
 function* callSee() { act = 'outing'; try { face = 'happy'; yield* jump(20); face = 'open'; if (clr) { const d = clr.x < x ? -1 : 1, need = clr.w + 26 * z, room = d > 0 ? innerWidth - x : x; if (room < need) yield* go(d > 0 ? Math.max(11 * z, innerWidth - need) : Math.min(innerWidth - 11 * z, need), 26) } /* 좁은 화면에서는 자리를 비켜 준다 */ for (let k = 0; clr && clr.st === 'come' && k < 60;) { k += yield; dir = clr && clr.x < x ? -1 : 1 } if (!clr) return; dir = clr.x < x ? -1 : 1; face = 'happy'; yield* jump(22); yield* rest(1.4); face = 'open'; sit = 1; for (let k = 0; clr && clr.st === 'near' && k < 20;) k += yield; sit = 0; if (!clr) return; face = 'happy'; yield* jump(16); dir = clr && clr.x < x ? -1 : 1; yield* rest(2.4) } finally { face = 'open'; sit = 0; act = '' } }
 setInterval(callAt, 700)
+setInterval(() => { // 숨은 이야기의 부탁은 부탁마다 한 번만 말한다(wish.js)
+  if (!S || SIDE || placeNow || clr || !here || S.out || S.hide || S.egg || S.focus || S.guest || S.visit?.st === 'on' || hush() || shy() || idle > 90 || bub || cards || menuEl || rtE || held || now() < 9e4) return
+  const n = E.wishSay(S, Date.now()); if (!n) return; (S.wsh ??= { st: 0, at: 0, c: 0, said: 0 }).said = n; api.cmd('wishsaid'); say(me() + E.wishText(n, api.phone ? '다음에 나갈 때 ' : '폰에서 나갈 때 '), 'new long', 8000, 1)
+}, 15000)
 setInterval(() => { // 그곳의 분위기: 나뭇잎, 물방울, 반짝임, 박쥐와 게
   const k = placeNow; if (!k || !S || S.hide || S.out || !S.opt.fx || quiet() || idle > 300 || now() < shiftT || still()) { if (crab || batE) crabOff(); return } tick1++
   const t = thing['p:torch']?.firstChild; if (t) t.src = PA.frames('torch')[tick1 % 2]

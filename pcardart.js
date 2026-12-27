@@ -31,7 +31,7 @@ export const pcBack = c => keep('b' + c.id + c.n + c.t + same(c), async () => {
   await document.fonts.load('12px Galmuri', '가'); const D = pcOf(c.id), [e, x] = page(PW, PH), pet = await load(face(c)); paper(x, '#FFF8E4'); const box = (f, a, b, w, h) => { x.fillStyle = f; x.fillRect(a, b, w, h) }
   for (const [y, w] of [[20, 66], [35, 66], [50, 92]]) box('#E9DCBE', 6, y, w, 1)
   box('#FFFFFF', 77, 5, 22, 23); for (let i = 0; i < 22; i += 2) { box('#C9B48C', 77 + i, 4, 1, 1); box('#C9B48C', 77 + i, 28, 1, 1) } for (let i = 0; i < 23; i += 2) { box('#C9B48C', 76, 5 + i, 1, 1); box('#C9B48C', 99, 5 + i, 1, 1) }
-  box(D.place === 'beach' ? '#BFE0EE' : '#BFD9A8', 79, 7, 18, 19); x.save(); x.beginPath(); x.rect(79, 7, 18, 19); x.clip(); { const [a, b, w, h] = edge(pet); x.drawImage(pet, a, b, w, h, 88 - (w >> 1), 10, w, h) } x.restore()
+  box({ beach: '#BFE0EE', cave: '#CDBFE4' }[D.place] ?? '#BFD9A8', 79, 7, 18, 19); x.save(); x.beginPath(); x.rect(79, 7, 18, 19); x.clip(); { const [a, b, w, h] = edge(pet); x.drawImage(pet, a, b, w, h, 88 - (w >> 1), 10, w, h) } x.restore()
   if (c.t) { const d = new Date(c.t), t = `${d.getMonth() + 1}.${d.getDate()}`, w = [...t].reduce((n, q) => n + (q === '.' ? 3 : 4), -1); x.fillStyle = '#B0483F'; tiny(x, t, 99 - w, 31) }
   hand(x, D.t, [[6, 6, 66], [6, 21, 66], [6, 36, 92], [6, 51, 76]], '#5a4a86', [...c.id].reduce((n, q) => n * 31 + q.charCodeAt(0) & 0xffffff, 7) + 1)
   x.fillStyle = '#E58A7B'; for (const [a, b, w, h] of [[88, 60, 7, 5], [89, 59, 5, 7], [86, 56, 2, 3], [89, 54, 2, 3], [92, 54, 2, 3], [95, 56, 2, 3]]) x.fillRect(a, b, w, h); return e

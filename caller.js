@@ -15,6 +15,7 @@ export const CALL = {
   crab: { n: '식당 게', from: 'pack.beach.eat', p: ['crabplate', 'crabhat'], v: 26, hi: '그 게예요! 옆으로 오느라 오래 걸렸대요', t: ['접시를 찾으러 왔대요. 제가 씻어 놨어요', '식당이 쉬는 날이래요. 모자는 안 벗네요'], bye: '나갈 때도 옆으로 나갔어요' },
   snail: { n: '달팽이', from: 'only.rain.umb', p: ['snail', 'snail'], v: 13, hi: '달팽이가 왔어요. 어제 출발했대요', t: ['인사가 아직 안 끝났는데 갈 시간이래요', '이번엔 얼굴을 보여 줬어요. 문이 거기 있었네요'], bye: '내일쯤 집에 도착할 거예요' },
   coon: { n: '너구리', from: 'only.night.eat', p: ['raccoon', 'raccoon'], v: 24, night: 1, hi: '너구리가 냄비를 들고 왔어요. 또요', t: ['오늘은 빈 냄비예요. 뭐라도 넣어 달래요', '오늘은 국물 말고 건더기를 준대요. 빈 냄비인데요'], bye: '냄비에 제 마음을 넣어 줬어요. 싱겁대요' },
+  dok: { n: '꼬마 도깨비', from: 'wish.cave.6', p: ['dokumb', 'dokdown'], v: 24, hi: '똑똑 소리가 났어요. 문은 열려 있는데요!', t: ['우산을 같이 쓰자고 왔어요. 비는 안 오는데요', '우산을 거꾸로 들고 왔어요. 펴는 법을 알려 줬어요'], bye: '갈 때도 똑똑 하고 갔어요' },
   claw: { n: '가위 게', from: 'sho.crab', p: ['crabby', 'crabby'], sea: 1, v: 26, hi: '가위바위보 하던 게가 왔어요!', t: ['또 하재요. 또 가위를 냈어요', '또 하재요. 또 가위를 냈어요'], bye: '지고도 당당하게 갔어요' },
   momo: { n: '모모', from: 'sho.letter', p: ['momo', 'momo'], sea: 1, v: 20, hi: '모모예요! 튜브도 안 벗고 왔어요', t: ['오는 길에 있었던 일을 다 말해 줬어요. 전부 다요', '오는 길에 있었던 일을 다 말해 줬어요. 전부 다요'], bye: '아직 문밖에서 말하고 있어요' },
 }
@@ -25,7 +26,7 @@ export const call0 = () => ({ at: 0, now: '', seen: {} })
 export function cleanCall(q) { const b = call0(); if (!q || typeof q !== 'object') return b; b.at = time(q.at); b.now = has(CALL, q.now) ? q.now : ''; for (const k in CALL) { const v = q.seen?.[k]; if (v && typeof v === 'object' && Number.isInteger(v.n) && v.n > 0) b.seen[k] = { n: Math.min(v.n, 999), at: time(v.at) } } return b }
 /** 그 일을 끝냈으면 [끝난 때, 고른 것], 아니면 null */
 export function metAt(s, k) {
-  const [w, a, b] = CALL[k].from.split('.'); if (w === 'pack') { const v = s.pack?.seen?.[a + '.' + b]; return v?.st === 2 ? [v.at, v.c] : null } if (w === 'only') { const v = s.pack?.only?.[a + '.' + b]; return v ? [v.at, v.c] : null }
+  const [w, a, b] = CALL[k].from.split('.'); if (w === 'pack') { const v = s.pack?.seen?.[a + '.' + b]; return v?.st === 2 ? [v.at, v.c] : null } if (w === 'wish') return s.wsh?.st >= +b ? [s.wsh.at - 20 * H, s.wsh.c] : null; if (w === 'only') { const v = s.pack?.only?.[a + '.' + b]; return v ? [v.at, v.c] : null }
   return a === 'letter' ? (s.sho?.th?.letter?.st ?? 0) > 3 ? [s.sho.on?.letter ?? 0, 0] : null : s.sho?.seen?.[a] ? [s.sho.on?.[a] ?? 0, 0] : null
 }
 /** 지금 올 손님. 처음 오는 손님이 먼저고, 그다음은 온 지 오래된 차례다 */

@@ -1,5 +1,5 @@
 // 손님 그림. 나들이에서 본 그림(packart.js)에 고른 것의 흔적을 얹는다
-import { grid, PAL } from './placeart.js'; import { PART } from './packart.js'
+import { grid, PAL } from './placeart.js'; import { PART } from './packart.js'; import { dok } from './wishart.js'
 const G = grid
 /** 여러 장을 한 장에 겹친다. [그림, x, y] */
 const join = (w, h, L) => { const g = Array.from({ length: h }, () => Array(w).fill('.')); for (const [r, x, y] of L) r.forEach((l, j) => [...l].forEach((c, i) => { if (c !== '.' && g[y + j]?.[x + i] !== undefined) g[y + j][x + i] = c })); return g.map(r => r.join('')) }
@@ -20,10 +20,10 @@ export const CPART = {
   hogumb: () => join(25, 27, [[parasol(1), 5, 0], [dry(PART.hog()), 0, 9]]), hogleaf: () => PART.hog2(), gullumb: () => join(22, 29, [[parasol(0), 3, 0], [dry(PART.gull()), 0, 8]]), gullkid: () => join(42, 21, [[dry(PART.gull()), 22, 0], [kid(), 11, 10], [kid(), 0, 10]]),
   squirnut: () => join(26, 22, [[PART.squir(), 2, 0], [nut(), 1, 11]]), squirpot: () => join(29, 22, [[PART.squir(), 5, 0], [pot(), 0, 7]]), crowbow: () => PART.crow2(), crowcap: () => join(26, 20, [[PART.crow(), 0, 0], [cap(), 17, 5]]),
   chickfly: () => cut(PART.fly(), 14), chickcape: () => join(20, 16, [[cape(), 2, 5], [cut(PART.chick(), 10), 0, 0], [PART.chick().slice(13), 0, 13]]), moleflower: () => join(28, 19, [[PART.mole(), 0, 0], [flower(), 20, 5]]), moleglass: () => join(24, 19, [[PART.mole(), 0, 0], [glass(), 7, 5]]),
-  sealwalk: () => cut(PART.seal(), 17), sealpillow: () => cut(PART.seal4(), 17), antsign: () => ants(1), antrow: () => ants(0), crabplate: () => PART.plate(), crabhat: () => join(20, 19, [[PART.crab(), 0, 6], [chef(), 5, 0]]), snail: () => PART.snail(), raccoon: () => PART.raccoon(),
+  sealwalk: () => cut(PART.seal(), 17), sealpillow: () => cut(PART.seal4(), 17), antsign: () => ants(1), antrow: () => ants(0), crabplate: () => PART.plate(), crabhat: () => join(20, 19, [[PART.crab(), 0, 6], [chef(), 5, 0]]), dokumb: () => join(27, 38, [[parasol(0), 7, 0], [Array(16).fill('oto'), 15, 13], [dok(), 0, 12]]), dokdown: () => join(30, 26, [[[...parasol(0)].reverse(), 11, 9], [dok(), 0, 0]]), snail: () => PART.snail(), raccoon: () => PART.raccoon(),
 }
 export const callArt = (bake, base) => { const pal = { ...base, ...PAL }, memo = {}; return k => CPART[k] ? memo[k] ??= bake(CPART[k](), pal) : '' }
 /** 그림이 보는 쪽. 1 오른쪽, -1 왼쪽, 0 앞 */
-export const LOOKS = { hogumb: 1, hogleaf: 1, gullumb: 1, gullkid: 1, squirnut: -1, squirpot: -1, crowbow: 1, crowcap: 1, chickfly: 0, chickcape: 0, moleflower: 0, moleglass: 0, sealwalk: 0, sealpillow: 0, antsign: 0, antrow: 1, crabplate: 0, crabhat: 0, snail: 1, raccoon: 0, crabby: 0, momo: 0 }
+export const LOOKS = { hogumb: 1, hogleaf: 1, gullumb: 1, gullkid: 1, squirnut: -1, squirpot: -1, crowbow: 1, crowcap: 1, chickfly: 0, chickcape: 0, moleflower: 0, moleglass: 0, sealwalk: 0, sealpillow: 0, antsign: 0, antrow: 1, crabplate: 0, crabhat: 0, snail: 1, raccoon: 0, dokumb: 0, dokdown: 1, crabby: 0, momo: 0 }
 /** 통통 걷지 않고 미끄러지는 것, 떠 있는 것 */
 export const SLIDE = ['sealwalk', 'sealpillow', 'antsign', 'antrow', 'snail', 'moleflower', 'moleglass'], FLOAT = ['chickfly']

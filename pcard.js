@@ -1,5 +1,5 @@
 // 여행 엽서: 다녀온 일마다 한 장. 앞면은 그때 모습의 펫이 있는 장면, 뒷면은 펫이 쓴 한 줄이다. 같은 엽서는 한 장만 남고, 따로 주는 것은 없다
-import { KINDS, TALES } from './pack.js'; import { EV } from './shore.js'; import { ONLY, ONLYS } from './when.js'
+import { KINDS, TALES } from './pack.js'; import { EV } from './shore.js'; import { ONLY, ONLYS } from './when.js'; import { WISH } from './wish.js'
 /** 뒷면의 한 줄. 칸이 좁아 서른 자 안쪽. pack: [첫째를 골랐을 때, 그 뒤, 둘째를 골랐을 때, 그 뒤] */
 const BACK = {
   beach: {
@@ -25,10 +25,11 @@ const LAST = { letter: 3, turtle: 1 }, CARD = {}
 for (const p in BACK) for (const k in KINDS) BACK[p][k].forEach((t, i) => { const c = i >> 1, f = i & 1, e = TALES[p][k]; CARD[`${p}.${k}.${c}${f ? 'f' : ''}`] = { t, n: e.n, p: f ? e.f[c][2] : e.r[c][1], place: p, sea: 0 } })
 for (const k in SEA) CARD['sho.' + k] = { t: SEA[k][0], n: EV[k].n, p: SEA[k][1], place: 'beach', sea: 1 }
 for (const o of ONLYS) { const [w, k] = o.split('.'), e = ONLY[w][k]; e.r.forEach((r, c) => { CARD[`${o}.${c}`] = { t: r[2], n: e.n, p: r[1], place: e.at, sea: 0, w } }) }
+WISH.forEach((e, i) => { CARD['cave.' + (i + 1)] = { t: e.c, n: e.n, p: e.p, place: 'cave', sea: 0, q: 1 } })
 for (const k of ['beach.umb.0', 'beach.umb.1', 'forest.umb.0', 'forest.umb.1']) CARD[k].wx = 'rain'
-export const PCS = Object.keys(CARD), PCN = PCS.filter(k => !CARD[k].w).length, pcOf = id => typeof id === 'string' && Object.hasOwn(CARD, id) ? CARD[id] : null
+export const PCS = Object.keys(CARD), PCN = PCS.filter(k => !CARD[k].w && !CARD[k].q).length, pcOf = id => typeof id === 'string' && Object.hasOwn(CARD, id) ? CARD[id] : null
 /** 방금 겪은 일(packend, shoend)의 엽서 이름. 아직이면 빈 글 */
-export const pcId = (s, e) => e.k === 'packend' ? `${e.id}.${e.c}${e.fu ? 'f' : ''}` : e.k === 'shoend' && (LAST[e.id] === undefined || e.st === LAST[e.id]) ? 'sho.' + e.id : ''
+export const pcId = (s, e) => e.wish ? e.id : e.k === 'packend' ? `${e.id}.${e.c}${e.fu ? 'f' : ''}` : e.k === 'shoend' && (LAST[e.id] === undefined || e.st === LAST[e.id]) ? 'sho.' + e.id : ''
 /** 한 장 넣는다. face: 그때 모습(cards.js의 카드와 같은 모양). 이미 있으면 거짓 */
 export function pcAdd(s, id, face, now) { if (!pcOf(id) || (s.pcs ??= []).some(c => c.id === id)) return false; s.pcs.push({ id, t: now, ...face }); s.pcn = Math.min(99, (s.pcn ?? 0) + 1); return true }
 /** 엽서가 생기기 전에 다녀온 일. 지금 모습으로 채운다 */
