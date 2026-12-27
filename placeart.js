@@ -1,5 +1,5 @@
 // 나들이 그림. 점을 찍어 그리고 테두리는 자동으로 두른다. 여기에는 그림 자료만 있고, 굽는 일(bake)은 부르는 쪽이 준다
-const grid = (w, h, f) => {
+export const grid = (w, h, f) => {
   const g = Array.from({ length: h }, () => Array(w).fill('.')), dot = (x, y, c) => { x = Math.round(x); y = Math.round(y); if (y >= 0 && y < h && x >= 0 && x < w) g[y][x] = c }
   const R = (x, y, a, b, c) => { for (let j = y; j < y + b; j++) for (let i = x; i < x + a; i++) dot(i, j, c) }
   const O = (cx, cy, rx, ry, c, top = 0, bot = h) => { for (let j = Math.max(0, top); j < Math.min(h, bot + 1); j++) for (let i = 0; i < w; i++) if (((i - cx) / rx) ** 2 + ((j - cy) / ry) ** 2 <= 1) g[j][i] = c }
