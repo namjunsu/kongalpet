@@ -566,6 +566,7 @@ function draw(force) { if (!force && tossBusy()) return tossSee(S); paint(); if 
 }
 /** 누른 단추는 손을 떼면 한 컷 튀었다 제자리로 온다(화면을 다시 그려 단추가 새로 생겨도 같은 단추를 찾아 준다). 아이폰은 touchstart를 듣는 곳이 있어야 :active가 먹는다 */
 addEventListener('touchstart', () => {}, { passive: true })
+addEventListener('pointerdown', e => { if (S?.opt.snd && e.target.closest?.('.acts.front button')) blip('pok', S.pet) }, { passive: true })
 /** 목록의 작은 그림은 원본의 정수배로만 보여 준다(화면 배율까지 쳐서). 1.5배처럼 어중간하면 점 크기가 들쭉날쭉하다 */
 const DOTS = 'main img,nav img', even = L => { const r = devicePixelRatio || 1, T = []; for (const i of L) { const w = i.naturalWidth, H = i.naturalHeight; if (!(w > 5 && w < 140) || !i.offsetWidth) continue; const C = getComputedStyle(i); if (C.position === 'absolute' || i.closest('[data-side]')) continue; /* 겹쳐 맞춘 그림과 엽서는 스스로 맞춘다 */ const W = i.clientWidth / w, k = (i.closest('.clrbook') ? w < 35 && H < 33 ? 2 : 1 : C.objectFit === 'contain' ? Math.min(W, i.clientHeight / H) : W) * r; let n = Math.max(1, Math.round(k)); if (n > k && n / r * w > i.parentNode.clientWidth) n = Math.max(1, Math.floor(k)); T.push([i, n / r * w, n / r * H]) } for (const [i, w, h] of T) Object.assign(i.style, { width: w + 'px', height: h + 'px', maxWidth: 'none', maxHeight: 'none' }) }
 document.addEventListener('load', e => { if (e.target.matches?.(DOTS)) even([e.target]) }, true); new MutationObserver(L => { if (L.some(m => m.addedNodes.length)) even([...A.querySelectorAll(DOTS)].filter(i => i.complete && !i.style.maxHeight)) }).observe(A, { childList: true, subtree: true })
