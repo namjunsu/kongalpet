@@ -2,7 +2,7 @@ import * as E from './engine.js'; import { finds, props, unlit, bake, tools, min
 const W = document.querySelector('#w'), el = (t, c, x = '') => { const e = document.createElement(t); if (c) e.className = c; e.innerHTML = x; W.append(e); return e }
 const esc = t => t.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`), R = (a, b) => a + Math.random() * (b - a), one = a => a[Math.random() * a.length | 0]
 const SIDE = location.hash === '#side' // 옆 모니터 창: 소품 없이 펫만
-import { HP, MON, monster } from './monster.js'; import { fireRow, P } from './art.js'; import { icons, paper } from './menuart.js'; import { edgePic, rowPic, SIZE } from './screenart.js'; import { TALK2 } from './jobs.js'; import { AT3 } from './furniture.js'; import { line as skyLine, WET } from './weather.js'; import * as CAL from './cal.js'; import { cast } from './cast.js'; import { dressed } from './fest.js'; import { festPic } from './festart.js'; import { placeArt } from './placeart.js'; import { shoreArt } from './shoreart.js'; import { skip } from './skipui.js'; import { DOT, FLOOR, LANE, setDot, yule } from './bigroom.js'; import { BALL, capRows, frosty, FROSTY, MINI, PAD, STAND, TONE } from './frost.js'
+import { HP, MON, monster } from './monster.js'; import { fireRow, P } from './art.js'; import { icons, paper } from './menuart.js'; import { edgePic, rowPic, SIZE } from './screenart.js'; import { TALK2 } from './jobs.js'; import { AT3 } from './furniture.js'; import { line as skyLine, WET } from './weather.js'; import * as CAL from './cal.js'; import { cast } from './cast.js'; import { dressed } from './fest.js'; import { festPic } from './festart.js'; import { placeArt } from './placeart.js'; import { shoreArt } from './shoreart.js'; import { skip } from './skipui.js'; import { callArt } from './callerart.js'; import { callerWalk } from './callerui.js'; import { DOT, FLOOR, LANE, setDot, yule } from './bigroom.js'; import { BALL, capRows, frosty, FROSTY, MINI, PAD, STAND, TONE } from './frost.js'
 let here = !SIDE, upNow = false, walk = null, S = null, cur = 0, idle = 0, Q = [], brain = null, z = 4, x = innerWidth * .7, y = 0, vy = 0, dir = 1, face = 'open', step = 0, sit = 0, tilt = 0, held = null, act = '', last = 0, boast = 0, later = '', lift = 0, inside = 0, big = 1, swell = 1, wag = 0, base = 0, stay = null, perch = 0, hold = 0, vx = 0, sq = 0, sv = 0, spin = 0, ds = 1, arr = 0, book = null
 /** 눈치 모드: 회사에서 티 나지 않게. 펫만 작고 흐리게 두고, 손님·편지·선물·소품은 화면에 내놓지 않는다. 사라지는 것은 없고 펫 방에서 만난다 */
 const shy = () => !api.phone && !!S?.opt.low, meek = s => ({ ...s, giftOn: 0, mailNew: 0, page: 0, guest: null, ped: null, qst: null, tos: [], opt: { ...s.opt, size: 2, dim: 2, deco: 0, fx: 0, fest: 0, talk: 0, snd: 0, act: 0, duty: 0 } }); let touchT = -1e5
@@ -154,6 +154,23 @@ function* turtleIn() {
   const e = el('div', 'guest'), i = shoPic('tied'), d = x < innerWidth / 2 ? -1 : 1; let gx = d > 0 ? innerWidth + 20 * z : -20 * z, n = 0; e.append(i); i.style.scale = `${-d} 1`; act = 'outing'; const walk = function* (to, v) { for (; Math.abs(to - gx) > 3;) { const dt = yield; gx += Math.sign(to - gx) * Math.min(Math.abs(to - gx), v * z * dt); n += dt; i.src = SA('tied', n * 4 | 0); at(e, gx - 16 * z, 0) } }
   try { dir = d; at(e, gx - 16 * z, 0); if (!hush()) say(`${me()}저기 봐요, 바닷가에서 만난 거북이에요!`, 'new long', 6000, 1); yield* walk(clampX(x + d * 30 * z), 26); face = 'happy'; yield* jump(20); for (let k = 0; k < 4; k++) { fx('♥'); bit('heart', gx, 18 * z, 'up', 1100); yield* rest(.6) } yield* rest(2.4); if (!hush()) say(api.phone ? '여기까지 걸어왔대요. 정말 대단하죠?' : '바탕화면 풍경 「바닷속」에서도 리본을 맨 저 친구를 찾아보세요', 'new long', 7000, 1); yield* rest(4); i.style.scale = `${d} 1`; yield* walk(d > 0 ? innerWidth + 20 * z : -20 * z, 22) } finally { e.remove(); face = 'open'; act = '' }
 }
+// ── 나들이에서 도와준 친구가 놀러 온다(caller.js). 못 오는 때면 다음으로 미룬다 ──
+let clr = null; const CA = callArt(bake, P), clrNo = () => !S || !here || S.out || S.hide || S.egg || S.focus || S.guest || S.visit?.st === 'on' || jail || placeNow || quiet() || !S.clr?.now
+function callAt() {
+  if (clr || SIDE || clrNo() || held || cards || menuEl || rtE || toy || shoO || grab || bub?.isConnected || idle > 120 || now() < shiftT || now() < hold || teaching()) return; const c = E.callCard(S); if (!c) return
+  const tell = (t, ms) => { if (!hush()) say(t, 'new long', ms, 1) }
+  clr = callerWalk({ c, el, at, z, src: f => c.sea ? SA(c.p, f) : CA(c.p), px: () => x, W: () => innerWidth, floor: () => 0, calm: still, stop: clrNo, on: (k, q) => {
+    if (k === 'come') { if (!held) { reset(); shut(); brain = callSee() } tell(`${me()}${c.hi}`, 5200) }
+    if (k === 'near') { tell(c.t, 7000); bit('heart', q.x, 9 * z, 'up', 1100) }
+    if (k === 'pat') { sfx('pet'); bit(q.pats % 3 ? 'heart' : 'note', q.x + R(-6, 6) * z, 9 * z, 'up', 1100); if (!held && act === 'outing') { face = 'happy'; setTimeout(() => { if (act === 'outing') face = 'open' }, 1200) } }
+    if (k === 'bye') tell(c.bye, 5200)
+    if (k === 'end') { clr = null; if (q.met) { S.clr.now = ''; api.cmd('callend') } }
+  } })
+  if (rm()) clr.e.style.zIndex = zOf(LANE)
+}
+/** 손님이 오는 동안 반기고, 온 뒤에는 옆에 앉아 있는다 */
+function* callSee() { act = 'outing'; try { face = 'happy'; yield* jump(20); face = 'open'; if (clr) { const d = clr.x < x ? -1 : 1, need = clr.w + 26 * z, room = d > 0 ? innerWidth - x : x; if (room < need) yield* go(d > 0 ? Math.max(11 * z, innerWidth - need) : Math.min(innerWidth - 11 * z, need), 26) } /* 좁은 화면에서는 자리를 비켜 준다 */ for (let k = 0; clr && clr.st === 'come' && k < 60;) { k += yield; dir = clr && clr.x < x ? -1 : 1 } if (!clr) return; dir = clr.x < x ? -1 : 1; face = 'happy'; yield* jump(22); yield* rest(1.4); face = 'open'; sit = 1; for (let k = 0; clr && clr.st === 'near' && k < 20;) k += yield; sit = 0; if (!clr) return; face = 'happy'; yield* jump(16); dir = clr && clr.x < x ? -1 : 1; yield* rest(2.4) } finally { face = 'open'; sit = 0; act = '' } }
+setInterval(callAt, 700)
 setInterval(() => { // 그곳의 분위기: 나뭇잎, 물방울, 반짝임, 박쥐와 게
   const k = placeNow; if (!k || !S || S.hide || S.out || !S.opt.fx || quiet() || idle > 300 || now() < shiftT || still()) { if (crab || batE) crabOff(); return } tick1++
   const t = thing['p:torch']?.firstChild; if (t) t.src = PA.frames('torch')[tick1 % 2]
@@ -468,6 +485,7 @@ const reset = () => { const b = brain; brain = null; try { b?.return() } catch {
 
 const cap = (e, v) => rm() || api.phone ? Math.min(v, innerHeight - (parseInt(W.style.bottom) || 0) - e.offsetHeight - 6) : v // 방이 낮게 보일 때 말풍선이 위로 잘리지 않게
 const bellY = () => Math.max(headY() + 24 * z, rtE?.dataset.sho && shoO?.e ? shoO.e.offsetHeight + 14 : 0) // 키 큰 손님(모모)의 머리를 카드가 가리지 않게
+const clrTop = () => clr && bub && Math.abs(clr.x - bub.px) < (clr.w + bub.offsetWidth) / 2 + 6 ? clr.e.offsetHeight + 3 * z : 0 // 우산을 쓴 손님을 말풍선이 가리지 않게
 const headY = () => y + base + Math.max(0, lift) // 의자나 캣타워에 올라앉으면 말풍선도 따라 올라간다. 안 그러면 얼굴을 덮는다
 const edge = e => { const h = e.offsetWidth / 2 + 6; return Math.max(h, Math.min(innerWidth - h, x)) }
 
@@ -496,7 +514,7 @@ function frame() {
   img.style.width = 22 * z + 'px'; img.style.left = -(22 * z / 2) + 'px'; const hop = step && !gait ? z : 0
   img.style.transform = `translateY(${/hamster|chick/.test(S.pet) && S.stage > 1 && !S.egg ? z : 0}px) scale(${(Math.abs(ds) < .3 ? Math.sign(ds || 1) * .3 : ds).toFixed(2)},1) ${spin ? `translateY(${-8 * z}px) rotate(${spin.toFixed(0)}deg) translateY(${8 * z}px)` : `rotate(${up ? (Math.sin(t / 120) * 6 + Math.max(-28, Math.min(28, (held.vx ?? 0) * .05))).toFixed(1) : tilt.toFixed(1)}deg)`} scale(${((2 - big) * (1 + sq) * swell).toFixed(3)},${(big * (1 - sq) * swell).toFixed(3)})`; { const c = S.cdy && S.cdy.to > Date.now() && !S.egg ? S.cdy.k : ''; swell += ((c === 'big' ? 1.4 : 1) - swell) * Math.min(1, .06); if (Math.abs(swell - 1) < .004 && c !== 'big') swell = 1; if (c === 'twinkle' && !inside && Math.random() < (step ? .09 : .008)) bit('star', x + R(-9, 9) * z, y + base + R(2, 15) * z, 'up', 900, .4) } const far = Math.min(1, y / (70 * z)); shade.style.opacity = inside || act === 'hide' || act === 'show' ? 0 : (.26 * (1 - far * .7)).toFixed(2); shade.style.width = Math.round(13 * (1 - far * .5)) * z + 'px'; shade.style.height = z + 'px'; at(shade, x, base - z * .5); img.style.opacity = inside ? 0 : ''; at(pet, x, y + hop + lift + base)
   if (toy && (now() > toy.end || S.hide || S.focus || cards)) toyOff(); hover(); if (menuEl && now() - away0 > 2500 && thr) shut(); if (!thr) away0 = now()
-  hint(); if (rtE) at(rtE, edge(rtE), cap(rtE, bellY())); if (howE) at(howE, edge(howE), cap(howE, headY() + 24 * z)); if (stay && now() > stay.t) leave(); if (bub) at(bub, edge(bub), cap(bub, headY() + (document.querySelector('.item') ? 34 : 23) * z)); if (bang.isConnected) at(bang, x - 17, cap(bang, headY() + 23 * z + (bub ? rm() ? bub.offsetHeight + 16 : api.phone ? bub.offsetHeight + 16 : 40 : 0) + (document.querySelector('.item') ? 11 * z : 0))), bang.style.visibility = rm() && low1() && bub ? 'hidden' : ''
+  hint(); if (rtE) at(rtE, edge(rtE), cap(rtE, bellY())); if (howE) at(howE, edge(howE), cap(howE, headY() + 24 * z)); if (stay && now() > stay.t) leave(); if (bub) at(bub, edge(bub), cap(bub, Math.max(headY() + (document.querySelector('.item') ? 34 : 23) * z, clrTop()))); if (bang.isConnected) at(bang, x - 17, cap(bang, Math.max(headY() + 23 * z, bub ? clrTop() : 0) + (bub ? rm() ? bub.offsetHeight + 16 : api.phone ? bub.offsetHeight + 16 : 40 : 0) + (document.querySelector('.item') ? 11 * z : 0))), bang.style.visibility = rm() && low1() && bub ? 'hidden' : ''
 }
 // 움직일 때만 자주 그린다
 ;(function loop() { if (!locked) frame(); setTimeout(loop, locked ? 1000 : !S || document.hidden || !here && !rolling() && !G ? 500 : held || y > 0 || rolling() || sq || spin || ds !== dir ? 16 : act === 'sleep' ? 320 : sit ? 160 : step || tilt || G?.step ? 33 : 80) })()
