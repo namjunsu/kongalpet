@@ -1,4 +1,4 @@
-// 웹 버전에만 들어가는 것: 아이폰에서는 홈 화면에 추가하는 법을 먼저 보여 준다
+// 웹 버전에만 들어가는 것: 폰으로 처음 온 사람에게는 PC 펫이라는 것을 먼저 알리고(폰에서만 키우는 길은 남긴다), 아이폰에서는 홈 화면에 추가하는 법을 보여 준다
 window.WEB = 1
 const SETUP = 'https://github.com/namjunsu/kongalpet/raw/main/Kongalpet-setup.exe' // 윈도우 설치 파일
 // 받기 단추에 지금 받을 버전을 적는다. 인터넷이 느리면 버전 없이 먼저 보인다
@@ -12,19 +12,29 @@ addEventListener('DOMContentLoaded', () => {
   const UA = navigator.userAgent, win = /Windows NT/.test(UA), ios = /iPhone|iPad|iPod/.test(UA) || /Macintosh/.test(UA) && navigator.maxTouchPoints > 1, kakao = /KAKAOTALK/i.test(UA)
   const inApp = kakao || /NAVER\(|Instagram|FBAN|FBAV|Line\/|Barcelona|Threads|Twitter|; wv\)/i.test(UA), app = navigator.standalone || matchMedia('(display-mode: standalone)').matches
   document.querySelector('#home').addEventListener('load', e => e.target.contentWindow.addEventListener('focusout', () => setTimeout(() => scrollTo(0, 0), 60))) // 자판이 닫힌 뒤 밀린 화면을 되돌린다
-  let has = false; try { has = !!JSON.parse(localStorage.getItem('kongal:phone'))?.S } catch { /* 새로 시작 */ }
+  let has = false; try { const P = JSON.parse(localStorage.getItem('kongal:phone')); has = !!(P?.S || P?.link || P?.old?.length) } catch { /* 새로 시작 */ }
   if (win && !app) { const a = document.createElement('a'); a.id = 'get'; a.href = SETUP; a.textContent = '윈도우용 받기'; named(a); document.body.append(a) }
-  if (app || has && !win || !ios && !inApp && !win) return
   const inv = /^#f=[0-9A-Za-z-]{12,14}$/.test(location.hash), keep = async b => { try { await navigator.clipboard.writeText(location.href); if (b) b.textContent = '복사했어요'; return 1 } catch { if (b) b.textContent = location.hash.slice(3); return 0 } } // 초대를 받고 왔다
   const pair = /^#l=([0-9A-Z]{12})$/.exec(location.hash)?.[1] // PC의 QR을 찍고 왔다
+  const fresh = !win && !inv && !pair && location.hash !== '#p' && (ios || inApp || /Android/.test(UA)) // 폰으로 그냥 왔다: PC 안내부터. #p는 폰에서 키우겠다고 이미 고른 것(카톡에서 인터넷 앱으로 옮겨도 다시 묻지 않게)
+  if (app || has && !win || !ios && !inApp && !win && !fresh) return
   const g = document.createElement('div'), w = document.createElement('div'); g.id = 'gate'; w.className = 'win'; g.append(w); document.body.append(g)
   const add = (t, x, c = '') => { const e = document.createElement(t); e.textContent = x; e.className = c; w.append(e); return e }, close = () => g.remove()
-  const icon = add('img', ''); icon.src = 'icon-180.png'; icon.alt = ''; add('h2', inv ? '친구의 펫이 놀러 오고 싶대요!' : pair ? 'PC와 이어요' : '콩알펫')
+  const top = () => { w.replaceChildren(); const icon = add('img', ''); icon.src = 'icon-180.png'; icon.alt = ''; add('h2', inv ? '친구의 펫이 놀러 오고 싶대요!' : pair ? 'PC와 이어요' : '콩알펫') }; if (!fresh) top()
   const steps = l => { const o = add('ol', ''); for (const t of l) { const i = document.createElement('li'); i.textContent = t; o.append(i) } }
-  if (win) {
+  const pcFirst = () => {
+    w.replaceChildren(); const d = add('div', '', 'desk'), i = document.createElement('i'); i.append(document.createElement('b')); d.append(i); add('h2', '콩알펫은 PC에서 살아요')
+    add('p', '일하는 동안 컴퓨터 화면 아래를 돌아다니는 작은 펫이에요. 퇴근할 때 폰으로 데리고 나갈 수도 있어요.')
+    const b = add('button', '내 PC로 주소 보내기', 'main'), s = add('p', '윈도우 10, 11에서 쓸 수 있어요. 무료예요.', 'sm'), url = location.origin + location.pathname, sent = t => { s.textContent = t }
+    b.onclick = async () => { try { if (navigator.share) { await navigator.share({ title: '콩알펫', url }); return sent('PC에서 그 주소를 열고 「윈도우용 받기」를 눌러요.') } } catch (e) { if (e.name === 'AbortError') return } try { await navigator.clipboard.writeText(url); sent('주소를 복사했어요. 카톡 「나와의 채팅」이나 메일로 보내서 PC에서 열어요.') } catch { sent(`PC에서 이 주소를 열어요: ${url.replace('https://', '')}`) } }
+    add('button', '이미 키우고 있어요').onclick = () => mine(); add('button', '폰에서만 키울래요', 'link').onclick = () => phone()
+  }
+  const mine = () => { if (inApp) return phone(); w.replaceChildren(); add('h2', '우리 펫을 만나러 가요'); add('p', `폰에서 키웠다면, ${ios ? '홈 화면의 콩알펫' : '홈 화면의 콩알펫이나 늘 쓰던 인터넷 앱'}으로 열어요.`); add('p', 'PC에서 키운다면, PC 펫 방의 「설정 → 이름과 잇기」에서 「폰과 잇기 켜기」를 누르고, 나온 QR을 폰 카메라로 비춰요.'); add('button', ios ? '홈 화면에 추가하는 법' : '글자나 이사 번호 넣기', 'main').onclick = phone; add('button', '뒤로').onclick = pcFirst }
+  const phone = () => { history.replaceState(null, '', '#p'); if (!ios && !inApp) return close(); top(); rest() }
+  const rest = () => { if (win) {
     add('p', '컴퓨터 화면 아래를 돌아다니는 작은 펫이에요. 폰으로 데리고 나갈 수도 있어요.')
     const a = add('a', '윈도우용 받기', 'main'); named(a); a.href = SETUP; if (inv) { const b = add('button', '이미 깔았어요. 초대만 복사하기'); b.onclick = async () => { if (await keep()) b.textContent = '복사했어요. 콩알펫의 「친구」에서 「초대 받기」를 눌러요'; else b.textContent = location.hash.slice(3) } } a.onclick = () => { if (inv) keep(); w.querySelector('ol')?.remove(); steps([...(inv ? ['깔고 나서 펫 방의 「친구」에서 「초대 받기」를 눌러요'] : []), '받은 파일을 열어요. 저절로 깔리고 켜져요', '파란 「PC 보호」 창이 뜨면, 아직 정식 등록 전이라 그래요. 이 주소를 보내 준 사람을 알 때만 「추가 정보」 → 「실행」을 눌러요']) }
-    add('p', '폰에서는 이 주소를 폰으로 열면 돼요.'); add('button', has ? '여기서 이어서 하기' : '깔지 않고 여기서 볼래요').onclick = close
+    add('p', '폰으로도 데리고 나가려면, 깐 다음 펫 방의 「설정 → 이름과 잇기」에서 QR을 폰으로 찍어요.'); add('button', has ? '여기서 이어서 하기' : '깔지 않고 여기서 볼래요').onclick = close
   } else if (inApp) {
     add('p', `여기서는 펫을 오래 간직할 수 없어요. ${ios ? '사파리' : '인터넷 앱'}에서 열어 주세요.`)
     if (kakao) add('button', `${ios ? '사파리' : '인터넷 앱'}로 열기`.replace('앱로', '앱으로'), 'main').onclick = () => { location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href) }
@@ -35,5 +45,6 @@ addEventListener('DOMContentLoaded', () => {
     if (inv) { const b = add('button', '1. 초대 복사하기', 'main'); b.onclick = () => keep(b); add('p', '2. 홈 화면에 추가하기') }
     steps(['주소 왼쪽의 줄 세 개 그림을 눌러요. 없으면 ··· 를 눌러요', '「공유」를 눌러요. 안 보이면 주소를 길게 눌러요', '아래로 내려 「홈 화면에 추가」를 눌러요', '「추가」를 눌러요', '홈 화면에 생긴 콩알펫을 열어요', ...(inv ? ['펫을 고르고 「친구」에서 「초대 받기」를 눌러요'] : [])])
     add('button', '여기서 잠깐만 볼래요').onclick = () => { w.replaceChildren(); add('h2', '여기서 볼까요?'); add('p', '일주일 넘게 안 열면 여기서 키운 펫이 사라질 수 있어요. 나중에 홈 화면으로 옮기려면 「설정 → 이름과 잇기」에서 이사 번호를 만들어요.'); add('button', '홈 화면에 추가할래요', 'main').onclick = () => location.reload(); add('button', '그래도 볼래요').onclick = close }
-  }
+  } }
+  if (fresh) pcFirst(); else rest()
 })
