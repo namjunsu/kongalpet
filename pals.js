@@ -4,10 +4,10 @@ export const KEEPS = { bracelet: ['우정 팔찌', 'pal', 1], photo: ['같이 �
 const ODDS = [['bracelet', 44], ['photo', 34], ['ribbon', 18], ['pairkey', 4]], uid = () => crypto.randomUUID()
 /** 가구처럼 도토리로 사서 보내는 선물의 값. engine이 채운다 */
 export const PRICE = {}, SAME = 30 // 이미 있는 가구를 받으면 도토리로
-import { SOUV } from './shore.js'; import { faceNow, faceOf } from './cards.js'; import { pcOf } from './pcard.js'; import { gain } from './kitchen.js'
+import { SOUV } from './shore.js'; import { LOOT } from './carry.js'; import { faceNow, faceOf } from './cards.js'; import { pcOf } from './pcard.js'; import { gain } from './kitchen.js'
 export const newer = g => Object.hasOwn(PRICE, g) || Object.hasOwn(DISHES, g) // 예전 판은 모르는 선물
 import { DISHES } from './kitchen.js'; import { duetEnd } from './duet.js'
-export const canGive = (s, p, g) => typeof g === 'string' && !Object.hasOwn(KEEPS, g) && !Object.hasOwn(SOUV, g) && (!newer(g) || p?.g >= 2) && (Object.hasOwn(PRICE, g) ? s.acorn >= PRICE[g] && !s.today.deco : s.finds[g] > 1)
+export const canGive = (s, p, g) => typeof g === 'string' && !Object.hasOwn(KEEPS, g) && !Object.hasOwn(SOUV, g) && !Object.hasOwn(LOOT, g) && (!newer(g) || p?.g >= 2) && (Object.hasOwn(PRICE, g) ? s.acorn >= PRICE[g] && !s.today.deco : s.finds[g] > 1)
 const pay = (s, p, g) => { if (!canGive(s, p, g)) return null; if (Object.hasOwn(PRICE, g)) { s.acorn -= PRICE[g]; s.today.deco = 1 } else s.finds[g]--; return g }
 /** 선물을 받는다. 처음이면 참 */
 const take = (s, p, g) => { if (!g) return false; if (Object.hasOwn(PRICE, g)) { const k = g.slice(2); if (s.decor.includes(k)) { if ((s.today.same ?? 0) < 3) { s.today.same = (s.today.same ?? 0) + 1; s.acorn += SAME } return false } /* 하루 세 번까지: 끝없이 보내 도토리를 만들지 못하게 */ s.decor.push(k); s.stow.push(k); return true } if (Object.hasOwn(DISHES, g)) s.today.by = { ...s.today.by, [g]: p.name }; return gain(s, g) }

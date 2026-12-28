@@ -1,4 +1,4 @@
-import { SOUVART } from './shoreart.js'; import { BACK, EYES, HAND, HAT3, MOVED, NECK, PALE, SKIN, tone, TOP } from './wardrobe.js'; import { DISHART } from './kitchenart.js'; import { ANIMALS } from './pets.js'; import { TAIL2 } from './breeds.js'; import './breeds2.js'; import { HELD, KIDS, KTAIL, sprout, SUITS } from './grow.js'; import { FIRE, PROP3 } from './furniture.js'; import { GOODS, HAT2, SITE, TOOL2 } from './gear.js'; import { PALF, BAG, BITS, HATS, MINE, ORE, PICK, PROPS, SEAS, TREES } from './pix.js'
+import { SOUVART } from './shoreart.js'; import { LOOTART } from './lootart.js'; import { BACK, EYES, HAND, HAT3, MOVED, NECK, PALE, SKIN, tone, TOP } from './wardrobe.js'; import { DISHART } from './kitchenart.js'; import { ANIMALS } from './pets.js'; import { TAIL2 } from './breeds.js'; import './breeds2.js'; import { HELD, KIDS, KTAIL, sprout, SUITS } from './grow.js'; import { FIRE, PROP3 } from './furniture.js'; import { GOODS, HAT2, SITE, TOOL2 } from './gear.js'; import { PALF, BAG, BITS, HATS, MINE, ORE, PICK, PROPS, SEAS, TREES } from './pix.js'
 export const P = { o: '#3a2230', r: '#D9483F', R: '#A8322C', y: '#F6C945', Y: '#FFE9A0', g: '#5FA05A', G: '#3f7a45', b: '#3E7CB1', B: '#8CC4E8', w: '#FFF8E8', t: '#A9774A', T: '#7A4A24', l: '#D9AE7A', p: '#F39AB0', s: '#8a8596', S: '#c4c0cf', k: '#4a3560', n: '#EE8434', N: '#FFC27A' }
 const cv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c }
 const put = (g, rows, pal, x0 = 0, y0 = 0) => rows.forEach((r, y) => [...r].forEach((q, x) => { if (pal[q]) { g.fillStyle = pal[q]; g.fillRect(x + x0, y + y0, 1, 1) } }))
@@ -35,7 +35,7 @@ const F = {
   melon: [MELON, { a: '#5FA05A', A: '#2f5e38' }], chamoe: [MELON, { a: '#FFD23F', A: '#FFF8E8' }],
   potato: [['............', '....ooooo...', '..oolllllo..', '.ollYlllllo.', 'ollYlllttllo', 'ollllllllllo', 'olttlllllllo', '.ollllttllo.', '..olllllloo.', '...oooooo...']],
 }
-export const finds = Object.fromEntries(Object.entries({ ...F, ...SOUVART, ...DISHART, ...GOODS, ...SEAS, ...ORE, ...PALF }).map(([k, [r, p]]) => [k, bake(r, { ...P, ...p })]))
+export const finds = Object.fromEntries(Object.entries({ ...F, ...SOUVART, ...LOOTART, ...DISHART, ...GOODS, ...SEAS, ...ORE, ...PALF }).map(([k, [r, p]]) => [k, bake(r, { ...P, ...p })]))
 
 const LAMP0 = ['.....oo.....', '....oTTo....', '..oooooooo..', '.oTTTTTTTTo.', '..orrrrrro..', '..orYYYYro..', '..orYYYYro..', '..orYYYYro..', '..orrrrrro..', '...oooooo...', '.....TT.....', '.....TT.....', '.....TT.....', '.....TT.....', '....oTTo....', '...oTTTTo...']
 export const props = {

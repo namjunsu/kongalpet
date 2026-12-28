@@ -1,5 +1,5 @@
 // 규칙만 있는 파일. 화면·시계·저장을 모른다. 일기 그림은 page.js가 그린다.
-import * as P from './pals.js'; import { goodSecret, newSecret, readCode } from './link.js'; export { online, PALS, parcels, posted, talk, TEXT, VISIT } from './pals.js'
+import { CARRY, levelOf, LOOT, looted, tell } from './carry.js'; import * as P from './pals.js'; import { goodSecret, newSecret, readCode } from './link.js'; export { online, PALS, parcels, posted, talk, TEXT, VISIT } from './pals.js'
 import { age, GROWN, jobDue, legacy, plus, ripe, STAGE, traitDue } from './days.js'; export { nextMile, STAGE } from './days.js'
 import { isOpen } from './opens.js'; export { allOpen, isOpen, opened, OPENS } from './opens.js'
 import { cleanHelp } from './shelter.js'; export { FRIENDS, help, homes, now1, STEP } from './shelter.js'
@@ -49,7 +49,7 @@ export const FINDS = {
   carrot: ['당근', 'garden', 0], berry: ['딸기', 'garden', 0], pumpkin: ['호박', 'garden', 1], clover: ['네잎클로버', 'garden', 3],
   map: ['보물 지도', 'pirate', 1], chest: ['금화 상자', 'pirate', 3], salmon: ['연어 초밥', 'sushi', 1], eggsushi: ['달걀 초밥', 'sushi', 2],
   lotus: ['연꽃', 'pond', 1], frog: ['개구리 친구', 'pond', 3], chicken: ['치킨 다리', 'night', 1], cake: ['케이크 한 조각', 'night', 2],
-  melon: ['수박', 'melon', 1], chamoe: ['참외', 'melon', 2], stew: ['된장찌개', 'diner', 1], potato: ['찐 감자', 'diner', 2], ...FINDS2, ...FINDS3, ...DISHES, ...ORES, ...P.KEEPS, ...SOUV,
+  melon: ['수박', 'melon', 1], chamoe: ['참외', 'melon', 2], stew: ['된장찌개', 'diner', 1], potato: ['찐 감자', 'diner', 2], ...FINDS2, ...FINDS3, ...DISHES, ...ORES, ...P.KEEPS, ...SOUV, ...LOOT,
 }
 export const RARE = ['흔함', '가끔', '귀함', '아주 귀함'], VALUE = [1, 2, 5, 20], WEIGHT = [60, 24, 6, .7]
 export const DECOR = {
@@ -146,9 +146,14 @@ function turn(s, now) { if (s.today.day === day(now)) return; if (s.today.secs >
 /** 켜 두기만 해도 쌓이는 것은 하루 이만큼까지. 그 뒤로는 물건만 모이고, 귀한 것과 처음 보는 것은 언제나 쳐 준다 */
 /** 선물 상자: 함께 있는 시간으로 한 시간 남짓마다 하나, 하루 다섯 개까지. 떨어진 뒤 10분 동안 기다린다 */
 export const AUTO = 60, GIFT = { day: 5, a: 15, stay: 600, gap: 3600, more: 1200, shut: 300 }
+/** 놀이에 가져갈 물건의 단계가 올랐으면 알린다 */
+function bagUp(s, id, was, ev) { if (!CARRY[id]) return; const g = FINDS[id][2], lv = levelOf(id, g, s.finds[id]); if (lv > levelOf(id, g, was) && (lv > 1 || s.days > 1)) ev.push({ k: 'bag', id, lv, name: FINDS[id][0], t: tell(id, CARRY[id].g ? 'g' : 's', lv), at: CARRY[id].g ? '집 지키기' : '붕어빵 장사' }) }
+/** 놀이에서 얻은 물건을 들인다. 판마다 종류별로 하나 */
+function loot(s, from, L, now) { return looted(from, L).map(id => { const fresh = !s.finds[id]; s.finds[id] = Math.min(1e6, (s.finds[id] ?? 0) + 1); if (fresh) note(s, now, `${josa(FINDS[id][0], '을', '를')} 처음 얻었어요`); return { k: 'loot', id, fresh } }) }
+export const choreEnd = (s, k, n, now, L) => { const e = chore(s, k, n, now); return e.length && /^stall/.test(k) ? [...e, ...loot(s, 'stall', L, now)] : e }
 function find(s, now, rnd, ev) {
   const f = roll(s, rnd, now), I = FINDS[f.id], fresh = !s.finds[f.id]
-  s.finds[f.id] = (s.finds[f.id] ?? 0) + 1; s.today.finds++; if (s.hide) s.hidGot++; if (!s.today.best || I[2] > FINDS[s.today.best][2]) s.today.best = f.id; const a0 = VALUE[I[2]] + (s.traits.save ?? 0) + (new Date(now).getHours() >= 18 ? 2 * (s.traits.leave ?? 0) : 0) + (fresh ? 5 : 0), a = a0 && (fresh || I[2] > 1 || (s.today.auto ?? 0) < AUTO) ? a0 : 0; if (I[2] < 2) s.today.auto = (s.today.auto ?? 0) + a; s.acorn += a; const two = I[2] < 3 && s.traits.twin && rnd() < .12 * s.traits.twin ? 1 : 0; s.finds[f.id] += two
+  s.finds[f.id] = (s.finds[f.id] ?? 0) + 1; s.today.finds++; if (s.hide) s.hidGot++; if (!s.today.best || I[2] > FINDS[s.today.best][2]) s.today.best = f.id; const a0 = VALUE[I[2]] + (s.traits.save ?? 0) + (new Date(now).getHours() >= 18 ? 2 * (s.traits.leave ?? 0) : 0) + (fresh ? 5 : 0), a = a0 && (fresh || I[2] > 1 || (s.today.auto ?? 0) < AUTO) ? a0 : 0; if (I[2] < 2) s.today.auto = (s.today.auto ?? 0) + a; s.acorn += a; const two = I[2] < 3 && s.traits.twin && rnd() < .12 * s.traits.twin ? 1 : 0; s.finds[f.id] += two; bagUp(s, f.id, s.finds[f.id] - 1 - two, ev)
   if (fresh || I[2] > 2) note(s, now, `${josa(I[0], '을', '를')} ${fresh ? '처음 찾았어요' : '또 찾았어요'}`)
   ev.push({ k: 'find', ...f, fresh, a, ...(two && { two }) }); if (!s.tips.food && FOOD.includes(f.id) && s.finds[f.id] > 1) { s.tips.food = 1; ev.push({ k: 'tip', id: 'food' }) }
 }
@@ -356,7 +361,7 @@ import { DAILY as EARN } from './town.js'
 /** 집 지키기 기록: n 판, w 이긴 판, lv 열린 센 밤, best 가장 오래 지킨 밤, l 이어서 진 판(이웃이 그만큼 보태 준다) */
 export const cleanGrd = g => { if (!g || typeof g !== 'object') return null; const n = (v, m) => Number.isFinite(v) && v > 0 ? Math.min(m, Math.floor(v)) : 0; return { n: n(g.n, 99999), w: n(g.w, 99999), lv: n(g.lv, 9), best: n(g.best, 5), l: n(g.l, 9), rl: n(g.rl, 32767) } }
 /** 한 판이 끝났다. 도토리는 미니게임과 합쳐 하루 한도까지 */
-export function guardEnd(s, r, now) { if (!r || typeof r !== 'object' || s.egg || s.out) return []; const g = cleanGrd(s.grd) ?? cleanGrd({}), n = Math.max(0, Math.min(5, r.n | 0)), won = !!r.won && n === 5, lv = Math.max(0, Math.min(g.lv, r.lv | 0)), a = Math.max(0, Math.min(EARN - (s.today.earn ?? 0), 60 + lv * 3, r.a | 0)), first = won && !g.w; g.n++; g.rl |= (r.rl | 0) & 32767; g.best = Math.max(g.best, n); if (won) { g.w++; g.l = 0; if (lv >= g.lv) g.lv = Math.min(9, lv + 1) } else if (!r.quit) g.l = Math.min(9, g.l + 1); s.grd = g; s.today.chore = (s.today.chore ?? 0) + 1; s.today.earn = (s.today.earn ?? 0) + a; s.acorn += a; s.mood = Math.min(100, s.mood + 5); if (first) note(s, now, '마당에서 다섯 밤을 모두 지켰어요'); return [{ k: 'guard', a, won, n }] }
+export function guardEnd(s, r, now) { if (!r || typeof r !== 'object' || s.egg || s.out) return []; const g = cleanGrd(s.grd) ?? cleanGrd({}), n = Math.max(0, Math.min(5, r.n | 0)), won = !!r.won && n === 5, lv = Math.max(0, Math.min(g.lv, r.lv | 0)), a = Math.max(0, Math.min(EARN - (s.today.earn ?? 0), 60 + lv * 3, r.a | 0)), first = won && !g.w; g.n++; g.rl |= (r.rl | 0) & 32767; g.best = Math.max(g.best, n); if (won) { g.w++; g.l = 0; if (lv >= g.lv) g.lv = Math.min(9, lv + 1) } else if (!r.quit) g.l = Math.min(9, g.l + 1); s.grd = g; s.today.chore = (s.today.chore ?? 0) + 1; s.today.earn = (s.today.earn ?? 0) + a; s.acorn += a; s.mood = Math.min(100, s.mood + 5); if (first) note(s, now, '마당에서 다섯 밤을 모두 지켰어요'); return [{ k: 'guard', a, won, n }, ...loot(s, 'yard', r.g, now)] }
 export function caveSet(s, c, now) {
   const q = cleanCave(c); if (!q) return []; s.cave = q
   for (const k in CAVE_GIFT) if (s.cave.furn[k]) { const [t, id] = CAVE_GIFT[k]; if (owned(s, { t, id })) continue; if (t === 'decor') s.decor.push(id); else { s.own.push(id); const [slot, v] = id.split('.'); if ((s.room[slot] ?? HOME[slot]) === HOME[slot]) s.room[slot] = v } /* 빈 자리나 처음 그대로인 자리에만 놓는다 */ note(s, now, `굴에서 캔 것으로 ${josa(wareName({ t, id }), '을', '를')} 만들었어요`) }
@@ -368,7 +373,7 @@ export function rejoin(B, o) {
   for (const k of [...OF_HOME, ...(same ? OF_PET : [])]) if (n[k] === undefined) n[k] = B[k]
   const had = new Set(Array.isArray(n.decor) ? n.decor : []); for (const k of ['wear', 'duos', 'forms', 'decor', 'own', 'met']) n[k] = add(n[k], B[k]); n.stow = add(n.stow, B.stow.filter(k => !had.has(k))); n.cards = add(n.cards, B.cards, cardKey); if (B.pcs && Array.isArray(n.pcs)) n.pcs = add(n.pcs, B.pcs, c => c.id); n.room = { ...B.room, ...n.room }; for (const k of ['badge', 'secrets']) n[k] = { ...B[k], ...n[k] }
   if (Array.isArray(n.pals)) n.pals = n.pals.map(p => { const q = p && (p.mute === undefined || p.mem === undefined) && B.pals.find(q => q.id === p.id); return q ? { ...p, mute: p.mute ?? q.mute, mem: p.mem === undefined ? q.mem : p.mem } : p }); if (Array.isArray(n.mail)) n.mail = n.mail.map(m => { const q = m && m.who === undefined && B.mail.find(q => q.at === m.at && q.from === m.from); return q ? { ...m, who: q.who } : m })
-  for (const k in SOUV) if (B.finds?.[k] && n.finds && typeof n.finds === 'object') n.finds = { ...n.finds, [k]: Math.max(n.finds[k] || 0, B.finds[k]) } // 선물도 재료도 되지 않아 줄어들 일이 없다
+  for (const k in { ...SOUV, ...LOOT }) if (B.finds?.[k] && n.finds && typeof n.finds === 'object') n.finds = { ...n.finds, [k]: Math.max(n.finds[k] || 0, B.finds[k]) } // 선물도 재료도 되지 않아 줄어들 일이 없다
   if (B.wsh && n.wsh && B.wsh.st > (n.wsh.st | 0)) n.wsh = B.wsh; n.qst = joinQst(B.qst, n.qst); if (B.ped?.cd !== undefined && n.ped?.cd === undefined) n.ped = B.ped; n.fes ??= B.fes; n.best = { ...n.best }; for (const k in B.best) n.best[k] = Math.max(n.best[k] ?? 0, B.best[k]); n.dut = joinDut(B.dut, n.dut); if (same) n.look = { ...B.look, ...n.look }; return n
 }
 export const FAR = 8.64e15, LOOKS = ['evo', 'fur', 'coat', 'mark', 'collar', 'hat', 'acc', 'suit', 'top', 'eye', 'back', 'hand', 'skin', ...DYED.map(k => 'd' + k)]

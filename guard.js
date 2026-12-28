@@ -1,5 +1,6 @@
 // 집 지키기: 낮에는 땅을 파서 광석을 캐고, 밤에는 숲에서 내려오는 밤손님을 막는다. 다섯 밤. 그림과 시계가 없는 규칙만 있다
 // 마당은 가로 0~7(칸), 세로 0(숲)~1(집 문). 땅속은 가로 7칸, 세로 ROWS칸. 져도 펫은 다치지 않고 잃는 것도 없다
+import { pct, val } from './carry.js'
 export const COLS = 7, ROWS = 18, NIGHTS = 5, HOME = 3, LIGHTS = 5, FENCE = .62, DAY = 26
 /** 밤손님: hp 버티는 수, v 걷는 빠르기(초마다 마당의 몇 할), b 울타리를 갉는 힘, fly 울타리를 넘는다, n 집에 닿으면 꺼지는 불 */
 export const FOES = {
@@ -54,11 +55,12 @@ function soil(rnd) {
   g[at(HOME, 0)] = 0; for (const c of [HOME - 1, HOME + 1]) if (g[at(c, 0)] === 2) g[at(c, 0)] = 1; return g
 }
 /** 새 판. lv 얼마나 센 밤인지(이길 때마다 하나씩 열린다), help 지난번에 진 만큼 이웃이 보태 주는 구리 */
-export function start(seed = 1, lv = 0, help = 0) {
+export function start(seed = 1, lv = 0, help = 0, bag = {}) {
   const rnd = rng(seed), g = soil(rnd), W = WAVES.map(v => v[rnd() * v.length | 0]), N = Object.keys(NEWS), news = Array.from({ length: NIGHTS }, (_, i) => i > 0 && i < 4 || !i && lv ? N.splice(rnd() * N.length | 0, 1)[0] : '')
-  return { waves: W, news, rel: {}, pick: null, fires: [], tn: 0, hn: 0, hype: 0, mt: 5, star: 2, stars: 0, side: 0, nap: 0, seed, lv, rnd, day: 1, ph: 'day', t: DAY, g, p: { c: HOME, r: -1, path: [], dig: 0, bag: [], goal: null, w: 0 }, bank: { cu: help, ag: 0, st: 0 }, up: { fence: 0, gun: 0, arm: 0, dig: 0, bag: 0, bell: 0, lamp: 0 }, lights: LIGHTS, fence: Array(COLS).fill(fenceMax({ up: { fence: 0 } })), foes: [], wait: [], shots: [], cd: 0, gunCd: 0, petCd: 0, bell: 0, froze: 0, id: 0, got: 0, down: 0, chests: 0, ev: [] }
+  const s = { c: bag, block: val(bag, 'cap', 'g'), chill: 0, nb: 2, waves: W, news, rel: {}, pick: null, fires: [], tn: 0, hn: 0, hype: 0, mt: 5, star: 2, stars: 0, side: 0, nap: 0, seed, lv, rnd, day: 1, ph: 'day', t: DAY, g, p: { c: HOME, r: -1, path: [], dig: 0, bag: [], goal: null, w: 0 }, bank: { cu: help + val(bag, 'copper', 'g'), ag: 0, st: val(bag, 'stardust', 'g') }, up: { fence: 0, gun: 0, arm: 0, dig: 0, bag: 0, bell: 0, lamp: 0 }, lights: LIGHTS, fence: Array(COLS).fill(4 + val(bag, 'umbrella', 'g')), foes: [], wait: [], shots: [], cd: 0, gunCd: 0, petCd: 0, bell: 0, froze: 0, id: 0, got: 0, down: 0, chests: 0, ev: [] }
+  if (bag.moonbit) offer(s, val(bag, 'moonbit', 'g')); return s
 }
-export const fenceMax = s => 4 + s.up.fence * 5, cap = s => 3 + s.up.bag * 2, hurt = s => 1 + s.up.arm * .75, digV = s => [1, 1.45, 2, 2.7][s.up.dig], pay = (s, k) => { const q = SHOP[k].cost[s.up[k]]; return q && s.rel.deal ? q.map((n, i) => i < 2 ? Math.max(0, n - 1) : n) : q }, can = (s, k) => { const q = pay(s, k); return !!q && ORES.every((o, i) => s.bank[o] >= q[i]) }
+export const fenceMax = s => 4 + s.up.fence * 5 + val(s.c, 'umbrella', 'g'), cap = s => 3 + s.up.bag * 2, hurt = s => (1 + s.up.arm * .75) * (1 + pct(s.c, 'stone', 'g')), digV = s => [1, 1.45, 2, 2.7][s.up.dig], pay = (s, k) => { const q = SHOP[k].cost[s.up[k]]; return q && s.rel.deal ? q.map((n, i) => i < 2 ? Math.max(0, n - 1) : n) : q }, can = (s, k) => { const q = pay(s, k); return !!q && ORES.every((o, i) => s.bank[o] >= q[i]) }
 /** 가장 빨리 닿는 길(흙은 파는 시간만큼 멀다). 땅 위는 r = -1, 집 앞 한 칸뿐 */
 export function route(s, c, r) {
   const N = COLS * ROWS, S = N, id = (c, r) => r < 0 ? S : at(c, r), D = new Float64Array(N + 1).fill(1e9), P = new Int32Array(N + 1).fill(-1), done = new Uint8Array(N + 1), from = id(s.p.c, s.p.r), to = id(c, r); D[from] = 0
@@ -69,11 +71,11 @@ export function route(s, c, r) {
 export function dig(s, c, r) { if (!['day', 'night'].includes(s.ph) || c < 0 || c >= COLS || r >= ROWS) return 0; s.p.goal = [c, r]; s.p.path = route(s, c, r); s.p.dig = 0; return s.p.path.length }
 export const goUp = s => dig(s, HOME, -1)
 /** 마당에 도토리를 던진다. 날아가는 동안 손님이 걷는다 */
-export function toss(s, x, y) { if (s.ph !== 'night' || s.pick || s.cd > 0) return 0; s.cd = (s.rel.big ? .46 : .3) * (s.hype > 0 ? .5 : 1); s.tn++; const d = hurt(s) * (s.hype > 0 ? 1.3 : 1); for (const o of s.rel.split && s.tn % 4 === 0 ? [0, -1.3, 1.3] : [0]) s.shots.push({ x: x + o, y, t: .22, d }); s.ev.push(['toss', x, y]); return 1 }
+export function toss(s, x, y) { if (s.ph !== 'night' || s.pick || s.cd > 0) return 0; s.cd = (s.rel.big ? .46 : .3) * (1 - pct(s.c, 'feather', 'g')) * (s.hype > 0 ? .5 : 1); s.tn++; const d = hurt(s) * (s.hype > 0 ? 1.3 : 1); for (const o of s.rel.split && s.tn % 4 === 0 ? [0, -1.3, 1.3] : [0]) s.shots.push({ x: x + o, y, t: .22, d }); s.ev.push(['toss', x, y]); return 1 }
 /** 아직 없는 유물 셋을 보여 주고 고를 때까지 멈춘다 */
-export function offer(s) { const L = RID.filter(k => !s.rel[k]), o = []; while (L.length && o.length < 3) o.push(L.splice(s.rnd() * L.length | 0, 1)[0]); s.pick = o.length ? o : null }
+export function offer(s, n = 3 + val(s.c, 'clover', 'g')) { const L = RID.filter(k => !s.rel[k]), o = []; while (L.length && o.length < n) o.push(L.splice(s.rnd() * L.length | 0, 1)[0]); s.pick = o.length ? o : null }
 export function choose(s, k) { if (!s.pick?.includes(k)) return 0; s.rel[k] = 1; s.pick = null; if (k === 'candle') s.lights = Math.min(LIGHTS, s.lights + 1); s.ev.push(['relic', k]); return 1 }
-export function ring(s) { if (s.ph !== 'night' || !s.bell) return 0; s.bell--; s.froze = 3; s.ev.push(['bell']); return 1 }
+export function ring(s) { if (s.ph !== 'night' || !s.bell) return 0; s.bell--; s.froze = Math.max(3, val(s.c, 'remote', 'g')); s.ev.push(['bell']); return 1 }
 export function buy(s, k) { if (s.ph !== 'shop' || !can(s, k)) return 0; pay(s, k).forEach((n, i) => { s.bank[ORES[i]] -= n }); s.up[k]++; if (k === 'fence') s.fence.fill(fenceMax(s)); s.ev.push(['buy', k]); return 1 }
 /** 가게를 닫고 다음 낮으로 */
 export function morning(s) { if (s.ph !== 'shop' || s.pick) return; s.day++; if (s.rel.candle && s.lights < LIGHTS) { s.lights++; s.ev.push(['lit']) } s.ph = 'day'; s.t = DAY; s.fence.fill(fenceMax(s)); s.ev.push(['day', s.day]) }
@@ -94,8 +96,8 @@ function struck(s, f, d, n) { const x = f.x, y = f.y; if (s.rel.ice) f.ice = 1.8
 function pet(s, dt) {
   const p = s.p; if (p.w > 0) { p.w -= dt; return } if (!p.path.length) { if (p.goal && p.r >= 0 && p.bag.length >= cap(s)) goUp(s); return }
   const [c, r] = p.path[0], i = at(c, r), k = r < 0 ? 0 : s.g[i]
-  if (k && k < 7) { p.dig += dt * digV(s); if (p.dig < HARD[k]) return; p.dig = 0; if (k === 6) { s.g[i] = 0; s.chests++; const deep = r / ROWS, q = s.rnd() < .25 + deep * .5 ? { ag: 3, st: deep > .6 ? 2 : 0, cu: 2 } : { cu: 5, ag: 1 + (deep > .4), st: 0 }; for (const o of ORES) { s.bank[o] += q[o]; s.got += q[o] } s.ev.push(['chest', c, r, q]); offer(s) } else { s.g[i] = k >= 3 ? k + 4 : 0; s.ev.push(['brk', c, r, k]); if (k === 2 && s.rel.boom) { for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) { const x = c + a, y = r + b, j = at(x, y); if (x < 0 || x >= COLS || y < 0 || y >= ROWS || !(a || b)) continue; if (s.g[j] < 3) s.g[j] = 0; else if (s.g[j] < 6) s.g[j] += 4 } s.ev.push(['boom', c, r]) } } }
-  const l = r < 0 ? 0 : s.g[i]; p.c = c; p.r = r; p.path.shift(); p.w = s.rel.boots ? .1 : .2
+  if (k && k < 7) { p.dig += dt * digV(s); if (p.dig < HARD[k]) return; p.dig = 0; if (k === 6) { s.g[i] = 0; s.chests++; const deep = r / ROWS, q = s.rnd() < .25 + deep * .5 ? { ag: 3, st: deep > .6 ? 2 : 0, cu: 2 } : { cu: 5, ag: 1 + (deep > .4), st: 0 }; const more = val(s.c, 'oldkey', 'g'); q.cu += more; q.ag += more; for (const o of ORES) { s.bank[o] += q[o]; s.got += q[o] } s.ev.push(['chest', c, r, q]); offer(s) } else { s.g[i] = k >= 3 ? k + 4 : 0; s.ev.push(['brk', c, r, k]); if (k === 2 && s.rel.boom) { for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) { const x = c + a, y = r + b, j = at(x, y); if (x < 0 || x >= COLS || y < 0 || y >= ROWS || !(a || b)) continue; if (s.g[j] < 3) s.g[j] = 0; else if (s.g[j] < 6) s.g[j] += 4 } s.ev.push(['boom', c, r]) } } }
+  const l = r < 0 ? 0 : s.g[i]; p.c = c; p.r = r; p.path.shift(); p.w = (s.rel.boots ? .1 : .2) * (1 - pct(s.c, 'boot', 'g'))
   if (l >= 7 && p.bag.length < cap(s)) { p.bag.push(ORES[l - 7]); s.g[i] = 0; s.ev.push(['pick', ORES[l - 7], c, r]) }
   if (s.rel.magnet && r >= 0) for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const x = c + a, y = r + b, j = at(x, y), k = x < 0 || x >= COLS || y < 0 || y >= ROWS ? 0 : s.g[j], o = k > 6 ? k - 7 : k - 3; if (k > 2 && k !== 6 && p.bag.length < cap(s)) { p.bag.push(ORES[o]); s.g[j] = 0; s.ev.push(['pick', ORES[o], x, y]) } }
   if (r < 0 && s.rel.echo && p.bag.length >= cap(s)) { const o = ORES[Math.max(...p.bag.map(o => ORES.indexOf(o)))]; p.bag.push(o, o) }
@@ -106,25 +108,29 @@ export function step(s, dt) {
   if (s.pick || s.ph !== 'day' && s.ph !== 'night') return s; s.cd = Math.max(0, s.cd - dt); pet(s, dt); if (s.pick) return s
   if (s.rel.mole && (s.mt -= dt) <= 0) { s.mt = 5; const L = []; for (let i = 0; i < s.g.length && L.length < 4; i++) if (s.g[i] > 2 && s.g[i] < 6) L.push(i); const i = L[s.rnd() * L.length | 0]; if (i >= 0) { const o = ORES[s.g[i] - 3]; s.g[i] = 0; s.bank[o]++; s.got++; s.ev.push(['mole', o, i % COLS, i / COLS | 0]) } }
   if (s.ph === 'day') { const was = s.t; s.t -= dt; if (was > 6 && s.t <= 6) s.ev.push(['warn']); if (s.t > 0) return s
-    s.ph = 'night'; s.t = 0; s.bell = s.up.bell; s.froze = 0; s.hype = 0; s.stars = 0; s.star = 2; s.side = s.rnd() * 3 | 0; const w = s.news[s.day - 1], more = DEEP[s.day - 1][0] * (1 + .1 * s.lv) * (w === 'moon' ? 1.3 : 1); s.wait = s.waves[s.day - 1].flatMap(([k, n, a, gap]) => Array.from({ length: FOES[k].boss ? 1 : Math.round(n * more) }, (_, i) => ({ k, t: a + i * gap / (1 + .1 * s.lv) }))); if (w === 'snack') s.wait.push({ k: 'snack', t: 4 }, { k: 'snack', t: 10 }); s.wait.sort((a, b) => a.t - b.t); s.ev.push(['night', s.day]); return s }
+    s.ph = 'night'; s.t = 0; s.bell = s.up.bell + (s.c.remote ? 1 : 0); s.froze = 0; s.chill = s.c.icecandy ? 1 : 0; s.hype = 0; s.stars = 0; s.star = 2; s.side = s.rnd() * 3 | 0; const w = s.news[s.day - 1], more = DEEP[s.day - 1][0] * (1 + .1 * s.lv) * (w === 'moon' ? 1.3 : 1); s.wait = s.waves[s.day - 1].flatMap(([k, n, a, gap]) => Array.from({ length: FOES[k].boss ? 1 : Math.round(n * more) }, (_, i) => ({ k, t: a + i * gap / (1 + .1 * s.lv) }))); if (w === 'snack') s.wait.push({ k: 'snack', t: 4 }, { k: 'snack', t: 10 }); s.wait.sort((a, b) => a.t - b.t); s.ev.push(['night', s.day]); return s }
   s.t += dt; if (s.froze > 0) s.froze -= dt; if (s.hype > 0) s.hype -= dt; const news = s.news[s.day - 1], tough = news === 'star' || news === 'nap' ? 1.2 : 1
-  while (s.wait[0]?.t <= s.t) { const { k } = s.wait.shift(), F = FOES[k], hp = F.kind ? 1 : Math.round(F.hp * grow(s) * tough * 10) / 10; s.foes.push({ id: ++s.id, k, x: F.boss ? 3.5 : news === 'path' ? .6 + s.side * 2.1 + s.rnd() * 1.6 : .5 + s.rnd() * 6, y: 0, hp, max: hp, ph: s.rnd() * 6, sp: 5 }) }
+  while (s.wait[0]?.t <= s.t) { const { k } = s.wait.shift(), F = FOES[k], hp = F.kind ? 1 : Math.round(F.hp * grow(s) * tough * 10) / 10; s.foes.push({ id: ++s.id, k, x: F.boss ? 3.5 : news === 'path' ? .6 + s.side * 2.1 + s.rnd() * 1.6 : .5 + s.rnd() * 6, y: 0, hp, max: hp, ph: s.rnd() * 6, sp: 5, ...(s.c.goldbun && !F.boss && !F.kind && s.rnd() < pct(s.c, 'goldbun', 'g') && { sniff: 1 }) }) }
   if (news === 'star' && (s.star -= dt) <= 0) { s.star = 2.6; const L = s.foes.filter(f => f.y > .06 && !FOES[f.k].kind), f = L[s.rnd() * L.length | 0]; if (f) { s.shots.push({ x: f.x, y: f.y, t: .5, d: 3, aim: f.id, from: 'star' }); if (++s.stars === 3) { s.bank.st++; s.got++; s.ev.push(['wish']) } } }
   for (const o of [...s.fires]) { o.t -= dt; if (o.t <= 0) s.fires.splice(s.fires.indexOf(o), 1) } /* 불씨가 겹쳐도 한 번만 뜨겁다 */
   if (s.fires.length) for (const f of [...s.foes]) if (!FOES[f.k].kind && s.fires.some(o => far(f, o.x, o.y) < .8)) hit(s, f, dt * .75 * hurt(s), 1)
-  s.nap = news === 'nap' && s.t % 5 > 3.6 ? 1 : 0; const cheer = s.foes.filter(f => FOES[f.k].cheer), slow = [1, .8, .66][s.up.lamp] * (news === 'rain' ? .8 : news === 'fog' ? .85 : 1)
+  s.nap = news === 'nap' && s.t % 5 > 3.6 || s.c.catcher && s.t % 12 > 12 - val(s.c, 'catcher', 'g') ? 1 : 0; const cheer = s.foes.filter(f => FOES[f.k].cheer), slow = [1, .8, .66][s.up.lamp] * (news === 'rain' ? .8 : news === 'fog' ? .85 : 1) * (1 - pct(s.c, 'leaf', 'g'))
   for (const f of [...s.foes]) { if (f.ow > 0) f.ow -= dt; if (f.ice > 0) f.ice -= dt; const F = FOES[f.k]; if (s.froze > 0 || s.nap && !F.boss && !F.kind || !s.foes.includes(f)) continue; const c = Math.max(0, Math.min(COLS - 1, f.x | 0)); f.up = !F.kind && !F.cheer && cheer.some(o => far(f, o.x, o.y) < 1.9) ? 1 : 0; const v = F.v * slow * (f.ice > 0 ? .45 : 1) * (f.up ? 1.6 : 1)
     if (!F.fly && f.y >= FENCE - .02 && f.y < FENCE + .03 && s.fence[c] > 0) { f.bite = 1; s.fence[c] -= F.b * dt * (news === 'rain' ? 1.5 : 1); if (s.rel.thorn) hit(s, f, dt * .9, 1); if (s.fence[c] <= 0) { s.fence[c] = 0; s.ev.push(['fence', c]) } continue }
+    if (f.sniff && f.y > .34) { s.foes.splice(s.foes.indexOf(f), 1); s.down++; s.ev.push(['sniff', f.x, f.y]); continue }
     f.bite = 0; f.y += v * dt; f.ph += dt; if (f.y > FENCE + .03 || F.fly) f.x += (3.5 - f.x) * Math.min(1, dt * (F.fly ? .12 : .5)); if (F.fly) f.x = Math.max(.4, Math.min(6.6, f.x + Math.sin(f.ph * 2) * dt * .9))
     if (f.k === 'due') { f.sp -= dt; if (f.sp <= 0) { f.sp = 4.2; for (const d of [-1, 1]) kid(s, 'ping', f.x + d, f.y); s.ev.push(['spawn', f.x, f.y]) } }
-    if (f.y >= 1) { s.foes.splice(s.foes.indexOf(f), 1); if (F.kind) { if (s.lights < LIGHTS) s.lights++; else { s.bank.cu += 3; s.got += 3 } s.ev.push(['food', s.lights]); continue } s.lights = Math.max(0, s.lights - F.n); s.ev.push(['light', f.k]); if (!s.lights) { s.ph = 'lose'; s.ev.push(['lose']); return s } } }
+    if (f.y >= 1) { s.foes.splice(s.foes.indexOf(f), 1); if (F.kind) { if (s.lights < LIGHTS) s.lights++; else { s.bank.cu += 3; s.got += 3 } s.ev.push(['food', s.lights]); continue } if (s.block > 0) { s.block--; s.ev.push(['block', s.block]); continue } s.lights = Math.max(0, s.lights - F.n); s.ev.push(['light', f.k]); if (!s.lights) { s.ph = 'lose'; s.ev.push(['lose']); return s } if (s.lights === 1 && s.chill) { s.chill = 0; s.froze = val(s.c, 'icecandy', 'g'); s.ev.push(['chill']) } } }
   for (const b of [...s.shots]) { b.t -= dt; if (b.t > 0) continue; s.shots.splice(s.shots.indexOf(b), 1); s.ev.push(['land', b.x, b.y]); if (b.aim) { const f = s.foes.find(f => f.id === b.aim); if (f) b.from === 'hop' || b.from === 'help' ? struck(s, f, b.d, 1) : hit(s, f, b.d); continue } if (s.rel.fire) s.fires.push({ x: b.x, y: b.y, t: 2.2 }); const L = s.foes.map(f => [f, far(f, b.x, b.y)]).filter(q => q[1] < (s.rel.big ? 1.7 : .95)).sort((a, b) => a[1] - b[1]).filter(([f], i) => !i || !FOES[f.k].kind).slice(0, s.rel.big ? 5 : 2); L.forEach(([f], i) => struck(s, f, i ? b.d * (s.rel.big ? .7 : .5) : b.d, i)) }
   // 지붕의 대포와, 땅 위에 나와 있는 펫이 거든다
   const auto = (d, from) => { const f = near(s); if (!f) return 0; s.shots.push({ x: f.x, y: f.y, t: .28, d, aim: f.id, from }); s.ev.push([from]); return 1 }
   s.gunCd -= dt; if (s.up.gun && s.gunCd <= 0 && auto(1 + (s.up.gun > 2 ? .5 : 0), 'gun')) s.gunCd = [0, 1.5, 1, .7][s.up.gun]
   s.petCd -= dt; if (s.p.r < 0 && s.petCd <= 0 && auto(hurt(s) * .7, 'help')) s.petCd = 1.1
+  if (s.c.stampcard && (s.nb -= dt) <= 0) s.nb = auto(hurt(s) * .7, 'nb') ? val(s.c, 'stampcard', 'g') : .3
   if (!s.wait.length && !s.foes.length) { if (s.day >= NIGHTS) { s.ph = 'win'; s.ev.push(['win']) } else { s.ph = 'shop'; s.shots = []; s.fires = []; if (s.day % 2) offer(s); s.ev.push(['shop']) } }
   return s
 }
+/** 이 판에서 얻는 물건 */
+export const loot = s => { const L = []; if (s.ph === 'win') L.push(s.waves[NIGHTS - 1].some(q => q[0] === 'flu') ? 'mondaypatch' : 'dueseal'); if (s.chests > 1) L.push('nutfossil'); return L }
 /** 한 판의 도토리: 버틴 밤, 쫓은 손님, 연 상자 */
 export const prize = s => { const n = s.ph === 'win' ? NIGHTS : s.day - 1; return n * 4 + Math.min(12, s.down / 8 | 0) + s.chests * 2 + (s.ph === 'win' ? 10 + s.lv * 3 : 0) }
