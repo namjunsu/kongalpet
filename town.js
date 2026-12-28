@@ -9,23 +9,24 @@ export const canMine = s => !!s.opt.duty && s.stage >= MINE.stage && s.pouch < M
 export function dig(s, rnd) { let r = rnd() * 100, id = 'coal'; for (const [k, p] of ODDS) { id = k; if ((r -= p) < 0) break } const a = Math.max(1, PAY[id] >> ((s.today.dug ?? 0) >= 12 && PAY[id] < 12 ? 1 : 0)), fresh = !s.finds[id]; s.finds[id] = (s.finds[id] ?? 0) + 1; s.dug++; s.today.dug++; s.pouch = Math.min(MINE.full, s.pouch + a); return { k: 'find', id, src: 'mine', fresh, a: 0, pay: a } }
 /** 벌어 온 주머니를 받는다 */
 export function wage(s) { const a = s.pouch; if (!a) return []; s.pouch = 0; s.acorn += a; s.earned += a; return [{ k: 'wage', a }] }
-// 집사의 일거리. 오늘 벌 수 있는 만큼이 정해져 있고, 다 벌어도 놀 수는 있다
+// 집사의 일거리. 오늘 벌 수 있는 만큼이 정해져 있고, 다 벌어도 놀 수는 있다. big: 화면을 다 쓰는 놀이(arcade.html), of: 같은 놀이의 다른 장소
 export const CHORES = {
+  stall: { name: '붕어빵 장사', d: '닷새 동안 굽고 팔아 가게를 키워요. 4분쯤', max: 9999999, per: 1 / 3500, cap: 45, unit: '원', big: 1 },
+  stall2: { name: '붕어빵 장사', max: 9999999, per: 1 / 4500, cap: 45, unit: '원', big: 1, of: 'stall' },
+  stall3: { name: '붕어빵 장사', max: 9999999, per: 1 / 6000, cap: 45, unit: '원', big: 1, of: 'stall' },
+  roll: { name: '데굴데굴', d: '같은 것끼리 합쳐서 키워요. 시간 제한이 없고, 하다 만 판은 이어서 해요', max: 99999, per: 1 / 45, cap: 45, unit: '점', big: 1 },
   catch: { name: '도토리 받기', d: '좌우로 움직여서 떨어지는 도토리를 받아요. 40초', max: 300, per: .3, unit: '점', medal: [30, 60, 95] },
   toss: { name: '바구니에 쏙', d: '새총처럼 당겼다 놓아 바구니에 넣어요. 40초', max: 300, per: 1.3, unit: '점', medal: [6, 13, 20] },
-  crack: { name: '도토리 까기', d: '콕콕 눌러서 껍질을 까요. 전화 받으면서도 할 수 있어요', max: 5, unit: '개' },
-  bread: { name: '붕어빵 굽기', d: '노릇할 때 뒤집고, 노릇할 때 꺼내요. 40초', max: 40, unit: '마리', medal: [6, 12, 18] },
-  lunch: { name: '도시락 싸기', d: '쪽지를 보고 같은 반찬을 담아요. 40초', max: 40, unit: '개', medal: [6, 11, 16] },
 }
-/** 한 판에 받는 도토리. 아무리 잘해도 서른 개까지 */
-export const payOf = (k, n) => k === 'crack' ? n / 5 | 0 : Math.min(30, Math.ceil(n * (CHORES[k].per ?? 1.5)))
+/** 한 판에 받는 도토리. 40초 놀이는 서른 개, 몇 분 걸리는 놀이는 마흔다섯 개까지 */
+export const payOf = (k, n) => Math.min(CHORES[k].cap ?? 30, Math.ceil(n * (CHORES[k].per ?? 1.5) - 1e-9))
 /** 최고 기록으로 받은 메달 수 0~3 */
 export const medal = (k, n) => (CHORES[k].medal ?? []).filter(v => n >= v).length
 export const DAILY = 60
-/** n: 만든 개수. 도토리 까기는 다섯 개 깔 때마다 하나, 나머지는 두 개에 셋 */
+/** n: 한 판의 점수. 기록이 남고 하루 한도까지 도토리를 받는다 */
 export function chore(s, k, n, now) {
-  if (!Object.hasOwn(CHORES, k) || !Number.isInteger(n) || n < 1) return []; const C = CHORES[k]; n = Math.min(n, C.max); const gap = k === 'crack' ? 1500 : 25e3; if (now - (s.choreAt ?? 0) < gap && now >= s.choreAt) return []; s.choreAt = now
-  const a = Math.min(DAILY - s.today.earn, payOf(k, n)), best = k !== 'crack' && n > (s.best[k] ?? 0); if (best) s.best[k] = n; s.today.earn += a; s.today.chore++; s.acorn += a; return [{ k: 'chore', id: k, a, best: best ? n : 0 }]
+  if (!Object.hasOwn(CHORES, k) || !Number.isInteger(n) || n < 1) return []; const C = CHORES[k]; n = Math.min(n, C.max); if (now - (s.choreAt ?? 0) < (C.big ? 3000 : 25e3) && now >= s.choreAt) return []; s.choreAt = now
+  const a = Math.min(DAILY - s.today.earn, payOf(k, n)), best = n > (s.best[k] ?? 0); if (best) s.best[k] = n; s.today.earn += a; s.today.chore++; s.acorn += a; return [{ k: 'chore', id: k, a, best: best ? n : 0 }]
 }
 // 간식 가게: 한 번이라도 찾아본 것만 산다
 
