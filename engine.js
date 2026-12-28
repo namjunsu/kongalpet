@@ -364,6 +364,7 @@ export const cleanGrd = g => { if (!g || typeof g !== 'object') return null; con
 export function tdDo(s, [op, x, h, star, wave], now) {
   if (s.egg || s.out) return []; const q = s.td = cleanTd(s.td) ?? newTd(); if (op === 'learn') { tdLearn(q, String(x)); return [] } if (op === 'unlearn') { tdUn(q); return [] } if (op === 'hold') { tdHold(q, String(x)); return [] }
   if (op === 'train') { const k = String(x), c = Object.hasOwn(TDPALS, k) ? tdCost(q, k) : 0; if (!c || s.acorn < c) return []; s.acorn -= c; q.p[k] = tdLv(q, k) + 1; return [] }
+  if (op === 'team') { const L = String(x).split(','); q.m = L; s.td = cleanTd(q); return [] }
   if (op === 'found') { if (tdFound(q, String(x))) s.acorn += 10; return [] }
   if (op === 'end') { const w = Math.max(0, Math.min(999, x | 0)), was = q.e, up = tdEnd(q, w, typeof h === 'string' ? h : ''), b = tdPay(s, 0, w); s.today.chore = (s.today.chore ?? 0) + 1; s.today.earn = (s.today.earn ?? 0) + b; s.acorn += b; s.mood = Math.min(100, s.mood + 5); if (up && w > 9 && (w / 5 | 0) > (was / 5 | 0)) note(s, now, `끝없는 밤을 ${w}물결까지 버텼어요. 가장 멀리 갔어요`); return [{ k: 'td', i: 0, a: b }] }
   if (op !== 'fight') return []
