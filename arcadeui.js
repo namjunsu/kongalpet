@@ -1,4 +1,4 @@
-// 붕어빵 장사와 데굴데굴이 함께 쓰는 틀: 창, 말풍선, 알림, 나가기. parent.ARCPET이 펫과 기록을 준다
+// 붕어빵 장사와 데굴데굴과 콩알 수비대가 함께 쓰는 틀: 창, 말풍선, 알림, 나가기. parent.ARCPET이 펫과 기록을 준다
 export const $ = q => document.querySelector(q)
 export const M = parent?.ARCPET ?? { k: 'stall', name: '콩이', pet: 'cat', snd: 0, img: {}, best: {}, night: 0, save: () => 0 }
 import { blip } from './snd.js'
@@ -21,4 +21,4 @@ export const load = u => new Promise(r => { if (!u) return r(null); const i = ne
 export const G = { ask: () => false, pause() {} }
 const leave = () => { if (!G.ask()) out() }; $('#x').onclick = leave; addEventListener('message', e => { if (e.data?.mine === 'out') leave() }); addEventListener('keydown', e => { if (e.key === 'Escape') leave() })
 addEventListener('blur', () => G.pause()); document.addEventListener('visibilitychange', () => { if (document.hidden) G.pause() }); addEventListener('contextmenu', e => e.preventDefault())
-document.fonts?.load('11px Galmuri').catch(() => {}); if (M.k === 'roll') import('./rollui.js'); else import('./stallui.js')
+document.fonts?.load('11px Galmuri').catch(() => {}); if (M.k === 'roll') import('./rollui.js'); else if (M.k === 'td') import('./tdui.js'); else import('./stallui.js')
