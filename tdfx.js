@@ -1,14 +1,14 @@
 // 콩알 수비대의 움직임: 땅마다 다른 바람(꽃잎·눈·반딧불), 물결과 연기, 화면을 채우는 필살기 일곱
 import { K, layer, oval } from './yardart.js'
 import { Z } from './tdland.js'
-const R = Math.random, rd = Math.round
+const R = Math.random, rd = Math.round; let gk = 1; export const grain = k => { gk = k }; const rs = v => Math.round(v * gk) / gk
 // ── 바람에 날리는 것
 let air = [], land = -1; const AIR = [['#fffbd0', '#f2ffb0'], ['#ffd3e0', '#fff', '#F39AB0'], ['#f4aa50', '#dc8038', '#ffd884'], ['#fff6a0', '#b8fff0'], ['#fff', '#fff', '#dcecff'], ['#ffd884', '#ff9a5c', '#fff0d0']]
 const born = (i, W, H, any) => ({ x: R() * (W + 40) - 20, y: any ? R() * H : i === 3 || i === 5 || i === 0 ? H * R() : -6, v: [4, 13, 15, 3, 20, -14][i] * (.6 + R() * .8), s: R() * 6.3, q: AIR[i][R() * AIR[i].length | 0], b: R() < .4 ? 1 : 0, t: 0, L: 4 + R() * 5 })
 export function weather(X, i, W, H, dt, T) {
   if (land !== i) { land = i; air = Array.from({ length: [16, 26, 22, 26, 60, 26][i] }, () => born(i, W, H, 1)) }
   for (let k = 0; k < air.length; k++) { const p = air[k]; p.t += dt; p.y += p.v * dt; p.x += Math.sin(T * 1.3 + p.s) * (i === 3 ? 9 : 7) * dt + [2, 9, 7, 0, 6, 5][i] * dt; if (p.y > H + 5 || p.y < -9 || p.x > W + 22 || (i === 3 || i === 0) && p.t > p.L) { air[k] = born(i, W, H, 0); continue }
-    const x = rd(p.x), y = rd(p.y); X.fillStyle = p.q; if (i === 1 || i === 2) { const f = Math.sin(T * 4 + p.s); if (f > .3) X.fillRect(x, y, 3, 2); else if (f > -.3) X.fillRect(x, y, 2, 2); else X.fillRect(x, y, 1, 3) } else if (i === 3) { const o = Math.sin(T * 2.6 + p.s) * .5 + .5; if (o < .25) continue; X.globalAlpha = o * .25; X.fillRect(x - 2, y - 1, 5, 3); X.fillRect(x - 1, y - 2, 3, 5); X.globalAlpha = o; X.fillRect(x, y, 1, 1); X.globalAlpha = 1 } else if (i === 0) { X.globalAlpha = Math.max(0, Math.sin(p.t / p.L * 3.14)) * .8; X.fillRect(x, y, 1 + p.b, 1 + p.b); X.globalAlpha = 1 } else X.fillRect(x, y, 1 + p.b, 1 + p.b) }
+    const x = rs(p.x), y = rs(p.y); X.fillStyle = p.q; if (i === 1 || i === 2) { const f = Math.sin(T * 4 + p.s); if (f > .3) X.fillRect(x, y, 3, 2); else if (f > -.3) X.fillRect(x, y, 2, 2); else X.fillRect(x, y, 1, 3) } else if (i === 3) { const o = Math.sin(T * 2.6 + p.s) * .5 + .5; if (o < .25) continue; X.globalAlpha = o * .25; X.fillRect(x - 2, y - 1, 5, 3); X.fillRect(x - 1, y - 2, 3, 5); X.globalAlpha = o; X.fillRect(x, y, 1, 1); X.globalAlpha = 1 } else if (i === 0) { X.globalAlpha = Math.max(0, Math.sin(p.t / p.L * 3.14)) * .8; X.fillRect(x, y, 1 + p.b, 1 + p.b); X.globalAlpha = 1 } else X.fillRect(x, y, 1 + p.b, 1 + p.b) }
 }
 /** 물결 반짝임과 굴뚝 연기, 모닥불 */
 export function alive(X, G, T, i) {

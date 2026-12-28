@@ -51,7 +51,8 @@ export const rng = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s 
 /** 꺾인 길을 둥글게 펴서 1칸마다 점을 찍는다 */
 const smooth = L => { const o = []; let p = L[0]; const line = (a, b) => { const d = Math.hypot(b[0] - a[0], b[1] - a[1]); for (let i = 0; i < d; i++) o.push([a[0] + (b[0] - a[0]) * i / d, a[1] + (b[1] - a[1]) * i / d]) }; for (let i = 1; i < L.length; i++) { const c = L[i], n = L[i + 1]; if (!n) { line(p, c); break } const u = Math.hypot(c[0] - L[i - 1][0], c[1] - L[i - 1][1]), v = Math.hypot(n[0] - c[0], n[1] - c[1]), r = Math.min(10, u / 2, v / 2), a = [c[0] + (L[i - 1][0] - c[0]) / u * r, c[1] + (L[i - 1][1] - c[1]) / u * r], b = [c[0] + (n[0] - c[0]) / v * r, c[1] + (n[1] - c[1]) / v * r]; line(p, a); const N = Math.round(r * 1.57); for (let k = 0; k < N; k++) { const t = k / N; o.push([(1 - t) ** 2 * a[0] + 2 * t * (1 - t) * c[0] + t * t * b[0], (1 - t) ** 2 * a[1] + 2 * t * (1 - t) * c[1] + t * t * b[1]]) } p = b } o.push(L.at(-1)); return o }
 export const ROAD = MAPS.map(m => m.path.map(smooth))
-const pt = (R, d) => R[Math.max(0, Math.min(R.length - 1, d | 0))]
+/** 길 위의 자리. 점과 점 사이도 이어서 읽는다: 정수로 읽으면 느린 손님이 1초에 열두 번만 껑충 움직인다 */
+const pt = (R, d) => { d = Math.max(0, Math.min(R.length - 1, d)); const i = d | 0, u = d - i, a = R[i], b = R[i + 1]; return u && b ? [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u] : a }
 export const parse = s => s.split(' ').map(q => { const [, k, n, a] = q.match(/^(\w)(\d+)(?:@(\d+))?$/); return { k: k === 'B' || k === 'b' ? 'boss' : KEY[k], flee: k === 'b' ? 1 : 0, n: +n, at: +(a ?? 0) } })
 // ── 저장: s 별(보통), h 별(매운맛) 1·2·4, k 재주, p 친구 레벨, on 들고 가는 기술, b 가장 멀리 간 물결, n 판 수, l 이어서 진 수
 export const newTd = () => ({ s: Array(6).fill(0), h: Array(6).fill(0), k: {}, p: {}, on: 'hey', b: Array(6).fill(0), l: Array(6).fill(0), n: 0 })
@@ -139,10 +140,11 @@ export function toy(S) {
 /** 잠든 친구 깨우기 */
 export const wake = (S, j) => { const f = S.F[j]; if (!f || f.nap <= 0) return false; f.nap = 0; ev(S, 'wake', j); return true }
 /** 내 펫을 길의 이 자리로 보낸다 */
-export function march(S, x, y) { let b = null, q = 1e9; S.road.forEach((R, p) => { for (let i = 8; i < R.length - 6; i += 2) { const d = Math.hypot(R[i][0] - x, R[i][1] - y) + (p === S.me.p ? 0 : .5); if (d < q) { q = d; b = [p, i] } } }); if (!b || q > 15 || over(S)) return false; const m = S.me; if (b[0] !== m.p) { m.fly = { p: b[0], d: b[1] } } m.to = b[1]; ev(S, 'march', ...pt(S.road[b[0]], b[1])); return true }
+export function onRoad(S, x, y) { let b = null, q = 1e9; S.road.forEach((R, p) => { for (let i = 8; i < R.length - 6; i += 2) { const d = Math.hypot(R[i][0] - x, R[i][1] - y) + (p === S.me.p ? 0 : .5); if (d < q) { q = d; b = [p, i] } } }); return b && q <= 13 ? [...b, ...pt(S.road[b[0]], b[1])] : null }
+export function march(S, x, y) { const b = onRoad(S, x, y); if (!b || over(S)) return false; const m = S.me; if (b[0] !== m.p) { m.fly = { p: b[0], d: b[1] } } m.to = b[1]; ev(S, 'march', ...pt(S.road[b[0]], b[1])); return true }
 function hero(S, dt) {
   const m = S.me; if (m.nap > 0) { m.nap -= dt; if (m.nap <= 0) { m.hp = m.max; ev(S, 'up', m.x, m.y) } return } const go = m.fly ? pt(S.road[m.fly.p], m.fly.d) : null, v = 46 * dt; m.mv = 0; const B = S.foes.filter(e => e.held === 1 && e.hp > 0)
-  if (go) { const dx = go[0] - m.x, dy = go[1] - m.y, d = Math.hypot(dx, dy); m.mv = 1; m.dir = dx < 0 ? -1 : 1; if (d <= v) { m.p = m.fly.p; m.d = m.fly.d; m.fly = null } else { m.x += dx / d * v; m.y += dy / d * v } } else if (Math.abs(m.to - m.d) > 1) { const s = Math.sign(m.to - m.d); m.d += s * Math.min(Math.abs(m.to - m.d), v); const [x, y] = pt(S.road[m.p], m.d); if (Math.abs(x - m.x) > .1) m.dir = x < m.x ? -1 : 1; m.x = x; m.y = y; m.mv = 1 }
+  if (go) { const dx = go[0] - m.x, dy = go[1] - m.y, d = Math.hypot(dx, dy); m.mv = 1; m.dir = dx < 0 ? -1 : 1; if (d <= v) { m.p = m.fly.p; m.d = m.fly.d; m.fly = null } else { m.x += dx / d * v; m.y += dy / d * v } } else if (Math.abs(m.to - m.d) > 1) { const s = Math.sign(m.to - m.d); m.d += s * Math.min(Math.abs(m.to - m.d), v); const [x, y] = pt(S.road[m.p], m.d), fx = pt(S.road[m.p], m.d + s * 4)[0] - x; if (Math.abs(fx) > .8) m.dir = fx < 0 ? -1 : 1; m.x = x; m.y = y; m.mv = 1 }
   for (const e of S.foes) e.held = 0; if (!m.mv) for (const e of S.foes.filter(e => e.hp > 0 && !e.fly && !(e.hide > 0) && Math.hypot(e.x - m.x, e.y - m.y) < 9 + (e.boss ? 8 : 0)).sort((a, b) => togo(S, a) - togo(S, b)).slice(0, 3)) e.held = e.boss ? 2 : 1
   m.cd -= dt; const L = S.foes.filter(e => e.held), k = has(S, 'buddy') ? 2 : 1; if (m.cd <= 0 && L.length) { m.cd = .62; m.hitT = .2; const e = L[0]; m.dir = e.x < m.x ? -1 : 1; hit(S, e, 7 * S.T.hit * k * (1 + S.i * .22), 'me', 'me', { heavy: 1 }) } for (const e of L) if (e.stop <= 0) m.hp -= (e.boss ? 7 : 1.7) * (1 + S.i * .18) * (S.hard ? 1.3 : 1) * dt; if (!L.length) m.hp = Math.min(m.max, m.hp + 2.5 * dt); if (m.hp <= 0) { m.nap = 9; ev(S, 'nap', m.x, m.y) }
 }
@@ -173,7 +175,7 @@ export function step(S, dt) {
   hero(S, dt)
   for (const e of S.foes) {
     if (e.gone) continue; e.hurt = Math.max(0, e.hurt - dt); if (e.boss) bossTurn(S, e, dt); if (e.burn > 0) { e.burn -= dt; hurt(S, e, e.bd * dt, 'fire'); if (e.gone) continue } for (const k of ['wet', 'chill', 'fast']) e[k] = Math.max(0, e[k] - dt); e.ice = e.stop > 0 ? Math.max(0, e.ice - dt) : 0; if (FOES[e.k]?.ring && e.stop <= 0) { e.sk -= dt; if (e.sk <= 0) { e.sk = 6; ev(S, 'ring', e.x, e.y); for (const q of S.foes) if (!q.boss && Math.hypot(q.x - e.x, q.y - e.y) < 26) q.fast = 2.2 } }
-    if (e.stop > 0) { e.stop -= dt; continue } if (e.held !== 1) e.d += e.v * slow(S, e) * (e.held === 2 ? .45 : 1) * dt; const R = S.road[e.p], [x, y] = pt(R, e.d); if (Math.abs(x - e.x) > .05) e.dir = x < e.x ? -1 : 1; e.x = x; e.y = y
+    if (e.stop > 0) { e.stop -= dt; continue } if (e.held !== 1) e.d += e.v * slow(S, e) * (e.held === 2 ? .45 : 1) * dt; const R = S.road[e.p], [x, y] = pt(R, e.d); const fx = pt(R, e.d + 4)[0] - x; if (Math.abs(fx) > .8) e.dir = fx < 0 ? -1 : 1; e.x = x; e.y = y
     if (e.d >= R.length - 1) { if (S.shield > 0 && !e.boss) { e.d = Math.max(0, e.d - 80); ev(S, 'back', x, y); continue } if (e.flee) { e.gone = 1; S.hp -= 2; ev(S, 'leak', x, y, 2); } else { e.gone = 1; const n = e.boss ? 99 : 1; S.hp -= n; ev(S, 'leak', x, y, Math.min(n, 9)) } if (S.hp <= 0) { S.hp = 0; S.ph = 'lose'; ev(S, 'lose'); return } }
   }
   for (const f of S.F) if (f) friend(S, f, dt)
