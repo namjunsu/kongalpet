@@ -462,3 +462,4 @@ load().then(() => { try { document.querySelectorAll('#res [data-k]').forEach(e =
   requestAnimationFrame(t => { last = t / 1000; frame(t) }) } catch (e) { document.title = 'ERR ' + e.stack } })
 
 document.querySelector('#out').onclick = () => parent.postMessage({ mine: 'out' }, '*')
+window.mineBack = () => { if (!cardOpen() || cardLock) return false; closeCard(); return true } // 뒤로 가기: 펴 둔 판부터 닫는다

@@ -64,13 +64,13 @@ function cmd(n, a) { touched = now(); if (n === 'tossed') return emit({ tossed: 
 // ── 초대 링크로 들어왔을 때: 펫이 있고 처음 안내가 끝나면 물어본다 ──
 function invited() { const c = /#f=/.test(location.hash) && readCode(location.hash)?.secret; if (c && !(P.used ?? []).includes(c) && P.inv !== c) { P.inv = c; save() } }
 function greet() {
-  if (!P.inv || !P.S || P.S.egg || moving || P.sent || !$('#ui').hidden || document.querySelector('#gate') || P.mode === 'own' && P.S.tips.how < 9 || P.mode === 'visit' && !online()) return; const c = P.inv, end = () => { P.used = [...P.used ?? [], c].slice(-20); P.inv = null; save(); if (location.hash.startsWith('#f=')) history.replaceState(null, '', location.pathname); shut() }
+  if (!P.inv || !P.S || P.S.egg || moving || P.sent || !$('#ui').hidden || document.querySelector('#gate') || P.mode === 'own' && P.S.tips.how < 9 || P.mode === 'visit' && !online()) return; const c = P.inv, end = () => { P.used = [...P.used ?? [], c].slice(-20); P.inv = null; save(); if (location.hash.startsWith('#f=')) history.replaceState(history.state, '', location.pathname); shut() }
   if (P.S.pals.some(p => p.secret === c)) return end()
   win(h2('친구가 초대했어요!') + p(`${E.josa(P.S.name, '과', '와')} 친구의 펫이 서로 놀러 다닐 수 있어요.`), [['친구 맺기', () => { end(); cmd('paladd', [c]); emit({ tab: 'pals' }); push() }, 'main'], ['괜찮아요', end]])
 }
 addEventListener('hashchange', invited)
 // ── PC 화면의 QR로 들어왔을 때: 글자만 채워 두고, 잇는 것은 직접 누르게 한다 ──
-setInterval(() => { const c = readPair(location.hash); if (!c || lost || moving || document.hidden || !$('#ui').hidden || document.querySelector('#gate')) return; history.replaceState(null, '', location.pathname); if (P.sent) return waitWin(); if (P.link?.secret === c.secret && !P.bad) return linkWin(); codeWin('', c.secret) }, 500)
+setInterval(() => { const c = readPair(location.hash); if (!c || lost || moving || document.hidden || !$('#ui').hidden || document.querySelector('#gate')) return; history.replaceState(history.state, '', location.pathname); if (P.sent) return waitWin(); if (P.link?.secret === c.secret && !P.bad) return linkWin(); codeWin('', c.secret) }, 500)
 // ── 친구와 말하기: 펫이 폰에 살 때만 ──
 WX = skyOf(async u => { const c = new AbortController(), k = setTimeout(() => c.abort(), 9000); try { const r = await fetch(u, { credentials: 'omit', referrerPolicy: 'no-referrer', signal: c.signal }); if (!r.ok) throw Error(r.status); return await r.json() } finally { clearTimeout(k) } }, () => push()); const wxStep = () => { if (!document.hidden && P.S && mine()) WX.step(P.S.opt.city) }; setInterval(wxStep, 5000); setTimeout(wxStep, 300)
 const F = palnet(() => P.mode === 'own' && !P.sent && !moving && !document.hidden && !lost ? P.S : null, ev => { const ok = save(); push(ev); return ok }); setInterval(() => { if (!document.hidden) F.step() }, 1000); setInterval(() => F.reset(), 6e4)
@@ -248,5 +248,20 @@ function wake() { if (lost || theirs()) return stale(); layout(); if (P.mode ===
 if (unread) { const i = setInterval(() => { if (!$('#ui').hidden || document.querySelector('#gate')) return; clearInterval(i); win(h2('기록을 읽지 못했어요') + p('펫의 기록은 지우지 않고 이 폰에 따로 두었어요. 다음 업데이트에서 읽히면 저절로 돌아와요.') + p('PC와 이어 둔 펫이라면 「PC와 잇기」로 다시 만날 수 있어요.'), [['알겠어요', shut, 'main']]) }, 800) }
 let beat = 0; setInterval(() => { if (document.hidden || !P.S || lost) return; beat++; greet(); mvAsk(); if (nosave > 2 && !PF && !told && $('#ui').hidden) { told = 1; win(h2('저장하지 못하고 있어요') + p('이 브라우저에 자리가 없거나 저장이 막혀 있어요. 이대로 닫으면 방금 자란 것이 사라질 수 있어요. 시크릿 창이면 보통 창에서 열고, 폰의 저장 공간을 조금 비워 주세요.'), [['알겠어요', shut, 'main']]) } if (P.sent) { head(); if (beat % 5 === 0) look() } else if (P.mode === 'own') { if (now() - P.S.last > 120e3) return wake(); if (!moving) push([...E.tick(P.S, now(), 0), ...blessed()]); if (beat % 10 === 0) save(); if (P.trip && beat % 15 === 0) { look(); const d = E.toWork(P.S.opt, now()); if (d && P.hi !== d && online() && !P.S.egg && !P.S.focus && !moving && $('#ui').hidden) { P.hi = d; save(); push([{ k: 'gowork' }]) } } } else { head(); if (beat % (now() - touched < 30000 || P.want || P.q.length ? 5 : 20) === 0) look() } }, 1000) // 가만히 보고만 있으면 천천히 묻는다
 document.addEventListener('visibilitychange', () => { if (document.hidden) { save(); mvStep(1); F.stop(); if (!moving) { line2?.stop(); line2 = null } } else { mvChk = 0; wxStep(); wake(); indoors() } })
-try { const A = window.Capacitor?.Plugins?.App; A?.addListener('backButton', () => { if (document.body.classList.contains('cave')) return $('#home').contentWindow.postMessage({ mine: 'out' }, '*') /* 굴에서는 뒤로 가기가 굴을 나간다. 그동안 미뤄 둔 창은 나온 뒤에 보인다 */; if (!$('#ui').hidden) return shut(); if (document.body.classList.contains('full') && $('#home').contentDocument?.querySelector('.fxs')) return $('#home').contentWindow.postMessage({ fx: 'out' }, '*') /* 이야기나 선물 장면은 앱을 끄지 않고 그 장면만 닫는다 */; A.exitApp() }) } catch { /* 브라우저 */ }
+/** 뒤로 가기: 가장 위에 뜬 것부터 한 단계씩 닫는다. 첫 화면이라 닫을 것이 없으면 false */
+function stepBack() {
+  if ($('#sp')) return true; if (lost || $('#gate')) return false; const B = document.body.classList, one = f => { try { return !!f?.contentWindow?.backOne?.() } catch (e) { console.error('뒤로', e); return false } }, home = $('#home'), room = $('#scene iframe')
+  if (B.contains('cave')) return one(home), true /* 놀이와 굴은 스스로 묻거나 나온다. 그동안 미뤄 둔 창은 나온 뒤에 보인다 */; if (!$('#ui').hidden) { shut(); return true }
+  return B.contains('full') ? one(home) : one(room) || one(home)
+}
+const LEAVE = 2500; let askT = 0, bkT; const once = () => { if (now() - askT < LEAVE) return false; askT = now(); let e = $('#bk'); if (!e) { e = document.createElement('div'); e.id = 'bk'; e.setAttribute('role', 'status'); document.body.append(e) } e.textContent = '한 번 더 누르면 나가요'; e.className = 'on'; clearTimeout(bkT); bkT = setTimeout(() => { e.className = '' }, LEAVE); return true }
+try { const A = window.Capacitor?.Plugins?.App; A?.addListener('backButton', () => { if (stepBack()) return void (askT = 0); if (!once()) { askT = 0; (A.minimizeApp ?? A.exitApp)() } /* 끄지 않고 뒤로 보낸다. 다시 열면 하던 그대로 */ }) } catch { /* 브라우저 */ }
+/** 안드로이드의 웹(홈 화면에 추가한 것도)은 뒤로 가기를 알려 주지 않는다. 화면을 누를 때 기록을 몇 칸 쌓아 두고, 한 칸 돌아올 때마다 한 단계 닫는다.
+ *  누르지 않고 쌓은 칸은 브라우저가 건너뛰므로 누른 직후에만 쌓는다. 아이폰은 가장자리를 쓸면 화면이 통째로 밀려서 놀이에 방해가 되니 쌓지 않는다 */
+if (!window.Capacitor && /Android/.test(navigator.userAgent)) {
+  const POOL = 12; let dep = history.state?.k ?? 0, going = 0; if (history.state?.k == null) history.replaceState({ k: 0 }, '')
+  const fill = () => { if (!going && now() - askT > LEAVE) while (dep < POOL) history.pushState({ k: ++dep }, '') }
+  setInterval(() => { if (dep < POOL && navigator.userActivation?.isActive) fill() }, 300)
+  addEventListener('popstate', e => { const k = e.state?.k ?? 0, was = dep; dep = k; if (going) { going = 0; return } if (k >= was || e.state?.k == null && location.hash) return; if (stepBack()) { askT = 0; if (!k) fill(); return } once(); if (k) { going = 1; history.go(-k) } /* 맨 앞 칸으로 가 두면 다음 뒤로 가기가 정말 나간다 */ })
+}
 if (location.hash === '#dev') window.P = () => P; { const b = document.createElement('div'); b.id = 'sp'; b.className = 'full'; document.body.append(b); splash(b, P.S).catch(e => console.error('시작 화면', e)).finally(() => b.remove()); setTimeout(() => b.remove(), 5000) } invited(); $('#home').addEventListener('load', e => { const d = e.target.contentDocument, s = d.createElement('style'); s.textContent = '.hero.egg{display:none}'; d.head.append(s) }); /* 알은 위쪽 방에 이미 보인다. 아래에 또 그리면 「알 쓰다듬기」가 메뉴에 잘린다 */ $('#home').src = 'home.html'; wake(); indoors()

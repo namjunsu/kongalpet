@@ -1,5 +1,5 @@
 // 콩알 수비대의 움직임: 땅마다 다른 바람(꽃잎·눈·반딧불), 물결과 연기, 화면을 채우는 필살기 일곱
-import { K, layer, oval } from './yardart.js'
+import { band, K, layer, oval } from './yardart.js'
 import { Z } from './tdland.js'
 const R = Math.random, rd = Math.round; let gk = 1; export const grain = k => { gk = k }; const rs = v => Math.round(v * gk) / gk
 // ── 바람에 날리는 것
@@ -35,3 +35,29 @@ export function show(X, dt, T, W, H, road, foes, art, calm) {
   } L = L.filter(f => f.t < f.T)
 }
 export { fire }
+
+// ── 하루의 빛: 판이 나아갈수록 낮에서 노을, 밤으로. 화면에 하늘빛을 곱하고 등불과 창은 그 자리만 도로 밝힌다
+const TIME = [['#ffffff', '#ffcf98', '#7c84c4'], ['#fff2dc', '#ffffff', '#f0a08c'], ['#ffffff', '#f2a674', '#6a74b8'], ['#d8c4e4', '#8c98dc', '#707cc4'], ['#ffffff', '#c0a0d8', '#6474b4'], ['#ffdcb8', '#c88ca4', '#7468b0']], GOLD = [.5, 1, .45, .1, .42, .15], SIG = [.4, .75, .58, .8, .52, .62], rgb = h => { const n = parseInt(h.slice(1), 16); return [n >> 16, n >> 8 & 255, n & 255] }, lerp = (a, b, u) => a.map((v, i) => v + (b[i] - v) * u)
+const WET = { rain: [.7, .76, .9], snow: [.88, .92, 1], fog: [.9, .92, .95], wind: [1, .98, .94], moon: [.86, .92, 1.1] }
+let tod = -1, tl = -1, now = [255, 255, 255], LB = null, lb = 0; const GL = new Map
+/** 띠로 끊어 번지는 등불 한 덩이 */
+const halo = (r, q) => { const id = r + q; if (!GL.has(id)) { const h = Math.round(r * .78), l = layer(r * 2, h * 2), I = l.x.createImageData(r * 2, h * 2), c = rgb(q); for (let y = 0; y < h * 2; y++) for (let a = 0; a < r * 2; a++) { const d = Math.hypot((a - r + .5) / r, (y - h + .5) / h), v = band((1 - d) * 1.12, 6, a, y) / 5, k = (y * r * 2 + a) * 4; if (d > 1) continue; I.data[k] = c[0] * v; I.data[k + 1] = c[1] * v; I.data[k + 2] = c[2] * v; I.data[k + 3] = 255 * Math.min(1, v * 1.4) } l.x.putImageData(I, 0, 0); GL.set(id, l.c) } return GL.get(id) }
+/** 지금 하늘. u 0~1은 판이 얼마나 나아갔나. 땅을 고르는 화면에서는 그 땅이 가장 예쁜 때 */
+export function hour(i, u, wx, dt) { const t = u < 0 ? SIG[i] : u; if (tl !== i || tod < 0) { tl = i; tod = t; lb = 0 } else tod += Math.max(-dt * .05, Math.min(dt * .05, t - tod)); const A = TIME[i].map(rgb); let c = tod < .5 ? lerp(A[0], A[1], tod * 2) : lerp(A[1], A[2], tod * 2 - 1); const w = WET[wx]; if (w) c = c.map((v, k) => Math.min(255, v * w[k])); now = lb ? lerp(now, c, Math.min(1, dt * 1.2)) : c; lb = 1; const dark = Math.max(0, 1 - (now[0] * .35 + now[1] * .45 + now[2] * .2) / 255), gold = wx === 'rain' || wx === 'fog' ? 0 : Math.max(0, 1 - Math.abs(tod - GOLD[i]) / .3); return { dark, gold, lit: Math.max(0, Math.min(1, (dark - .1) * 3)) } }
+/** 장면 위에 어둠을 곱한다. L은 더할 불빛 [x, y, 반지름, 색, 세기] */
+export function shine(X, W, H, G, T, o, L, i) {
+  if (o.dark < .02) return; if (!LB || LB.c.width !== W || LB.c.height !== H) LB = layer(W, H); const x = LB.x; x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; x.fillStyle = `rgb(${now.map(Math.round).join()})`; x.fillRect(0, 0, W, H); x.globalCompositeOperation = 'lighter'
+  const put = (a, y, r, q, v) => { const h = halo(r, q); x.globalAlpha = Math.max(0, Math.min(1, v)); x.drawImage(h, rd(a) - r, rd(y) - (h.height >> 1)) }; G.lamp.forEach(([a, y, r, q, k], n) => { if (k !== 'top') put(a, y, r, q, o.lit * (k === 'fire' ? .85 + Math.sin(T * 11 + n) * .1 : .82 + Math.sin(T * 2 + n * 1.7) * .05)) })
+  const top = G.lamp.find(l => l[4] === 'top'); if (top && o.lit) { put(top[0], top[1], top[2], top[3], o.lit); const a0 = Math.round(T * .5 * 20) / 20; for (const s of [0, 3.1416]) { const a = a0 + s, n = 34; for (let j = 0; j < n; j++) { const d = 14 + j * 8, cx = top[0] + Math.cos(a) * d, cy = top[1] + Math.sin(a) * d * .8 + d * .16, r = 5 + j * .85 | 0; x.globalAlpha = o.lit * .5 * (1 - j / n); x.fillStyle = '#ffeeb0'; x.fillRect(rd(cx) - r, rd(cy) - r, r * 2, r * 2) } } }
+  for (const l of L) put(l[0], l[1], l[2], l[3], l[4] * Math.min(1, o.lit * 1.3)); x.globalAlpha = 1; X.globalCompositeOperation = 'multiply'; X.drawImage(LB.c, 0, 0); X.globalCompositeOperation = 'lighter'; for (const [a, y, r, q, k] of G.lamp) { const h = halo(k === 'home' ? 40 : Math.round(r * .55), q); X.globalAlpha = o.lit * (k === 'home' ? .1 : .2); X.drawImage(h, rd(a) - (h.width >> 1), rd(y) - (h.height >> 1)) } X.globalCompositeOperation = 'source-over'; X.globalAlpha = 1
+}
+/** 비·눈·바람·안개·보름달 */
+export function sky(X, wx, W, H, T, a) {
+  if (!wx || a <= 0) return; const n = Math.round(W * H / 1400)
+  if (wx === 'rain') { X.fillStyle = '#cfe4ff'; for (let i = 0; i < n * 1.3; i++) { const v = 210 + i * 37 % 90, y = (i * 67 + T * v) % (H + 20) - 10, x = (i * 53 - T * v * .26 % 9999 + 1e4) % (W + 20) - 10; X.globalAlpha = a * (.3 + i % 3 * .12); X.fillRect(rd(x), rd(y), 1, 5 + i % 3 * 2); X.fillRect(rd(x) + 1, rd(y) - 3, 1, 3) } for (let i = 0; i < n * .5; i++) { const u = (T * 1.7 + i * .37) % 1, s = Math.floor(T * 1.7 + i * .37), x = (i * 71 + s * 131) % W, y = (i * 43 + s * 97) % H, r = 1 + u * 4 | 0; X.globalAlpha = a * .5 * (1 - u); X.fillRect(x - r, y, 1, 1); X.fillRect(x + r, y, 1, 1); X.fillRect(x - (r >> 1), y - 1, r, 1); X.fillRect(x - (r >> 1), y + 1, r, 1) } }
+  if (wx === 'snow') { X.fillStyle = '#fff'; for (let i = 0; i < n * 1.4; i++) { const v = 16 + i * 13 % 20, y = (i * 67 + T * v) % (H + 8) - 4, x = (i * 53 + Math.sin(T * 1.1 + i) * 8 + T * 7) % (W + 10) - 5; X.globalAlpha = a * (.55 + i % 3 * .15); X.fillRect(rs(x), rs(y), 1 + (i % 4 < 2 ? 1 : 0), 1 + (i % 4 < 2 ? 1 : 0)) } }
+  if (wx === 'wind') { for (let i = 0; i < 9; i++) { const u = (T * (.32 + i % 3 * .07) + i * .23) % 1, x0 = u * (W + 160) - 120, y0 = (i * 61 + Math.floor(T * .32 + i * .23) * 47) % H; X.globalAlpha = a * .5 * Math.sin(u * 3.14); X.fillStyle = '#fff'; for (let j = 0; j < 46; j += 2) X.fillRect(rd(x0 + j), rd(y0 + Math.sin(j * .11 + i) * 4 - (j > 36 ? (j - 36) * .7 : 0)), 2, 1) } for (let i = 0; i < 14; i++) { const u = (T * .4 + i * .19) % 1; X.globalAlpha = a; X.fillStyle = i % 2 ? '#a4c95a' : '#e8b85c'; X.fillRect(rd(u * (W + 20) - 10), rd((i * 57) % H + Math.sin(T * 5 + i) * 6), 3, i % 3 ? 2 : 1) } }
+  if (wx === 'fog') for (let i = 0; i < 9; i++) { const x = (i * 97 + T * (5 + i % 3 * 3)) % (W + 180) - 90, y = (i * 53) % H; for (const [m, q] of [[1, .1], [.72, .1], [.44, .1]]) { X.globalAlpha = a * q; oval((c, p, b, w, h) => { X.fillStyle = c; X.fillRect(p, b, w, h) }, '#e8ecf4', rd(x), rd(y), rd(84 * m), rd(17 * m)) } }
+  if (wx === 'moon') { const x = W - 34, y = 0; for (let i = 0; i < 18; i++) { const u = (T * .12 + i * .27) % 1; X.globalAlpha = a * Math.sin(u * 3.14) * .8; X.fillStyle = i % 3 ? '#fff6c8' : '#c8dcff'; X.fillRect(i * 61 % W, rd(H - ((i * 43) % H + u * 30)), i % 4 ? 1 : 2, i % 4 ? 1 : 2) } }
+  X.globalAlpha = 1
+}

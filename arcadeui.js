@@ -6,7 +6,9 @@ export const snd = n => { if (M.snd) blip(n, M.pet) }, calm = matchMedia('(prefe
 export const url = i => i.toDataURL?.() ?? i.src, img = (i, z = 2) => `<img src="${url(i)}" width="${i.width * z}" height="${i.height * z}" alt="">`, won = n => Math.round(n).toLocaleString('ko-KR')
 let sayT = 0; export const say = (t, ms = 2600) => { const e = $('#say'); e.textContent = t; e.hidden = false; if (M.k !== 'roll') { e.style.bottom = 'auto'; e.style.top = $('#hud').getBoundingClientRect().bottom + (G.low ? -30 : 4) + 'px' } sayT = performance.now() + ms }, hush = t => { if (sayT && t > sayT) { $('#say').hidden = true; sayT = 0 } }
 /** 카드: [글자, 할 일, 큰 단추인가] */
-export const card = (html, L = []) => { const c = $('#card'); c.innerHTML = html; for (const [t, f, m] of L) { const b = document.createElement('button'); b.textContent = t; if (m) b.className = 'main'; b.onclick = f; c.append(b) } $('#veil').hidden = false; c.scrollTop = 0 }, shut = () => { $('#veil').hidden = true }, open = () => !$('#veil').hidden
+export const card = (html, L = []) => { const c = $('#card'); c.innerHTML = html; delete c.dataset.ask; for (const [t, f, m] of L) { const b = document.createElement('button'); b.textContent = t; if (m) b.className = 'main'; b.onclick = f; c.append(b) } $('#veil').hidden = false; c.scrollTop = 0 }, shut = () => { $('#veil').hidden = true }, open = () => !$('#veil').hidden
+/** 「그만할까요?」가 떠 있을 때 한 번 더 뒤로 가면 놀이로 돌아간다. 묻는 카드에는 dataset.ask를 적고 「이어서 하기」를 큰 단추로 둔다 */
+export const again = () => { const b = open() && $('#card').dataset.ask ? $('#card button.main') : null; b?.click(); return !!b }
 export const out = () => parent.postMessage({ yard: 'out' }, '*')
 /** 흩어지는 점과 떠오르는 글자 */
 export const bits = [], pops = []
@@ -19,7 +21,7 @@ export function twice(i) { const w = i.width, h = i.height, c = document.createE
 export const load = u => new Promise(r => { if (!u) return r(null); const i = new Image; i.onload = () => r(i); i.onerror = () => r(null); i.src = u })
 /** 판마다 { ask(): 나가기를 눌렀을 때 물을 것이 있으면 물어보고 true, pause() } */
 export const G = { ask: () => false, pause() {}, k: 1 }
-const leave = () => { if (!G.ask()) out() }; $('#x').onclick = leave; addEventListener('message', e => { if (e.data?.mine === 'out') leave() }); addEventListener('keydown', e => { if (e.key === 'Escape') leave() })
+const leave = () => { if (!again() && !G.ask()) out() }; $('#x').onclick = leave; addEventListener('message', e => { if (e.data?.mine === 'out') leave() }); addEventListener('keydown', e => { if (e.key === 'Escape') leave() })
 /** 앱 창 자체가 뒤로 갔을 때만 쉰다. 같은 창의 다른 칸을 누른 것은 쉬는 것이 아니다 */
 addEventListener('blur', () => setTimeout(() => { let on = false; try { on = parent.document.hasFocus() } catch { /* 모르면 쉰다 */ } if (!on) G.pause() }, 80)); document.addEventListener('visibilitychange', () => { if (document.hidden) G.pause() }); addEventListener('contextmenu', e => e.preventDefault())
 document.fonts?.load('11px Galmuri').catch(() => {}); if (M.k === 'roll') import('./rollui.js'); else if (M.k === 'td') import('./tdui.js'); else import('./stallui.js')

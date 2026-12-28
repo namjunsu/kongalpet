@@ -577,6 +577,7 @@ function menuOpen(page = '') {
   at(menuEl, w * 2 > innerWidth ? innerWidth / 2 : Math.max(w, Math.min(innerWidth - w, x + c * far)), 12); away0 = now()
 }
 // ── 마음 풀기: 뽁뽁이, 걱정 구기기, 같이 숨쉬기 ──
+if (api.phone) window.backOne = () => { if (menuEl) { if (menuEl.dataset.page) menuOpen(); else { shut(); through(true) } return true } if (toy) { toyOff(); return true } const b = cards?.querySelector('header button'); b?.click(); return !!b } // 폰의 뒤로 가기: 메뉴, 장난감, 고르는 카드(「나중에」)
 let toy = null; const toyOff = () => { toy?.e.remove(); toy = null }, eased = k => api.cmd('eased', k), ring1 = n => { if (S?.opt.snd && !quiet()) blip(n, S.pet) }
 function ease(k) { toyOff(); moOff(); shut(); close(); bub?.remove(); bub = null; hold = 0; reset(); if (k === 'breath') return void (brain = breathe()); if (k === 'wrap') return sheet(0); if (k === 'worry') return worry() }
 /** 뽁뽁이 한 장. 누르거나 누른 채 문지르면 터진다 */
