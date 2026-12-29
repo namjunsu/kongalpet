@@ -1,7 +1,6 @@
 // 콩알 수비대의 그림: 지도 여섯, 길가의 장치, 친구들의 세 차림, 손님. 점 하나는 화면의 3px, 빛은 왼쪽 위에서 온다
 import { pet } from './art.js'
-import { foes, im, K, layer, oval, rows } from './yardart.js'
-import { twice } from './arcadeui.js'
+import { foes, im, K, layer, oval, rows, twice } from './yardart.js'
 import { tree } from './tdland.js'
 import { PALS } from './td.js'
 const Q = { o: K, w: '#FFF8E8', W: '#D9C2A8', a: '#7A4A24', A: '#A9774A', b: '#D9A066', y: '#FFE27A', Y: '#F6C945', n: '#E08A2E', r: '#E8604E', R: '#A8322C', s: '#E6EDF5', S: '#9FB0C8', k: '#5b5264', K: '#7d7484', g: '#8ce07a', G: '#3f9d5c', p: '#C9A2FF', P: '#8A5BD0', c: '#8CC4E8', C: '#4d7fa8', i: '#F39AB0', q: '#3a3246' }

@@ -2,6 +2,7 @@
 import { isOpen } from './opens.js'; const D1 = 864e5
 /** [이름, 말, 가는 곳, 말해도 되나(s, 자리)]. 가는 곳이 @로 시작하면 오른쪽 누름 메뉴의 쪽이다 */
 export const RUMOR = [
+  ['ptl', '화면 구석에 순찰대를 세울 수 있어요. 알아서 일해요. 저 말고 그 친구들이요', 'ptl', (s, c) => !!c.pc && !s.opt.ptl],
   ['feed', '저를 꾹 누르면 그 자리에서 밥이 나온대요', '@feed', (s, c) => !s.mind?.h?.feed && c.food],
   ['tell', '저한테 부탁하면 10분 뒤에 딱 알려 줄 수 있어요. 컵라면은 3분도 돼요', '@tell', s => !s.tmr],
   ['pals', '친구랑 코드만 바꾸면 펫끼리 서로 집에 놀러 다닌대요. 사람은 안 만나도 되고요', 'pals', s => !s.pals.length && isOpen(s, 'pals')],
