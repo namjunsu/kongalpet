@@ -10,6 +10,8 @@ export const card = (html, L = []) => { const c = $('#card'); c.innerHTML = html
 /** 「그만할까요?」가 떠 있을 때 한 번 더 뒤로 가면 놀이로 돌아간다. 묻는 카드에는 dataset.ask를 적고 「이어서 하기」를 큰 단추로 둔다 */
 export const again = () => { const b = open() && $('#card').dataset.ask ? $('#card button.main') : null; b?.click(); return !!b }
 export const out = () => parent.postMessage({ yard: 'out' }, '*')
+/** 숫자가 늘면 한 번 톡 튄다 */
+export const bump = q => { const e = $(q); if (!e || calm) return; e.classList.remove('up'); void e.offsetWidth; e.classList.add('up') }
 /** 흩어지는 점과 떠오르는 글자 */
 export const bits = [], pops = []
 export const burst = (x, y, q, n = 8, v = 36, g = 90) => { if (!calm && bits.length < 160) for (let i = 0; i < n; i++) { const a = Math.random() * 6.28; bits.push({ x, y, vx: Math.cos(a) * v * (.4 + Math.random()), vy: Math.sin(a) * v * .8 - 18, t: .45 + Math.random() * .3, q: q[i % q.length], z: Math.random() < .4 ? 2 : 1, g }) } }
