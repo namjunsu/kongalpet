@@ -182,8 +182,12 @@ export const minis = {
 /** 아래 줄 단추 그림 (10×10) */
 export const tabs = Object.fromEntries(Object.entries({
   all: ['oooo..oooo', 'orro..oyyo', 'orro..oyyo', 'oooo..oooo', '..........', '..........', 'oooo..oooo', 'obbo..oggo', 'obbo..oggo', 'oooo..oooo'],
+  go: ['....oo....', '....oo....', 'ooooooooo.', 'oyyyyyyyyo', 'ooooooooo.', '.ooooooooo', 'oyyyyyyyyo', '.ooooooooo', '....oo....', '...oooo...'],
+  turn: ['..oooo....', '.oYYYYoo..', 'oYYooYYo.o', 'oYo..oYYoo', 'oYo...oYYo', '.o...oYYYo', 'o....ooooo', 'oYooooYYo.', '.oYYYYYo..', '..ooooo...'],
+  zoom: ['..oooo....', '.oBBBBo...', 'oBBwBBBo..', 'oBwBBBBo..', 'oBBBBBBo..', 'oBBBBBBo..', '.oBBBBoo..', '..ooooSSo.', '......oSSo', '.......oo.'],
+  cam: ['..........', '..oooo....', 'oooSSooooo', 'oSSSSSSSyo', 'oSSSooSSSo', 'oSSowboSSo', 'oSSobboSSo', 'osssoossso', 'oooooooooo', '..........'],
   pet: ['..NN..NN..', '..NN..NN..', '..NN..NN..', 'NN......NN', 'NN..NN..NN', 'NN.NNNN.NN', '..NNNNNN..', '.NNNNNNNN.', '.NNNNNNNN.', '..NN..NN..'],
-  job: ['...oooo...', '..oT..To..', 'oooooooooo', 'otttttttto', 'ottttttTto', 'ooooyyoooo', 'oTTTyyTTTo', 'oTTTTTTTTo', 'oTTTTTTTTo', 'oooooooooo'],
+  job: ['..........', '...o......', '...oo.....', '.oooooooo.', 'oSSSSSSSSo', 'oSoSSSrSSo', 'oooSSSSySo', 'oSoSooSSSo', 'osso..osso', '.oo....oo.'],
   book: ['.oooooooo.', 'orrrrrrrwo', 'orYYYYrrwo', 'orYrrYrrwo', 'orYYYYrrwo', 'orrrrrrrwo', 'orrrrrrrwo', 'oRRRRRRRwo', 'oRwwwwwwwo', '.oooooooo.'],
   deco: ['.ooo..ooo.', 'oBBBooBBBo', 'oBBBBBBBBo', 'ooBBBBBBoo', '.oBBYYBBo.', '.oBBYYBBo.', '.oBBBBBBo.', '.oBBBBBBo.', '.obbbbbbo.', '.oooooooo.'],
   pals: ['..oo..oo..', '.oppoorro.', 'opwpprrrro', 'opwpprrrro', 'opppprrrro', '.oppprrro.', '..opprro..', '...oproo..', '....oo....', '..........'],
