@@ -22,7 +22,7 @@ export function palbox(get, changed, lines, to, ask = globalThis.fetch) {
       const s = get(), t = Date.now(); if (busy || !s) return; const C = lines(), L = s.pals.map(p => [p, C.get(p.id)]).filter(([, c]) => c?.key); if (!L.length) return
       const todo = () => Date.now() < retry ? [] : L.flatMap(([p, c]) => E.parcels(s, p, Date.now(), c.last0 ??= {}).map(o => [p, c, o])); if (t < next && !todo().length) return; busy = true
       try { if (t >= next) { next = t + 9e4; await fetchAll(s, L) } // 먼저 꺼내 본다. 그사이 이어졌으면 첫인사를 또 맡기지 않는다
-        if (get() !== s) return; for (const [p, c, o] of todo()) { if (!here(s, p.id)) return; if (!await put(c, s, o.to, o.id, o.m)) { retry = Date.now() + 3e5; continue } const q = here(s, p.id); if (!q) return; if (o.to === 'host') c.last0.first = 1; else { E.posted(q, o.id); changed([]) } } }
+        if (get() !== s) return; for (const [p, c, o] of todo()) { if (!here(s, p.id)) return; if (o.again) await call('mail_del', { p_box: await name(c.topic, o.to), p_ids: [o.id] }); /* 먼저 맡긴 안부가 남아 있으면 새것으로 바꾼다 */ if (!await put(c, s, o.to, o.id, o.m)) { retry = Date.now() + 3e5; continue } const q = here(s, p.id); if (!q) return; if (o.to === 'host') c.last0.first = 1; else { if (o.id === q.id) c.last0.hiAt = Date.now(); E.posted(q, o.id); changed([]) } } }
       catch (e) { retry = Date.now() + 2e4; next = Math.max(next, Date.now() + 3e4); console.error('친구', e.message) } finally { busy = false }
     },
     kick() { next = retry = tell = 0 },
