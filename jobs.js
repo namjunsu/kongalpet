@@ -33,7 +33,6 @@ export const FINDS3 = {
   sunflower: ['해바라기', 'rainfarm', 1], fogjar: ['안개 담은 병', 'fog', 2], suntemp: ['해님 온도계', 'weather', 1], twomask: ['두 얼굴 가면', 'twoface', 2], secretnote: ['비밀 레시피', 'recipe', 2], compass: ['나침반', 'explorer', 1], fossil: ['공룡 발자국', 'tracker', 2], crystal: ['수정 구슬', 'oracle', 2],
 }
 export const FOOD3 = ['snackbar', 'starcandy', 'cotton', 'donut', 'latte', 'moonbread', 'rainbowcandy'], EASY3 = ['snackbar', 'starcandy', 'cotton', 'donut']
-export const TALK2 = { office: ['저도 일하는 중이에요', '이 메일은 내일 보내도 돼요', '우리 잠깐 쉬었다 해요'], dream: ['방금 좋은 꿈 하나 지나갔어요', '어젯밤 무슨 꿈 꿨어요?'], cloud: ['이 구름은 순해요', '구름아, 이쪽이야'], detective: ['흠, 여기 뭔가 있어요', '범인은 이 화면 안에 있어요'] }
 export const LITTLE2 = {
   meeting: ['office', 'letter', '아주 짧은 회의', '회의 끝! 간식 먹기로 했어요', '혼자 회의를 했다. 만장일치로 간식을 먹기로 했다.'], stapler: ['office', null, '결재 도장', '쾅! 오늘도 잘했어요 도장이에요', '집사에게 참 잘했어요 도장을 찍어 줬다.'],
   sheepcount: ['dream', null, '양 백 마리', '양을 세다가 제가 먼저 잠들었어요', '양을 백 마리 세려다 일곱 마리에서 잠들었다.', 1], softdream: ['dream', 'star', '폭신한 꿈', '폭신한 꿈을 하나 잡았어요', '폭신한 꿈을 잡았다. 놓아 주니 웃으며 날아갔다.'],
