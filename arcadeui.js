@@ -1,4 +1,4 @@
-// 붕어빵 장사와 데굴데굴과 콩알 수비대가 함께 쓰는 틀: 창, 말풍선, 알림, 나가기. parent.ARCPET이 펫과 기록을 준다
+// 붕어빵 장사와 데굴데굴과 한 뼘 마을과 콩알 수비대가 함께 쓰는 틀: 창, 말풍선, 알림, 나가기. parent.ARCPET이 펫과 기록을 준다
 export const $ = q => document.querySelector(q)
 export const M = parent?.ARCPET ?? { k: 'stall', name: '콩이', pet: 'cat', snd: 0, img: {}, best: {}, night: 0, save: () => 0 }
 if (!M.pc) document.documentElement.classList.add('ph') // 글자 크기: PC는 12·24만, 폰은 예전 크기(arcade.html의 --f)
@@ -27,4 +27,4 @@ export const G = { ask: () => false, pause() {}, k: 1 }
 const leave = () => { if (!again() && !G.ask()) out() }; $('#x').onclick = leave; addEventListener('message', e => { if (e.data?.mine === 'out') leave() }); addEventListener('keydown', e => { if (e.key === 'Escape') leave() })
 /** 앱 창 자체가 뒤로 갔을 때만 쉰다. 같은 창의 다른 칸을 누른 것은 쉬는 것이 아니다 */
 addEventListener('blur', () => setTimeout(() => { let on = false; try { on = parent.document.hasFocus() } catch { /* 모르면 쉰다 */ } if (!on) G.pause() }, 80)); document.addEventListener('visibilitychange', () => { if (document.hidden) G.pause() }); addEventListener('contextmenu', e => e.preventDefault())
-document.fonts?.load('11px Galmuri').catch(() => {}); if (M.k === 'roll') import('./rollui.js'); else if (M.k === 'td') import('./tdui.js'); else import('./stallui.js')
+document.fonts?.load('11px Galmuri').catch(() => {}); if (M.k === 'roll') import('./rollui.js'); else if (M.k === 'vill') import('./villui.js'); else if (M.k === 'td') import('./tdui.js'); else import('./stallui.js')

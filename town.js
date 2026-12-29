@@ -16,6 +16,7 @@ export const CHORES = {
   stall3: { name: '붕어빵 장사', max: 9999999, per: 1 / 6000, cap: 45, unit: '원', big: 1, of: 'stall' },
   roll: { name: '데굴데굴', d: '같은 것끼리 합쳐서 키워요. 시간 제한이 없고, 하다 만 판은 이어서 해요', max: 99999, per: 1 / 45, cap: 45, unit: '점', big: 1 },
   pay: { name: '월급까지', max: 220, per: .25, cap: 45, unit: '점', big: 1 },
+  vill: { name: '한 뼘 마을', d: '작은 섬에 타일을 하나씩 놓아 마을을 지어요. 시간 제한이 없고, 짓던 마을은 이어서 지어요', max: 999, per: .4, cap: 45, unit: '점', big: 1 },
   /* 0.9.115에서 뺀 놀이. 기록만 남긴다 */ catch: { name: '도토리 받기', big: 1, old: 1, max: 300, per: .3, unit: '점', medal: [30, 60, 95] },
   toss: { name: '바구니에 쏙', big: 1, old: 1, max: 300, per: 1.3, unit: '점', medal: [6, 13, 20] },
 }
