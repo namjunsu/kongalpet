@@ -252,7 +252,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { sav
 function stepBack() {
   if ($('#sp')) return true; if (lost || $('#gate')) return false; const B = document.body.classList, one = f => { try { return !!f?.contentWindow?.backOne?.() } catch (e) { console.error('뒤로', e); return false } }, home = $('#home'), room = $('#scene iframe')
   if (B.contains('cave')) return one(home), true /* 놀이와 굴은 스스로 묻거나 나온다. 그동안 미뤄 둔 창은 나온 뒤에 보인다 */; if (!$('#ui').hidden) { shut(); return true }
-  return B.contains('full') ? one(home) : one(room) || one(home)
+  return B.contains('full') ? one(home) : B.contains('slim') ? one(home) || one(room) /* 방이 다 가려진 화면: 안 보이는 방의 카드보다 앞에 보이는 것부터 */ : one(room) || one(home)
 }
 const LEAVE = 2500; let askT = 0, bkT; const once = () => { if (now() - askT < LEAVE) return false; askT = now(); let e = $('#bk'); if (!e) { e = document.createElement('div'); e.id = 'bk'; e.setAttribute('role', 'status'); document.body.append(e) } e.textContent = '한 번 더 누르면 나가요'; e.className = 'on'; clearTimeout(bkT); bkT = setTimeout(() => { e.className = '' }, LEAVE); return true }
 try { const A = window.Capacitor?.Plugins?.App; A?.addListener('backButton', () => { if (stepBack()) return void (askT = 0); if (!once()) { askT = 0; (A.minimizeApp ?? A.exitApp)() } /* 끄지 않고 뒤로 보낸다. 다시 열면 하던 그대로 */ }) } catch { /* 브라우저 */ }

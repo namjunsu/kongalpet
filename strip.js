@@ -397,7 +397,7 @@ Object.assign(D, {
   * tent() { yield* go(where('tent')); yield* climb(1); act = 'tent'; inside = 1; for (let i = 0; i < 4; i++) { yield* rest(2.4); if (Math.random() < .5) bit('note', x, base + 14 * z, 'up', 1100) } inside = 0; face = 'happy'; yield* jump(18); yield* rest(1); face = 'open' },
 })
 /** 수비대에서 받은 기념품: 곁에 가서 으쓱한다 */
-const PROUD = { trobell: '제가 알림 대왕을 막았어요!', tropillow: '월요병 대장, 이제 푹 자요', tropaper: '회의는 끝났어요!', tromoon: '야근 그림자도 집에 갔어요', troice: '몸살 대왕, 이제 안 아프대요', troclock: '마감도 지켰어요!' }
+const PROUD = { trobell: '제가 알림 대왕을 막았어요!', tropillow: '월요병 대장, 이제 푹 자요', tropaper: '회의는 끝났어요!', tromoon: '야근 그림자도 집에 갔어요', troice: '몸살 대왕, 이제 안 아프대요', troclock: '마감도 지켰어요!', trocrown: '여섯 대장을 다 이겼어요!', trothrone: '여기 앉아도 돼요?' }
 for (const k in PROUD) D[k] = function* () { yield* peer(k, 14)(); face = 'happy'; tilt = 8; yield* rest(1.2); tilt = 0; yield* jump(14); spark(4); if (S.opt.talk && !quiet()) say(PROUD[k], '', 2000); yield* rest(1.6); face = 'open' }
 /** 같은 때 집중하는 친구가 옆에 앉는다 */
 /** 사람이 타자를 치면 작은 키보드를 꺼내 같이 친다. 박자만 전해 받고, 무엇을 쳤는지는 모른다. 말과 소리 없이 제자리에서 한다 */
