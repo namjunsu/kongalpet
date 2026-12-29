@@ -7,7 +7,7 @@ export const LOOT = {
   nutfossil: ['도토리 화석', 'yard', 1], dueseal: ['마감 도장', 'yard', 2], mondaypatch: ['월요병 반창고', 'yard', 2],
   stampcard: ['단골 도장판', 'stall', 1], goldbun: ['황금 붕어빵', 'stall', 2], icecandy: ['눈꽃 사탕', 'stall', 2],
 }
-export const HOW = { nutfossil: '집 지키기에서 보물 상자를 둘 넘게 열면 얻어요', dueseal: '집 지키기에서 「마감」을 막아 내면 얻어요', mondaypatch: '집 지키기에서 「월요병」을 막아 내면 얻어요', stampcard: '붕어빵 장사에서 별을 받으면 얻어요', goldbun: '한 판에 황금 붕어빵을 열두 마리 구우면 얻어요', icecandy: '눈꽃 축제에서 별을 받으면 얻어요' }
+export const HOW = { nutfossil: '붕어빵 장사에서 별 둘을 받으면 얻어요', dueseal: '붕어빵 장사에서 별 셋을 받으면 얻어요', mondaypatch: '지하철역 앞 장사에서 별을 받으면 얻어요', stampcard: '붕어빵 장사에서 별을 받으면 얻어요', goldbun: '한 판에 황금 붕어빵을 열두 마리 구우면 얻어요', icecandy: '눈꽃 축제에서 별을 받으면 얻어요' }
 export const CARRY = {
   stone: { g: ['도토리가 #% 더 아파요', [20, 35, 50]], s: ['틀 밑에 괴어 둬요. 노릇한 때가 #% 길어서 덜 타요', [20, 35, 50]] },
   leaf: { g: ['길에 낙엽이 쌓여요. 손님이 #% 천천히 걸어요', [8, 13, 18]], s: ['가게가 아늑해요. 손님이 #% 더 기다려요', [12, 20, 30]] },
@@ -41,4 +41,4 @@ export function nightDeal(lv, seed = 0) {
   let h = Math.imul((seed ^ 0x9e3779b9) >>> 0, 2654435761) >>> 0 || 1; const r = () => { h ^= h << 13; h >>>= 0; h ^= h >>> 17; h ^= h << 5; h >>>= 0; return h / 4294967296 }, L = Object.keys(NIGHT).filter(k => lv(k) > 0); for (let i = L.length; i-- > 1;) { const j = r() * (i + 1) | 0;[L[i], L[j]] = [L[j], L[i]] }
   const D = []; for (const k of L) if (D.length < SLOTS && !D.some(q => q.c === NIGHT[k])) D.push({ it: k, c: NIGHT[k], g: NIGHTBEAN[Math.min(3, lv(k))] }); for (const c of NIGHT0) if (D.length < SLOTS && !D.some(q => q.c === c)) D.push({ it: '', c, g: 0 }); return D
 }
-export const looted = (from, L) => (Array.isArray(L) ? L : []).filter((k, i, a) => a.indexOf(k) === i && Object.hasOwn(LOOT, k) && LOOT[k][1] === from).slice(0, 3)
+export const looted = (from, L) => (Array.isArray(L) ? L : []).filter((k, i, a) => a.indexOf(k) === i && Object.hasOwn(LOOT, k) && (LOOT[k][1] === from || from === 'stall' && LOOT[k][1] === 'yard' /* 집 지키기 것도 이제 장사에서 나온다 */)).slice(0, 6)

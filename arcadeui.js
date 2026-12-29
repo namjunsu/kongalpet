@@ -1,6 +1,7 @@
 // 붕어빵 장사와 데굴데굴과 콩알 수비대가 함께 쓰는 틀: 창, 말풍선, 알림, 나가기. parent.ARCPET이 펫과 기록을 준다
 export const $ = q => document.querySelector(q)
 export const M = parent?.ARCPET ?? { k: 'stall', name: '콩이', pet: 'cat', snd: 0, img: {}, best: {}, night: 0, save: () => 0 }
+if (!M.pc) document.documentElement.classList.add('ph') // 글자 크기: PC는 12·24만, 폰은 예전 크기(arcade.html의 --f)
 import { blip } from './snd.js'
 export const snd = n => { if (M.snd) blip(n, M.pet) }, calm = matchMedia('(prefers-reduced-motion: reduce)').matches
 export const url = i => i.toDataURL?.() ?? i.src, img = (i, z = 2) => `<img src="${url(i)}" width="${i.width * z}" height="${i.height * z}" alt="">`, won = n => Math.round(n).toLocaleString('ko-KR')

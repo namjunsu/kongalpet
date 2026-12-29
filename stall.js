@@ -84,5 +84,5 @@ export const price = (s, k) => Math.round(UP[k][2] * (1 + .24 * (Object.keys(s.u
 export const canBuy = (s, k) => s.ph === 'shop' && s.offer?.includes(k) && !s.up[k] && (s.free > 0 || s.cash >= price(s, k))
 export function buy(s, k) { if (!canBuy(s, k)) return 0; if (s.free) s.free = 0; else s.cash -= price(s, k); s.up[k] = 1; s.ev.push(['buy', k]); return 1 }
 /** 이 판에서 얻는 물건 */
-export const loot = s => { const L = [], n = stars(s.place, s.total); if (n) L.push('stampcard'); if (s.gold > 11) L.push('goldbun'); if (n && s.place > 1) L.push('icecandy'); return L }
+export const loot = s => { const L = [], n = stars(s.place, s.total); if (n) L.push('stampcard'); if (s.gold > 11) L.push('goldbun'); if (n && s.place > 1) L.push('icecandy'); if (n > 1) L.push('nutfossil'); if (n > 2) L.push('dueseal'); if (n && s.place === 1) L.push('mondaypatch'); return L } // 뒤의 셋은 집 지키기에서 얻던 것이다. 집 지키기와 굴을 내린 뒤로 장사에서 나온다
 export const stars = (place, n) => PLACE[place].star.filter(v => n >= v).length
