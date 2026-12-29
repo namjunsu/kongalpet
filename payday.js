@@ -79,8 +79,8 @@ export function pick(s, n, rnd = Math.random) {
 }
 /** 결과를 보고 다음 날로. 바닥난 것이 있으면 거기서, 열두 날을 채우면 월급날에 끝난다 */
 export function next(s, rnd = Math.random) {
-  if (s.end || !s.last) return s; s.last = null; let out = s.m < 0 || s.h <= 0 || s.j <= 0; if (!out) { put(s, dayOf(s)); s.d++ } if (!out && s.d >= DAYS && s.saved) { s.m += 7; s.paid = 7 }
-  out ||= s.m < 0 || s.h <= 0 || s.j <= 0; if (out || s.d >= DAYS) { s.end = ENDS.find(e => !!e.ok === !out && e.on(s)).id; s.card = null; s.n = score(s); return s } deal(s, rnd); return s
+  if (s.end || !s.last) return s; s.last = null; const d0 = s.d; let out = s.m < 0 || s.h <= 0 || s.j <= 0; if (!out) { put(s, dayOf(s)); s.d++ } if (!out && s.d >= DAYS && s.saved) { s.m += 7; s.paid = 7 }
+  out ||= s.m < 0 || s.h <= 0 || s.j <= 0; if (out || s.d >= DAYS) { s.at = d0 + 1 /* 멈춘 날은 첫날을 1로 센다. s.d는 다 보낸 날 수라 하루 모자란다 */; s.end = ENDS.find(e => !!e.ok === !out && e.on(s)).id; s.card = null; s.n = score(s); return s } deal(s, rnd); return s
 }
 /** 점수: 월급날까지 갔으면 100점에서 시작해 남은 것을 더한다. 못 갔으면 버틴 날만 센다 */
 export const score = s => endOf(s.end)?.ok ? 100 + Math.min(60, Math.max(0, s.m)) + (Math.max(0, s.h) + Math.max(0, s.j)) * 4 : Math.max(1, s.d * 6)

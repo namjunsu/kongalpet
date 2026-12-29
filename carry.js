@@ -1,5 +1,6 @@
 // 가방: 펫이 주워 온 물건을 놀이에 가져간다. 써도 없어지지 않고, 많이 모을수록 세진다(세 단계). 규칙만 있고 그림과 화면은 bagui.js
 // 물건마다 놀이별로 [설명, 단계마다의 수]. 설명의 #에 그 수가 들어간다. g 집 지키기, s 붕어빵 장사
+// 집 지키기는 내려 두었다(opens.js의 YARD). g만 있는 물건의 쓸모는 아래 NIGHT로 이어진다: 콩알 수비대 「오늘 밤」의 시작 선물
 export const SLOTS = 3
 /** 놀이에서만 얻는 물건. 집 지키기에서 얻은 것은 장사에, 장사에서 얻은 것은 집 지키기에 쓴다 */
 export const LOOT = {
@@ -31,4 +32,13 @@ export const inGame = game => Object.keys(CARRY).filter(k => CARRY[k][game])
 export const pack = (game, L, lv) => Object.fromEntries((Array.isArray(L) ? L : []).filter((k, i, a) => a.indexOf(k) === i && Object.hasOwn(CARRY, k) && CARRY[k][game] && lv(k) > 0).slice(0, SLOTS).map(k => [k, Math.min(3, lv(k))]))
 /** 규칙에서 쓰는 수. 안 가져왔으면 0 */
 export const val = (bag, k, game) => bag?.[k] ? CARRY[k][game][1][bag[k] - 1] : 0, pct = (bag, k, game) => val(bag, k, game) / 100
+/** 콩알 수비대 「오늘 밤」: 낮에 주워 온 물건이 시작 선물이 된다. 물건 → 선물(td.js의 CARDS). 가방 물건은 하나도 빠짐없이 짝이 있다. 써도 없어지지 않는다 */
+export const NIGHT = { stone: 'pow', leaf: 'long', feather: 'fast', cap: 'bank', copper: 'bean', coal: 'paw', boot: 'stomp', remote: 'trap', tteok: 'feast', clover: 'clover', postit: 'duo', catcher: 'soul', umbrella: 'buddy', oldkey: 'gift', stardust: 'spark', conch: 'echo', moonbit: 'twin', nutfossil: 'first', dueseal: 'hunt', mondaypatch: 'last', stampcard: 'sale', goldbun: 'crowd', icecandy: 'eye' }
+/** 가진 물건이 셋이 안 되면 이 선물로 채운다(물건 없이 받는 기본 선물) */
+export const NIGHT0 = ['pow', 'fast', 'bean'], NIGHTBEAN = [0, 0, 15, 30]
+/** 오늘 밤의 선물 석 장 [{ it 물건(없으면 ''), c 선물, g 덤으로 받는 콩 }]. lv(물건): 단계(0이면 없음). 같은 날에는 같은 석 장이고, 날마다 다른 물건이 뽑힌다. 단계가 높은 물건은 콩을 덤으로 준다 */
+export function nightDeal(lv, seed = 0) {
+  let h = Math.imul((seed ^ 0x9e3779b9) >>> 0, 2654435761) >>> 0 || 1; const r = () => { h ^= h << 13; h >>>= 0; h ^= h >>> 17; h ^= h << 5; h >>>= 0; return h / 4294967296 }, L = Object.keys(NIGHT).filter(k => lv(k) > 0); for (let i = L.length; i-- > 1;) { const j = r() * (i + 1) | 0;[L[i], L[j]] = [L[j], L[i]] }
+  const D = []; for (const k of L) if (D.length < SLOTS && !D.some(q => q.c === NIGHT[k])) D.push({ it: k, c: NIGHT[k], g: NIGHTBEAN[Math.min(3, lv(k))] }); for (const c of NIGHT0) if (D.length < SLOTS && !D.some(q => q.c === c)) D.push({ it: '', c, g: 0 }); return D
+}
 export const looted = (from, L) => (Array.isArray(L) ? L : []).filter((k, i, a) => a.indexOf(k) === i && Object.hasOwn(LOOT, k) && LOOT[k][1] === from).slice(0, 3)

@@ -1,8 +1,8 @@
 // 함께한 날로 자라는 규칙. 날짜를 바꾸고 싶으면 이 숫자만 고친다.
 export const STAGE = ['콩알', '꼬물이', '어린이', '어른', '변신', '다 자람']
-export const CRAWL = 72e5, KID = 3, EVOLVE = 21, GROWN = 30 // 꼬물이까지 두 시간, 나머지는 함께한 날
+export const SPROUT = 6e4, KID = 3e5, EVOLVE = 21, GROWN = 30 // 안내를 마치고 1분이면 귀가 나오고, 5분쯤 같이 있으면 고른 아이가 된다. 나머지는 함께한 날. 처음에는 두 시간과 사흘이었는데, 고른 강아지를 사흘 동안 못 보면 그 전에 앱을 지운다
 export const JOBDAY = [7, 14, 28, 38], TRAITDAY = [3, 5, 10, 17, 25, 35, 45, 55, 65, 80, 95, 110, 125, 140, 155, 170, 185, 200, 220, 240, 260, 280] // 재주와 버릇을 고르는 날
-const MILE = [[KID, '어린이가 돼요'], [5, '버릇을 하나 배워요'], [7, '무엇이 될지 골라요'], [10, '버릇을 하나 배워요'], [14, '두 번째 재주를 골라요'], [EVOLVE, '변신해요'], [28, '재주가 한 단계 늘어요'], [GROWN, '다 자라요'], [60, '함께 60일'], [100, '함께 100일'], [365, '함께 1년']]
+const MILE = [[3, '버릇을 하나 배워요'], [5, '버릇을 하나 배워요'], [7, '무엇이 될지 골라요'], [10, '버릇을 하나 배워요'], [14, '두 번째 재주를 골라요'], [EVOLVE, '변신해요'], [28, '재주가 한 단계 늘어요'], [GROWN, '다 자라요'], [60, '함께 60일'], [100, '함께 100일'], [365, '함께 1년']]
 /** 자란 날: 함께한 날에 우유로 앞당긴 날을 더한다. 함께한 날 자체는 바꾸지 않는다 */
 export const age = s => s.days + (s.up ?? 0)
 /** 다음에 생길 일: [함께한 날로 며칠째, 무슨 일, 앞의 날] */
@@ -13,7 +13,7 @@ export const plus = (at, now) => { const d = Math.round((mid(now) - mid(at)) / 8
 export const jobDue = s => { const n = Object.keys(s.jobs).length, have = n < 2 ? n : 2 + Object.values(s.jobs).filter(r => r > 2).length; return s.stage > 1 && (n < 2 || s.stage > 3) && age(s) >= (JOBDAY[have] ?? Infinity) }
 export const traitDue = s => s.stage > 1 && sum(s.traits) < TRAITDAY.filter(d => d <= age(s)).length
 /** 다음 모습이 될 때가 됐나. 첫 진화(어른)는 재주를 고를 때 된다 */
-export const ripe = (s, now) => s.stage === 0 ? now - s.born >= CRAWL || age(s) > 1 : s.stage === 1 ? age(s) >= KID : s.stage === 3 ? age(s) >= EVOLVE && Object.keys(s.jobs).length === 2 : s.stage === 4 && age(s) >= GROWN
+export const ripe = (s, now) => s.stage === 0 ? now - s.born >= SPROUT && s.tips.how > 8 || age(s) > 1 : s.stage === 1 ? now - s.born >= KID && s.today.near >= 200 || age(s) > 1 : s.stage === 3 ? age(s) >= EVOLVE && Object.keys(s.jobs).length === 2 : s.stage === 4 && age(s) >= GROWN
 /** 날짜로 자라기 전 저장. 다 큰 모습 그대로 두고, 이미 한 만큼 날을 쳐 준다 */
 export function legacy(o) {
   const j = Object.values(o.jobs ?? {}), combo = j.length === 2 && j.every(r => r > 1), from = +o.born || 0, d = from > 1e11 ? Math.round((mid(o.last ?? from) - mid(from)) / 864e5) + 1 : 1
