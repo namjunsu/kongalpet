@@ -26,6 +26,8 @@ export const payOf = (k, n) => Math.min(CHORES[k].cap ?? 30, Math.ceil(n * (CHOR
 export const medal = (k, n) => (CHORES[k].medal ?? []).filter(v => n >= v).length
 export const DAILY = 60
 /** n: 한 판의 점수. 기록이 남고 하루 한도까지 도토리를 받는다 */
+/** 한 뼘 마을 「오늘의 섬」에서 지은 마을: { d 날짜, n 점수, b 섬의 칸들 }. 친구에게 보이는 것이라 꼭 걸러 쓴다 */
+export const cleanVd = v => v && typeof v === 'object' && /^\d{4}-\d\d-\d\d$/.test(v.d) && Number.isInteger(v.n) && v.n > 0 && v.n < 1000 && typeof v.b === 'string' && v.b.length < 90 && /^[a-z,]*$/.test(v.b) && v.b.split(',').length === 36 ? { d: v.d, n: v.n, b: v.b } : null
 export function chore(s, k, n, now) {
   if (!Object.hasOwn(CHORES, k) || !Number.isInteger(n) || n < 1) return []; const C = CHORES[k]; n = Math.min(n, C.max); if (now - (s.choreAt ?? 0) < (C.big ? 3000 : 25e3) && now >= s.choreAt) return []; s.choreAt = now
   const a = Math.min(DAILY - s.today.earn, payOf(k, n)), best = n > (s.best[k] ?? 0); if (best) s.best[k] = n; s.today.earn += a; s.today.chore++; s.acorn += a; return [{ k: 'chore', id: k, a, best: best ? n : 0 }]
