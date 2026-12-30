@@ -1,6 +1,6 @@
 // PC 여러 대. 펫은 늘 한 PC에만 있고, 사람이 앉은 PC로 따라온다. 펫을 잠가서 서버에 맡겨 두고, 서버는 읽지 못한다.
 // PC가 하나여도 폰과 이은 적이 있으면 맡긴다. PC가 꺼져 있을 때 폰이 데려갈 수 있게(far.js).
-import { makeKey, seal, unseal } from './link.js'; import { MIN, VER } from './host.js'
+import { makeKey, seal, unseal } from './link.js'; import { MIN, NEED, tooNew, VER } from './host.js'
 const te = new TextEncoder(), hex = async t => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', te.encode(t))), x => x.toString(16).padStart(2, '0')).join('')
 const SHARE = ['secret', 'on', 'n', 'out', 'done', 'ops', 'seen'], REST = 600, SIT = 60, UP = 12e4, UPREST = 6e5, UPSOLO = 3e5
 export const OLD = 600, boxOf = t => hex('kongal-nest:' + t)
@@ -12,7 +12,7 @@ export function nest({ box, idle, adopt, leave, changed, keep, lent, to, ask = g
   const call = rpc(to, ask); let miss = 0, sure = 0, sweeping = 0, sweepAt = 0, K = null, busy = null, next = 0, up = 0, rested = null, wish = 0, why = '', force = 0
   const keyOf = async s => { if (K?.s !== s) { const k = await makeKey(s); K = { s, key: k.key, box: await boxOf(k.topic) } } return K }
   const get = async (k, full) => (await call('nest_get', { p_box: k.box, p_full: !!full }))?.[0] ?? null, say = w => { if (why !== w) { why = w; changed() } }
-  const pack = (k, S, L) => seal(k.key, { v: VER, min: MIN, far: 1, S, L: Object.fromEntries(SHARE.map(q => [q, L[q]])) }, 'nest')
+  const pack = (k, S, L) => seal(k.key, { v: VER, min: MIN, need: NEED, far: 1, S, L: Object.fromEntries(SHARE.map(q => [q, L[q]])) }, 'nest')
   const put = async (k, L, S, who, rest) => await call('nest_put', { p_box: k.box, p_rev: L.rev, p_who: who, p_rest: !!rest, p_body: await pack(k, S, L) })
   const same = (L, s) => { const b = box(); return b.L === L && live(b) && L.secret === s }
   /** 번호가 다르다: 맡긴 대답이 끊겼거나, 꺼진 사이 폰이 데려갔다. 폰이 데려갔으면 1 */
@@ -31,7 +31,7 @@ export function nest({ box, idle, adopt, leave, changed, keep, lent, to, ask = g
   async function other(L, k) { // 다른 PC에 있을 때: 거기서 손을 뗐고 내가 여기 앉으면 데려온다
     const s = L.secret, t = clock(); let r = await get(k); if (!same(L, s) || L.here) return; if (!r) { wish = 0; return say('gone') }
     const free = r.who === L.me || (r.rest || r.age > OLD) && idle() < SIT || wish && t - wish > 25e3; if (!free) { if (wish && r.want !== L.me) await call('nest_want', { p_box: k.box, p_who: L.me }); return say('') }
-    r = await get(k, 1); if (!r || !same(L, s)) return; const o = await unseal(k.key, r.body, 'nest'); if (!o?.S) return say('key'); if (o.v > VER) { wish = 0; return say('self') }
+    r = await get(k, 1); if (!r || !same(L, s)) return; const o = await unseal(k.key, r.body, 'nest'); if (!o?.S) return say('key'); if (tooNew(o)) { wish = 0; return say('self') }
     const N = { ...L, ...o.L, rev: r.rev }, v = await put(k, N, o.S, L.me, 0); if (!v || !same(L, s)) return; wish = 0; up = t + UP; rested = false; adopt(o.S, { ...o.L, rev: v, here: 1, mark: o.S.secs ?? 0 }); say('')
   }
   async function run() { const { S, L } = box(); if (!live({ S, L }) || here(L) && !S) return; try { const k = await keyOf(L.secret); await (here(L) ? mine : other)(L, k) } catch (e) { say('net'); console.error('둥지', e.message) } }
@@ -48,7 +48,7 @@ export function nest({ box, idle, adopt, leave, changed, keep, lent, to, ask = g
     /** 이 PC를 끌 때: 지금 모습을 맡기고 놓아준다 */
     async bye() { await busy; const { S, L } = box(); if (!live({ S, L }) || !here(L) || !S) return; try { const k = await keyOf(L.secret), v = await put(k, L, S, L.me, 1); if (v) { L.rev = v; L.mark = S.secs; keep() } } catch (e) { console.error('둥지', e.message) } },
     /** 글자로 다른 PC의 펫을 찾는다. 찾으면 펫을, 아니면 까닭을 준다 */
-    async find(secret) { try { const k = await keyOf(secret), r = await get(k, 1); if (!r) return { err: 'none' }; const o = await unseal(k.key, r.body, 'nest'); return !o?.S ? { err: 'none' } : o.v > VER ? { err: 'self' } : { S: o.S, L: o.L, rev: r.rev } } catch { return { err: 'net' } } },
+    async find(secret) { try { const k = await keyOf(secret), r = await get(k, 1); if (!r) return { err: 'none' }; const o = await unseal(k.key, r.body, 'nest'); return !o?.S ? { err: 'none' } : tooNew(o) ? { err: 'self' } : { S: o.S, L: o.L, rev: r.rev } } catch { return { err: 'net' } } },
     async off() { await busy; const { L } = box(); if (!L.two || !L.here || !L.secret) return true; try { const k = await keyOf(L.secret); await call('nest_del', { p_box: k.box, p_rev: L.rev }); return true } catch { return false } },
     reset() { why = ''; wish = next = up = 0; rested = null; force = sure = 0 },
   }
