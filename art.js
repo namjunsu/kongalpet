@@ -116,13 +116,23 @@ export const egg = n => { const c = cv(22, 22), g = c.getContext('2d'); put(g, S
 /** 뒷모습: 얼굴과 배의 색을 지우고 등 색으로 덮는다. half면 머리는 앞모습 그대로(뒤돌아보기) */
 function behind(A, half) { const e = A.rows.findIndex(r => r.includes('e')), a = A.rows[e].indexOf('e') - 1, b = A.rows[e].lastIndexOf('e') + 1, l = A.rows.findLastIndex(r => /[^.]/.test(r)); return A.rows.map((r, y) => half && y < A.neck ? r : [...r].map((q, x) => { if (q === '.') return q; if (q === 'o') return y >= e && y < l - 1 && x > a && x < b && r[x - 1] !== '.' && r[x + 1] !== '.' && A.rows[y - 1][x] !== '.' && A.rows[y + 1]?.[x] !== '.' ? 'b' : q; if (q === 'd') return y >= e - 1 && x > a && x < b ? 'b' : q; return q === 'm' || y < e - 1 && 'qQld'.includes(q) ? q : 'b' }).join('')) }
 /** 자세. 4 바람에 귀 끝과 모자가 한 칸 밀린다 · 1 숨을 내쉰다(목 위가 한 칸 내려온다) · 2 발을 넣고 앉는다 · 3 둘 다. 다 그린 그림을 옮겨서 모자와 옷도 같이 움직인다 */
+/** 몸매: 목 아래를 가운데에서 한 점씩 벌리거나(통통) 좁힌다(홀쭉). 테두리는 그대로 따라간다 */
+function plump(c, y0, d, keep = 0, rows = 99) {
+  const g = c.getContext('2d'), w = c.width, h = Math.min(rows, c.height - y0); if (h < 2) return; const I = g.getImageData(0, y0, w, h), p = I.data; let R = null; const cp = (y, to, from) => { for (let k = 0; k < 4; k++) p[(y * w + to) * 4 + k] = R[from * 4 + k] }
+  // 가운데는 몸통의 첫 줄에서 잡는다(꼬리가 한쪽에 있어도 몸 가운데가 벌어지게)
+  let a0 = 0, b0 = w - 1; while (a0 < w && !p[a0 * 4 + 3]) a0++; while (b0 > a0 && !p[b0 * 4 + 3]) b0--; if (b0 - a0 < 5) return; const m = a0 + b0 + 1 >> 1; let last = h - 1; while (last > 0 && !p.subarray(last * w * 4, (last + 1) * w * 4).some((v, i) => i % 4 === 3 && v)) last--
+  for (let y = 0; y <= last - keep; y++) { R = p.slice(y * w * 4, (y + 1) * w * 4); let a = 0, b = w - 1; while (a < w && !R[a * 4 + 3]) a++; while (b > a && !R[b * 4 + 3]) b--; if (a >= w) continue
+    if (d > 0) { if (a < 1 || b > w - 2 || b - a < 4) continue; /* 테두리(다리 사이 금)가 아니라 털을 한 점 늘린다 */ const dark = x => R[x * 4] * .3 + R[x * 4 + 1] * .59 + R[x * 4 + 2] * .11 < 80; /* 얼굴과 배 무늬가 안 밀리게 가장자리 바로 안쪽 털을 늘린다 */ let l = a + 1, r = b - 1; while (l < m - 1 && dark(l)) l++; while (r > m && dark(r)) r--; if (dark(l)) l = m - 1; if (dark(r)) r = m; if (l >= a) for (let x = a; x <= l; x++) cp(y, x - 1, x); if (r <= b) for (let x = b; x >= r; x--) cp(y, x + 1, x) }
+    else { if (m - a < 3 || b - m < 2) continue; for (let x = m - 1; x > a; x--) cp(y, x, x - 1); for (let x = m; x < b; x++) cp(y, x, x + 1); for (const x of [a, b]) for (let k = 0; k < 4; k++) p[(y * w + x) * 4 + k] = 0 } }
+  g.putImageData(I, 0, y0)
+}
 function posed(c, cut, pose, top = 0) {
   if (pose & 4 && top) { const g = c.getContext('2d'), q = cv(c.width, c.height); q.getContext('2d').drawImage(c, 0, 0); g.clearRect(0, 0, c.width, top); g.drawImage(q, 0, 0, c.width, top, -1, 0, c.width, top); pose &= 3 }
   if (!pose) return c.toDataURL(); const g = c.getContext('2d'), copy = () => { const q = cv(c.width, c.height); q.getContext('2d').drawImage(c, 0, 0); return q }
   if (pose & 2) { const w = c.width, d = g.getImageData(0, 0, w, c.height).data, on = (x, y) => d[(y * w + x) * 4 + 3] > 0; let l = c.height - 1; while (l > 0 && ![...Array(w).keys()].some(x => on(x, l))) l--; let a = 0, b = w - 1; while (a < b && !on(a, l)) a++; while (b > a && !on(b, l)) b--; const q = copy(); g.clearRect(0, 0, w, c.height); g.drawImage(q, 0, 0, w, l, 0, 1, w, l); g.fillStyle = '#2b1c2c'; g.fillRect(a, l, b - a + 1, 1); cut++ }
   if (pose & 1) { const q = copy(); g.clearRect(0, 0, c.width, cut + 1); g.drawImage(q, 0, 0, c.width, cut, 0, 1, c.width, cut) } return c.toDataURL()
 }
-export function pet(id, { look = null, mask = 0, sack = 0, gold = 0, face = 'open', legs = 0, coat = 0, mark = 0, collar = 0, tail = 0, hat = 'job', acc = 'none', suit = 'job', stage = 5, pose = 0, rear = 0, evo = 'none', top = 'none', eye = 'none', back = 'none', hand = 'none', skin = 'none', fur = null, ...dyes } = {}) {
+export function pet(id, { look = null, mask = 0, sack = 0, gold = 0, face = 'open', legs = 0, coat = 0, mark = 0, collar = 0, tail = 0, hat = 'job', acc = 'none', suit = 'job', stage = 5, body = 0, pose = 0, rear = 0, evo = 'none', top = 'none', eye = 'none', back = 'none', hand = 'none', skin = 'none', fur = null, ...dyes } = {}) {
   if (MOVED[acc] === 'eye') eye = acc, acc = 'none'; if (MOVED[acc] === 'back') back = acc, acc = 'none'
   const now = { hat, top, eye, acc, back, hand }, dy = (s, c) => tone(c, dyes['d' + s] ?? 0, PALE.includes(now[s])), dp = (s, own) => { const q = { ...P, L: P.t, ...own }; if (dyes['d' + s]) for (const i in q) if (i !== 'o') q[i] = dy(s, q[i]); return q }
   if (acc !== 'none') collar = gold = 0; else if (gold) collar = 0 // 목에는 하나만
@@ -157,6 +167,7 @@ export function pet(id, { look = null, mask = 0, sack = 0, gold = 0, face = 'ope
   const cap = hat === 'job' ? HAT[look] ?? (id === 'maltese' ? HATS.clips : id === 'capybara' && !kid && HATS.mandarin) : HATS[hat] ?? HAT2[hat] ?? HAT3[hat]; if (cap) { const [h, up, own] = cap; if (id === 'rabbit') { g.clearRect(0, 0, W, OY + A.head); const rise = Math.min(3, look === 'garden' && hat === 'job' || ['halo', 'clips', 'phones', 'wreath', 'ribbon', 'bloom', 'sproutpin', 'tiara'].includes(hat) ? 0 : up - 1 - (up < 5)), ears = A.rows.slice(0, A.head); put(g, [...ears, ...Array(Math.max(0, rise)).fill(ears.at(-1))], pal, OX, OY - rise) } put(g, h, hat === 'job' ? { ...P, L: P.t, ...own } : dp('hat', own), OX + Math.round(mid(A.rows[A.head]) - h[0].length / 2), OY + A.head - up); if (!A.flop && id !== 'rabbit') put(g, A.rows.slice(0, A.head), pal, OX, OY) }
   if (HAND[hand]) { const [h, dn] = HAND[hand], r = A.rows[A.neck + 1], b = r.length - [...r].reverse().join('').search(/[^.]/); put(g, h, dp('hand'), Math.min(W - h[0].length, OX + b - 1), OY + A.neck + dn) } else if (suit === 'job' && !TOP[top] && HELD[look]) { const [h, dy, own] = HELD[look], r = A.rows[A.neck + 1], b = r.length - [...r].reverse().join('').search(/[^.]/); put(g, h, { ...P, ...own }, Math.min(W - h[0].length, OX + b - 1), OY + A.neck + dy) }
   if (look === 'pirate' && !mask && !R1) { const x = OX + Math.max(...ex), y = OY + ey[0]; g.fillStyle = '#2b1c2c'; g.fillRect(x - 1, y, 3, 2) }
+  if (body > 0 && stage !== 2) { /* 볼부터 발까지 한 점, 턱 아래 배는 한 점 더 */ const n = OY + A.neck + 1; plump(c, OY + Math.round((A.head + A.neck) / 2) - 1, 1, 0); plump(c, n - 1, 1, 1) } else if (body < 0 && stage !== 2) { plump(c, OY + A.neck, -1, 1); plump(c, OY + A.neck + 2, -1, 1) }
   return posed(c, OY + A.neck, pose, OY + A.head)
 }
 /** 옷은 목 아래 몸에만 칠한다. 테두리와 발은 그대로 둔다 */
