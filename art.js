@@ -38,6 +38,7 @@ const F = {
 export const finds = Object.fromEntries(Object.entries({ ...F, ...SOUVART, ...LOOTART, ...DISHART, ...GOODS, ...SEAS, ...ORE, ...PALF }).map(([k, [r, p]]) => [k, bake(r, { ...P, ...p })]))
 
 const LAMP0 = ['.....oo.....', '....oTTo....', '..oooooooo..', '.oTTTTTTTTo.', '..orrrrrro..', '..orYYYYro..', '..orYYYYro..', '..orYYYYro..', '..orrrrrro..', '...oooooo...', '.....TT.....', '.....TT.....', '.....TT.....', '.....TT.....', '....oTTo....', '...oTTTTo...']
+const HOUSE = ['..........oooooooo..........', '.......oookkkkkkkkooo.......', '....oookkskkskkskkskkooo....', '.oookkskkskkskkskkskkskkooo.', 'okkskkskkskkskkskkskkskkskko', '.oooooooooooooooooooooooooo.', '...oTwwwwwwoooooowwwwwwTo...', '...oTwwoowwoTTTTowwoowwTo...', '...oTwoYYowoTTTTowoYYowTo...', '...oTwoYYowoTTTyowoYYowTo...', '...oTwwoowwoTTTTowwoowwTo...', '...oTwwwwwwoTTTTowwwwwwTo...', '..osssssssssSSSSsssssssssso.', '..oooooooooooooooooooooooo..']
 export const props = {
   office: bake(SITE.office), dream: bake(SITE.dream), ...Object.fromEntries(Object.entries(PROP3).map(([k, r]) => [k, bake(r)])),
   mine: bake(MINE), bag: bake(BAG), dish: bake(['..oooooooooo..', '.oBwBBBBBBBBo.', 'oobbbbbbbbbboo', 'orrrrrrrrrrRRo', '.orrrwwrrrRRo.', '..oooooooooo..']),
@@ -50,7 +51,7 @@ export const props = {
   flower: bake(['....rr..yy..', '...rYYryYYy.', '...rYYryrry.', '....rr..yy..', '....g...g...', '..g..g.g....', '...g.gg..g..', '....gGg.g...', '..oooooooo..', '.onnnnnnnno.', '..oNnnnnno..', '..onnnnnno..', '...oooooo...']),
   post: bake(['..oooooooo..','.orrrrrrrro.','orrrrrrrrrro','orkkkkkkkkro','orrrrrrrrrro','.oRrrrrrrRo.','.oRwwwwwwRo.','.oRSwwwwSRo.','.oRwSwwSwRo.','.oRwwSSwwRo.','.oRwwwwwwRo.','.oRrrrrrrRo.','oRRRRRRRRRRo','oooooooooooo']),
   snow: bake(['....kkkkk...', '....kkkkk...', '..kkkkkkkkk.', '...owwwwwo..', '...owowowo..', '...owwnnwo..', '...rrrrrrr..', '..owwwwrrwo.', '.owwwwkwrwwo', '.owwwwwwwwSo', '.owwwwkwwwSo', '..owwwwwwSo.', '...ooooooo..']),
-  house: bake(['..........oooooooo..........', '.......oookkkkkkkkooo.......', '....oookkskkskkskkskkooo....', '.oookkskkskkskkskkskkskkooo.', 'okkskkskkskkskkskkskkskkskko', '.oooooooooooooooooooooooooo.', '...oTwwwwwwoooooowwwwwwTo...', '...oTwwoowwoTTTTowwoowwTo...', '...oTwoYYowoTTTTowoYYowTo...', '...oTwoYYowoTTTyowoYYowTo...', '...oTwwoowwoTTTTowwoowwTo...', '...oTwwwwwwoTTTTowwwwwwTo...', '..osssssssssSSSSsssssssssso.', '..oooooooooooooooooooooooo..']),
+  house: bake(HOUSE),
 }
 for (const k in props) finds['d:' + k] = props[k] // 가구 선물도 같은 자리에서 찾는다
 // 모자: [그림, 머리 줄에서 얼마나 올릴지]
@@ -67,7 +68,9 @@ const HAT = {
 }
 for (const k in PROPS) props[k] = bake(PROPS[k][0], { ...P, ...PROPS[k][1] })
 /** 저녁에 켜지는 등불의 꺼진 모습(낮). 불빛 자리(Y)만 꺼진 종이 색으로 바꾼다. 가게와 도감의 그림은 켜진 모습 그대로 둔다 */
-export const unlit = { lamp: bake(LAMP0, { ...P, Y: P.l }), lantern: bake(PROPS.lantern[0], { ...P, ...PROPS.lantern[1], Y: P.l }), mlamp: bake(PROPS.mlamp[0], { ...P, ...PROPS.mlamp[1], Y: P.l }) }
+export const unlit = { lamp: bake(LAMP0, { ...P, Y: P.l }), lantern: bake(PROPS.lantern[0], { ...P, ...PROPS.lantern[1], Y: P.l }), mlamp: bake(PROPS.mlamp[0], { ...P, ...PROPS.mlamp[1], Y: P.l }), house: bake(HOUSE, { ...P, Y: P.B }), tent: bake(PROPS.tent[0], { ...P, ...PROPS.tent[1] }) }
+/** 밤에 불이 켜진 모습이 따로 있는 것: 집은 창과 벽에 불빛이 돌고, 텐트는 안이 밝다 */
+export const night = { house: bake(HOUSE, { ...P, Y: '#FFE45C', w: '#D9C7A6', T: '#8A6A4A' }), tent: bake(PROPS.tent[0], { ...P, ...PROPS.tent[1], k: '#F6C255' }) }
 export const trees = Object.fromEntries(Object.entries(TREES).map(([k, [r, p]]) => [k, bake(r, { ...P, ...p })])); props.tree = trees.summer
 export const bits = Object.fromEntries(Object.entries(BITS).map(([k, r]) => [k, bake(r, k === 'z' ? { ...P, w: '#8CC4E8' } : P)]))
 const mid = r => { const a = r.search(/[^.]/), b = r.length - [...r].reverse().join('').search(/[^.]/); return (a + b) / 2 }
