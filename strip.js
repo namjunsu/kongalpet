@@ -97,25 +97,41 @@ function shift(k, quick) {
   setTimeout(() => { W.classList.remove('going'); W.classList.add('coming'); swap(); wave(d); void W.offsetWidth; W.classList.remove('coming'); W.classList.add('came'); setTimeout(() => W.classList.remove('came'), 1250) }, 1100)
   if (free) { shut(); reset(); brain = trek(from, k, d) }
 }
-const arrived = (from, k) => { if (k) { sfx('win'); spark(5) } if (!hush()) say(one(E.TRIPS[k ?? from][k ? 'in' : 'out']), 'new', 5200, 1) }
+/** 동물 이야기를 하면 그 동물이 정말 지나간다 */
+const cue = t => { if (!placeNow || still()) return t; const f = /박쥐/.test(t) ? 'bat' : /나비/.test(t) ? 'bfly' : /새들/.test(t) ? 'bird' : ''; if (f && !batE) bat(f); if (/다람쥐|게가|두더지|토끼|여우|양이/.test(t)) { if (!crab) crabStep(); const c = crab; if (c) { c.hold = 0; c.to = clampX(innerWidth * (c.x < innerWidth / 2 ? .86 : .14)); palHop(c) } } return t }
+const arrived = (from, k) => { if (k) { sfx('win'); spark(5) } if (!hush()) say(k ? cue(one(E.TRIPS[k].in)) : one(E.TRIPS[from].out), 'new', 5200, 1) }
 function* trek(from, k, d) { act = 'trek'; face = 'happy'; for (let t = 0; t < 2.25;) { const dt = yield; t += dt; dir = d; step += dt * 6 } step = 0; yield* jump(18); yield* rest(.4); face = 'open'; act = ''; arrived(from, k) }
 function* pNear(n, gap = 14) { const c = where('p:' + n); yield* go(c + (x < c ? -1 : 1) * gap * z, 22); dir = c > x ? 1 : -1 }
 /** 그곳에서만 하는 짓. 가끔 작은 것을 하나 주워 온다 */
 function* outing() {
-  const k = placeNow, T = TR(), L = ['look', 'look', ...{ forest: ['sniff', 'leaf'], beach: ['dig', 'crab'], cave: ['echo', 'gem', 'box'] }[k]], pick = one(L.filter(a => !stale('o' + a))) ?? 'look'; newly('o' + pick); act = 'outing'; let got = 0
-  if (pick === 'look') { yield* pNear(one(T.at)[0]); tilt = 8; yield* rest(1.2); tilt = 0; if (!hush() && Math.random() < .6) say(one(T.idle), '', 4200); yield* rest(2.6) }
+  const k = placeNow, T = TR(), L = ['look', 'pal', 'pal', ...{ forest: ['sniff', 'leaf'], beach: ['dig', 'crab'], cave: ['echo', 'gem', 'box'], meadow: ['smell', 'bfly'], hill: ['star', 'warm'], isle: ['bounce', 'wind'] }[k]]; let pick = one(L.filter(a => !stale('o' + a))) ?? 'look', got = 0; newly('o' + pick, 2); if (pick === 'pal' && !crab) pick = 'look'; act = 'outing'
+  if (pick === 'look') { yield* pNear(one(T.at)[0]); tilt = 8; yield* rest(1.2); tilt = 0; if (!hush() && Math.random() < .6) say(cue(one(T.idle)), '', 4200); yield* rest(2.6) }
   if (pick === 'sniff') { yield* pNear(one(['shroom', 'stump', 'log'])); for (let i = 0; i < 3; i++) { tilt = 12; yield* rest(.35); tilt = 5; yield* rest(.25) } tilt = 0; fx('♪'); yield* rest(1); got = 1 }
   if (pick === 'leaf') { pbit(PA.bit(one(['leaf', 'leaf2', 'leaf3'])), x + dir * 5 * z, 36 * z, 'fall', 2400); yield* rest(1.2); face = 'happy'; yield* jump(22); yield* rest(.7); yield* jump(16); yield* rest(.5); face = 'open'; got = 1 }
   if (pick === 'dig') { yield* pNear('castle', 16); for (let i = 0; i < 4; i++) { tilt = 14; dust(3); sfx('tok'); yield* rest(.42) } tilt = 0; yield* rest(.4); got = 1 }
+  if (pick === 'pal') { // 그곳에 사는 동물 친구와 논다: 술래잡기, 같이 뛰기, 나란히 앉기
+    const c = crab, side = () => x < c.x ? -1 : 1, play = one(['tag', 'hop', 'sit']), mv = () => { c.e.classList.toggle('flip', c.x < x); at(c.e, c.x - c.hw * z, 0); c.i.src = PA.frames(c.k)[++c.n % 2] }; c.hold = now() + 12e3
+    if (play === 'tag') { for (let i = 0; i < 3 && crab === c; i++) { yield* go(c.x + side() * 10 * z, 34); palHop(c); c.x = c.to = clampX(c.x + (c.x >= x && c.x < innerWidth - 40 * z || c.x < 40 * z ? 1 : -1) * R(34, 60) * z); c.e.classList.toggle('flip', c.x < x); at(c.e, c.x - c.hw * z, 0); c.i.src = PA.frames(c.k)[++c.n % 2]; yield* rest(.6) } face = 'happy'; yield* jump(18); if (crab === c) palHop(c); fx('♪'); yield* rest(1) }
+    else { yield* go(c.x + side() * 13 * z, 26); dir = c.x > x ? 1 : -1; if (crab === c) mv(); face = 'happy'; if (play === 'hop') { for (let i = 0; i < 3 && crab === c; i++) { yield* jump(17); palHop(c); yield* rest(.7) } fx('♥'); yield* rest(.8) } else { sit = 1; yield* rest(1.3); fx('♪'); yield* rest(1.6); if (crab === c) palHop(c); fx('♥'); yield* rest(1.2); sit = 0 } }
+    face = 'open'; if (crab === c) c.hold = now() + 1500; if (!hush() && Math.random() < .7) say(one(T.pal.say), '', 4200); got = 1
+  }
+  if (pick === 'smell') { yield* pNear('tulips', 13); for (let i = 0; i < 3; i++) { tilt = 12; yield* rest(.35); tilt = 5; yield* rest(.25) } tilt = 0; fx('♥'); yield* rest(1); got = 1 }
+  if (pick === 'bfly') { if (!batE) bat('bfly'); face = 'happy'; yield* rest(.8); yield* jump(22); yield* rest(.7); yield* jump(18); yield* rest(.6); face = 'open'; got = 1 }
+  if (pick === 'star') { yield* pNear('scope', 12); tilt = 8; for (let i = 0; i < 4; i++) { pbit(PA.bit('glint'), where('p:scope') + R(-20, 30) * z, R(28, 44) * z, 'pop', 700); yield* rest(.5) } tilt = 0; face = 'happy'; fx('♪'); yield* rest(1.2); face = 'open'; got = 1 }
+  if (pick === 'warm') { yield* pNear('bonfire', 14); sit = 1; yield* rest(1.6); fx('♥'); yield* rest(2); sit = 0 }
+  if (pick === 'bounce') { yield* go(where('p:cloudbed'), 22); face = 'happy'; for (let i = 0; i < 3; i++) { yield* jump(24); yield* rest(.8) } fx('♪'); face = 'open'; yield* rest(.5); got = 1 }
+  if (pick === 'wind') { yield* pNear('windmill', 16); tilt = 8; yield* rest(2.2); tilt = 0; if (!hush() && Math.random() < .6) say('빙글빙글, 눈이 돌아요', '', 3400); yield* rest(1.2) }
   if (pick === 'crab') { for (let i = 0; i < 2 && crab; i++) { yield* go(crab.x + (x < crab.x ? -1 : 1) * 9 * z, 30); yield* rest(.6) } face = 'happy'; yield* rest(1); face = 'open' }
   if (pick === 'echo') { if (hush()) yield* rest(2); else { say('야호~!', '', 1300); yield* rest(1.5); say('…야호~', 'echo', 1200); yield* rest(1.4); say('……야호', 'echo2', 1200); yield* rest(1.5); face = 'happy'; yield* jump(16); yield* rest(.8); face = 'open' } }
   if (pick === 'gem') { yield* pNear('crystal', 16); for (let i = 0; i < 3; i++) { pbit(PA.bit('glint'), where('p:crystal') + R(-8, 8) * z, R(8, 24) * z, 'pop', 700); yield* rest(.4) } face = 'happy'; fx('♥'); yield* rest(1.4); face = 'open'; got = 1 }
   if (pick === 'box') { yield* pNear('chest', 15); tilt = 10; sfx('tok'); yield* rest(.5); tilt = 0; const i = thing['p:chest']?.firstChild; if (i && canGet()) { i.src = PA.frames('chest')[1]; spark(5); face = 'happy'; got = 1; yield* rest(1.6); face = 'open'; if (thing['p:chest']?.firstChild === i) i.src = PA.frames('chest')[0] } else { yield* rest(.8); if (!hush()) say('꽉 잠겨 있어요. 다음에 또 와 볼래요', '', 3400); yield* rest(1.6) } }
   if (got && canGet() && placeNow === k) api.cmd('souvenir'); act = ''
 }
-function bat() { const e = batE = el('div', 'bat'), i = pic(PA.frames('bat')[0], z); e.append(i); e.style.bottom = R(26, 36) * z + 'px'; let n = 0; const t = setInterval(() => { i.src = PA.frames('bat')[++n % 2] }, 170); setTimeout(() => { clearInterval(t); e.remove(); if (batE === e) batE = null }, 6200) }
+const palHop = c => { c.e.classList.remove('hop'); void c.e.offsetWidth; c.e.classList.add('hop'); setTimeout(() => c.e.classList.remove('hop'), 470) }
+function bat(k = 'bat') { const e = batE = el('div', 'bat' + (k === 'bat' ? '' : ' low')), i = pic(PA.frames(k)[0], z); e.append(i); e.style.bottom = (k === 'bfly' ? R(14, 24) : R(26, 36)) * z + 'px'; let n = 0; const t = setInterval(() => { i.src = PA.frames(k)[++n % 2] }, k === 'bat' ? 170 : 240); setTimeout(() => { clearInterval(t); e.remove(); if (batE === e) batE = null }, 6200) }
 /** 게는 옆으로만 걷고, 펫이 다가오면 달아난다 */
-function crabStep() { if (!crab) { const e = el('div', 'crab'), i = pic(PA.frames('crab')[0], z); e.append(i); crab = { e, i, x: clampX(innerWidth * R(.5, .8)), n: 0 }; crab.to = crab.x } const c = crab; if (Math.abs(x - c.x) < 14 * z && !held) c.to = clampX(c.x + (c.x >= x ? 1 : -1) * R(30, 60) * z); else if (Math.random() < .12) c.to = clampX(c.x + R(-40, 40) * z); const d = c.to - c.x; if (Math.abs(d) > 2) { c.x += Math.sign(d) * Math.min(Math.abs(d), 7 * z); c.i.src = PA.frames('crab')[++c.n % 2] } at(c.e, c.x - 8 * z, 0) }
+/** 그곳에 사는 동물 친구. 게는 다가가면 달아나고, 다른 친구들은 가끔 펫 곁으로 온다 */
+function crabStep() { const k = TR()?.pal?.k; if (!k) return; if (!crab) { const e = el('div', k === 'crab' ? 'crab crit' : 'crit'), i = pic(PA.frames(k)[0], z); e.append(i); crab = { e, i, k, hw: k === 'fox' ? 9 : 8, x: clampX(innerWidth * R(.5, .8)), n: 0, hold: 0 }; crab.to = crab.x } const c = crab; if (now() < c.hold) return; if (k === 'crab' ? Math.abs(x - c.x) < 14 * z && !held : 0) c.to = clampX(c.x + (c.x >= x ? 1 : -1) * R(30, 60) * z); else if (k !== 'crab' && Math.abs(x - c.x) > 44 * z && Math.random() < .1) c.to = clampX(x + (c.x > x ? 1 : -1) * 15 * z); else if (Math.random() < .12) c.to = clampX(c.x + R(-40, 40) * z); const d = c.to - c.x; if (Math.abs(d) > 2) { c.x += Math.sign(d) * Math.min(Math.abs(d), 7 * z); c.i.src = PA.frames(k)[++c.n % 2]; c.e.classList.toggle('flip', d < 0) } at(c.e, c.x - c.hw * z, 0) }
 // ── 바닷가에서 벌어지는 일(shore.js). 물건과 한마디가 놓이고, 누르면 고르는 카드가 나온다 ──
 let shoO = null, shelf = null, shelfK = ''; const SA = shoreArt(bake, P), shoPic = (k, f = 0) => pic(SA(k, f), z), shoX = () => clampX(innerWidth * (slim() ? .5 : .66))
 const shoOff = () => { const o = shoO; if (!o) return; shoO = null; clearInterval(o.t); o.e?.remove(); o.b?.remove(); if (rtE?.dataset.sho) unbell() }
@@ -257,10 +273,13 @@ setInterval(() => { // 숨은 이야기의 부탁은 부탁마다 한 번만 말
 }, 15000)
 setInterval(() => { // 그곳의 분위기: 나뭇잎, 물방울, 반짝임, 박쥐와 게
   const k = placeNow; if (!k || !S || S.hide || S.out || !S.opt.fx || quiet() || idle > 300 || now() < shiftT || still()) { if (crab || batE) crabOff(); return } tick1++
-  const t = thing['p:torch']?.firstChild; if (t) t.src = PA.frames('torch')[tick1 % 2]
+  for (const n of ['torch', 'bonfire', 'windmill']) { const t = thing['p:' + n]?.firstChild; if (t) t.src = PA.frames(n)[tick1 % 2] } crabStep()
   if (k === 'forest' && Math.random() < .3) pbit(PA.bit(one(['leaf', 'leaf2', 'leaf3'])), R(0, innerWidth), R(26, 42) * z, 'fall', 2400)
   if (k === 'cave') { if (Math.random() < .28) pbit(PA.bit('drip'), R(0, innerWidth), R(24, 40) * z, 'fall', 2400); if (thing['p:crystal'] && Math.random() < .3) pbit(PA.bit('glint'), where('p:crystal') + R(-9, 9) * z, R(8, 24) * z, 'pop', 700); if (!batE && Math.random() < .03) bat() }
-  if (k === 'beach') { if (!api.phone && Math.random() < .3) pbit(PA.bit('glint'), R(0, innerWidth), R(9, 14) * z, 'pop', 700); crabStep() }
+  if (k === 'beach') { if (!api.phone && Math.random() < .3) pbit(PA.bit('glint'), R(0, innerWidth), R(9, 14) * z, 'pop', 700) }
+  if (k === 'meadow') { if (Math.random() < .3) pbit(PA.bit('petal'), R(0, innerWidth), R(26, 42) * z, 'fall', 2400); if (!batE && Math.random() < .06) bat('bfly') }
+  if (k === 'hill' && Math.random() < .3) pbit(PA.bit('glint'), R(0, innerWidth), R(28, 46) * z, 'pop', 700)
+  if (k === 'isle' && !batE && Math.random() < .05) bat('bird')
 }, 650)
 setInterval(() => { if (S && !SIDE && now() > shiftT && away() !== placeNow) shift(away()) }, 2000) // 30분이 지나면 스스로 돌아온다
 setInterval(() => { // 나들이를 아직 모르면 하루에 한 번, 사흘까지만 먼저 말을 꺼낸다
@@ -455,7 +474,7 @@ function* life() {
   if (S.egg) return yield* eggy(); if (teaching()) return yield* teach(); if (S.visit?.st === 'on') return yield* trip(); if (jail) return yield* caged(); if (G?.ready && !G.out && !G.want && !G.peek && !S.focus && Math.random() < .5) return yield* together(); if (mo) return yield* gang(); if (mood() === 'scared' && !S.focus) return yield* scaredy(); if (mood() === 'sulk') return yield* sulky()
   if (todo) { const t = todo; todo = null; return yield* little(t) } if (Q[0]) { finding = typeOk() ? 2 : 1; try { return yield* found(Q[0]) } finally { finding = 0 } } if (idle > 300) return yield* sleepy(); if (typeCan()) return yield* typing(); if (S.focus) return yield* study(); if (B0 && now() < B0.want) return yield* fetch()
   if (now() < pin && !SIDE) { pinX = clampX(pinX); if (Math.abs(x - pinX) > 14 * z) return yield* go(pinX, 14); const q = Math.random(); if (q < .5) { sit = 1; if (Math.random() < .4) face = 'shut'; yield* rest(R(6, 16)); face = 'open'; sit = 0; return } if (q < .7) return yield* go(pinX + R(-1, 1) * 11 * z, 9); if (q < .85) { const k = one(['stretch', 'groom', 'yawn'].filter(k => !stale(k))) ?? 'groom'; newly(k); yield* PLAY[k](); act = ''; return } return yield* rest(R(3, 7)) }
-  if (shoO?.play) return yield* shoStand(dir); if (shoO?.e && Math.random() < .6) return yield* shoSee(); if (placeNow && !quiet() && Math.random() < .36) return yield* outing()
+  if (shoO?.play) return yield* shoStand(dir); if (shoO?.e && Math.random() < .6) return yield* shoSee(); if (placeNow && !quiet() && Math.random() < .46) return yield* outing()
   if (!hush() && !night0()) { const c = idea(); if (c) return yield* ponder(c) }
   const jobs = S.opt.duty && !placeNow ? Object.keys(S.jobs).filter(k => k !== 'thief') : [], r = Math.random(), B = E.bondLv(S), N = S.nature
   if (!night0() && !quiet()) { const f = mood(), r = Math.random(); if (f === 'joy' && r < .1) return yield* lean(); if ((f === 'bored' || f === 'miss') && r < .16) return yield* bored(); if (f === 'joy' && r < .16) { act = 'hop2'; face = 'happy'; for (let i = 0; i < 3; i++) { yield* jump(18); yield* rest(.35) } face = 'open'; act = ''; return } }

@@ -304,4 +304,4 @@ export const WALLS = {
   6: { t: '수정 동굴', d: '빛나는 수정과 지하 호수, 날아다니는 박쥐', make: cavern }
 }
 /** 펫이 나들이를 가면 바탕화면도 그곳이 된다 */
-export const TRIP = { beach: 4, forest: 5, cave: 6 }
+export const TRIP = { beach: 4, forest: 5, cave: 6, hill: 2, isle: 3 }
