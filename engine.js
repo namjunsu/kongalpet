@@ -349,7 +349,7 @@ export function focus(s, min, now, id) { s.today.fw = {}; if (min === 'join') { 
 /** 화면에서 논 것: 들어 올리기, 공 던지기 */
 export function did(s, k) { if (k === 'lift' || k === 'ball') s.today[k]++; return [] }
 const PLACES = k => Object.hasOwn(DECOR, k) || Object.hasOwn(JOBS, k) || k === 'mine' || /^s:[0-9a-z]{6,12}$/.test(k)
-export function spot(s, k, v) { if (k === null) s.spot = {}; else if (PLACES(k) && typeof v === 'number' && v >= 0 && v <= 1) s.spot[k] = Math.round(v * 1e4) / 1e4; return [] }
+export function spot(s, k, v) { if (k === null) s.spot = {}; else if (PLACES(k) && typeof v === 'number' && v >= 0 && v < 2 /* 1 이상은 옆 모니터(0.9.147) */) s.spot[k] = Math.round(v * 1e4) / 1e4; return [] }
 /** 개발자가 보낸 선물. 일하는 시간에는 미뤘다가 준다. 눈치 모드에서는 말없이 주고 기록에만 남긴다 */
 export function bless(s, L, now, idle = 0) { const e = bless1(s, L, now, idle, !s.opt.low && atWork(s.opt, now)); if (e[0]) note(s, now, blessSaid(e[0])); return e }
 export const setOpt = (s, k, v) => { if (Object.hasOwn(OPTS, k) && OPTS[k].includes(v)) s.opt[k] = v }
