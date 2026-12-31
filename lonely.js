@@ -17,7 +17,8 @@ export const NEWS = [
 export const BACK = ['왔어요? 금방 올 줄 알았어요', '밥 남겨 뒀어요. 같이 먹으려고요', '저 조금 말랐죠? 이제 많이 먹을게요. 집에 가는 거죠?', '...왔다. 올 줄 알았어요. 안 잊었을 줄 알았어요']
 export const WEAK = ['오늘은 안 나가요? 아니에요, 그냥 물어봤어요', '콜록. 괜찮아요. 옆에 있으니까요', '자다가 깼어요. 집사가 있는지 보려고요', '제가 더 착하게 굴면 되죠?', '문소리가 나면 아직 조금 놀라요']
 export const HEALED = '이제 하나도 안 아파요. 기다리길 잘했어요'
-export const ROOM_FOR = 3 // 집에서 같이 살 수 있는 수
+export const ROOM_FOR = 3 // 집에서 같이 살 수 있는 수(셋째 자리는 다이아로 연다)
+export const NEST = 20, roomFor = s => s.nest ? ROOM_FOR : 2
 export const housed = s => 1 + s.pets.filter(p => p.left === 0).length
 /** 두고 온 아이 소식 하나 */
 export function news(s, now, rnd, josa) { const l = s.pets.filter(p => ache(s, p, now) >= 0); if (!l.length) return null; const p = l[rnd() * l.length | 0]; return { k: 'news', name: p.name, t: NEWS[ache(s, p, now)].replace('{n이}', josa(p.name, '이', '가')).replace('{n}', p.name) } }
