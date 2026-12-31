@@ -38,12 +38,26 @@ export const HAT3 = {
 const A = Math.abs, w = '#FFF8E8', k = '#3a2f4a', y1 = '#F6C945', r = '#D9483F'
 /** x는 가운데에서, y는 목에서, e는 몸 가장자리까지 */
 export const TOP = {
-  poncho: (x, y, h) => y === h - 1 ? (x + 20) % 2 ? y1 : '#3f7a45' : y === 0 && A(x) < 2 ? y1 : (x + 20 + y) % 5 === 0 ? '#8CC06A' : '#4E8A5B',
-  tee: (x, y) => y % 2 ? w : '#3E7CB1', knit: (x, y, h) => y === h - 1 ? '#A85A45' : (x + y) % 2 ? '#E08A6A' : '#CF7459', overall: (x, y) => y === 0 ? A(x) === 2 || A(x) === 3 ? '#4B6FA8' : w : y === 1 && A(x) === 2 ? y1 : '#4B6FA8',
-  hoodie: (x, y, h) => y === 0 && A(x) === 1 ? w : y === h - 1 && A(x) < 3 ? '#4E8A5B' : '#69AD78', pajama: (x, y) => (x + 20 + y * 2) % 4 === 0 ? w : '#8FBFE8', raincoat: (x, y) => x === 0 ? '#C98A1E' : y === 0 && A(x) > 2 ? '#FFE28A' : y1,
-  sailor: (x, y) => y === 0 ? A(x) < 2 ? r : '#35578F' : x === 0 && y === 1 ? r : w, varsity: (x, y, h, e) => x === 0 ? w : y === h - 1 ? w : A(x) >= e - 1 ? '#FFE9A0' : '#B8433F', puffer: (x, y) => y % 2 ? '#C9581F' : x === 0 ? w : '#EE8434',
-  floral: (x, y, h) => y === h - 1 && (x + 20) % 2 ? w : (x + 21 + y * 3) % 5 === 0 ? '#FFE28A' : '#F08AA5', tux: (x, y) => x === 0 ? r : A(x) === 1 && y === 0 ? w : k, santasuit: (x, y, h) => y === h - 1 ? w : x === 0 ? y ? y1 : w : y === 1 ? k : r,
-  hanbok: (x, y, h) => y === 0 ? x === 0 || A(x) === 1 ? w : '#F6C945' : x === 1 && y === 1 ? '#A8322C' : y === h - 1 || y > 1 ? '#D9486A' : '#F6C945',
+  poncho: (x, y, h) => y === h - 1 ? (x + 20) % 2 ? y1 : '#3f7a45' : y === 0 ? A(x) < 2 ? y1 : '#4E8A5B' : (x + 20) % 4 < 2 ? '#8CC06A' : '#4E8A5B',
+  tee: (x, y) => y % 2 ? w : '#3E7CB1',
+  knit: (x, y, h) => y === h - 1 ? (x + 20) % 2 ? '#B8604A' : '#CF7459' : y === 0 ? '#F0A483' : (x + 21) % 3 === 0 ? '#F0A483' : '#D97A5C',
+  overall: (x, y, h) => y === h ? '#3F5E91' : y === 0 ? A(x) === 2 ? '#4B6FA8' : w : y === 1 && h > 2 ? A(x) > 3 ? w : A(x) === 3 ? y1 : x === 0 ? '#7C9BD0' : '#4B6FA8' : '#4B6FA8',
+  hoodie: (x, y, h) => y === 0 && A(x) === 1 ? w : y === h - 1 && A(x) < 3 ? '#4E8A5B' : '#69AD78',
+  pajama: (x, y, h) => y === 0 && A(x) === 1 ? '#5E9BD1' : x === 0 && y < h ? w : (x + 20 + y * 2) % 4 === 1 ? w : '#8FBFE8',
+  raincoat: (x, y, h) => y === h ? r : x === 0 ? '#C98A1E' : y === 0 && A(x) < 3 ? '#FFE28A' : y1,
+  sailor: (x, y, h) => y === 0 ? A(x) < 2 ? r : A(x) % 2 ? '#35578F' : w : y === h - 1 ? (x + 20) % 2 ? '#35578F' : '#2B4878' : x === 0 ? r : w,
+  varsity: (x, y, h, e) => y === h - 1 ? (x + 20) % 2 ? w : '#8E2F2C' : x === 0 ? w : A(x) >= e ? '#FFE9A0' : y === 1 && x === 2 ? y1 : '#B8433F',
+  puffer: (x, y, h) => y === 0 ? w : x === 0 ? '#8A4A1E' : y === h - 1 ? '#D96A22' : A(x) % 3 === 0 ? '#D96A22' : '#F59A4E',
+  floral: (x, y, h) => y === 0 && A(x) < 2 ? w : y === h - 1 ? (x + 20) % 2 ? w : '#F7B3C5' : (x + 21 + y * 3) % 4 === 0 ? '#FFE28A' : '#F08AA5',
+  tux: (x, y, h) => y === h ? k : y === 0 ? x === 0 ? r : A(x) === 1 ? w : A(x) === 2 ? '#6A5C82' : k : x === 0 && y === 1 ? w : y === 1 && x === -3 ? w : k,
+  santasuit: (x, y, h) => y === h ? k : y === h - 1 ? w : y === 0 ? A(x) < 2 ? w : r : y === 1 && h > 2 ? x === 0 ? y1 : k : r,
+  hanbok: (x, y, h) => y === 0 ? A(x) < 2 ? x === 1 ? '#A8322C' : w : '#F6C945' : y === 1 && x === 1 ? '#A8322C' : y === h - 1 && (x + 20) % 3 === 0 ? '#F6C945' : '#D9486A',
+}
+/** 옷의 꼴. wide(y, h): 그 줄이 몸보다 몇 점 넓은가. long: 다리까지 덮는다(그때 y는 h). hood: 머리에 쓰는 모자의 색 */
+export const TOPX = {
+  hoodie: { hood: '#69AD78' }, raincoat: { hood: '#F6C945', wide: (y, h) => y === h - 1, long: 1 }, puffer: { wide: (y, h) => y < h - 1 }, poncho: { wide: y => y ? 2 : 1 }, sailor: { wide: y => y === 0 },
+  floral: { wide: (y, h) => y === h - 1 ? 2 : y === h - 2 && y > 0 ? 1 : 0 }, hanbok: { wide: (y, h) => y === 0 ? 0 : y === h - 1 ? 2 : 1 }, santasuit: { wide: (y, h) => y === h - 1, long: 1 },
+  overall: { long: 1 }, pajama: { long: 1 }, tux: { long: 1 },
 }
 export const EYES = { hearteye: ['r.r', 'rrr', '.r.'], stareye: ['.y.', 'yYy', 'y.y'] }
 /** 목: 띠 색 둘을 번갈아 두르고, 가운데에 그림을 단다 */
