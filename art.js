@@ -3,6 +3,13 @@ export const P = { o: '#3a2230', r: '#D9483F', R: '#A8322C', y: '#F6C945', Y: '#
 const cv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c }
 const put = (g, rows, pal, x0 = 0, y0 = 0) => rows.forEach((r, y) => [...r].forEach((q, x) => { if (pal[q]) { g.fillStyle = pal[q]; g.fillRect(x + x0, y + y0, 1, 1) } }))
 export const bake = (rows, pal = P) => { const c = cv(Math.max(...rows.map(r => r.length)), rows.length); put(c.getContext('2d'), rows, pal); return c.toDataURL() }
+const mixc = (a, b, t) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('')
+/** 옷과 모자의 빛: 왼쪽 위에서 비친다(몸의 명암과 같은 쪽). 어두운 쪽은 차갑게, 밝은 쪽은 따뜻하게 */
+const DK = c => /^#[0-9a-f]{6}$/i.test(c) ? mixc(c, '#33264f', .26) : c, LT = c => /^#[0-9a-f]{6}$/i.test(c) ? mixc(c, '#FFF7E0', .36) : c
+/** 테두리가 있는 작은 그림에 명암을 얹어 찍는다: 오른쪽·아래 테두리에 닿은 점은 어둡게, 왼쪽 위 안쪽 모서리 한 점은 밝게. 한 점짜리 무늬는 건드리지 않는다 */
+const putL = (g, rows, pal, x0 = 0, y0 = 0) => { const at = (x, y) => rows[y]?.[x] ?? '.'; rows.forEach((r, y) => [...r].forEach((q, x) => { let c = pal[q]; if (!c) return; if (q !== 'o') { const R = at(x + 1, y), D = at(x, y + 1), L = at(x - 1, y), U = at(x, y - 1); if (L === q && R === 'o' || U === q && D === 'o' && at(x, y + 2) !== q) c = DK(c); else if (L === 'o' && U === 'o' && R === q && D === q) c = LT(c) } g.fillStyle = c; g.fillRect(x + x0, y + y0, 1, 1) })) }
+/** 명암을 얹어 굽는다(소품) */
+export const bakeL = (rows, pal = P) => { const c = cv(Math.max(...rows.map(r => r.length)), rows.length); putL(c.getContext('2d'), rows, pal); return c.toDataURL() }
 
 const FISH = ['............', '............', '....oooo...o', '..ooaaaaooAo', '.oaaaaaaaaAo', '.oawaaAaaAAo', '.oaoaAaaaaAo', '..ooccccooAo', '....oooo...o', '............']
 const SUSHI = ['............', '............', '..oooooooo..', '.oaaAaaAaao.', 'oaaAaaAaaaao', 'oaAaaAaaaAao', 'owwwwwwwwwwo', '.owwwwwwwwo.', '..oooooooo..', '............']
@@ -40,18 +47,18 @@ export const finds = Object.fromEntries(Object.entries({ ...F, ...SOUVART, ...LO
 const LAMP0 = ['.....oo.....', '....oTTo....', '..oooooooo..', '.oTTTTTTTTo.', '..orrrrrro..', '..orYYYYro..', '..orYYYYro..', '..orYYYYro..', '..orrrrrro..', '...oooooo...', '.....TT.....', '.....TT.....', '.....TT.....', '.....TT.....', '....oTTo....', '...oTTTTo...']
 const HOUSE = ['..........oooooooo..........', '.......oookkkkkkkkooo.......', '....oookkskkskkskkskkooo....', '.oookkskkskkskkskkskkskkooo.', 'okkskkskkskkskkskkskkskkskko', '.oooooooooooooooooooooooooo.', '...oTwwwwwwoooooowwwwwwTo...', '...oTwwoowwoTTTTowwoowwTo...', '...oTwoYYowoTTTTowoYYowTo...', '...oTwoYYowoTTTyowoYYowTo...', '...oTwwoowwoTTTTowwoowwTo...', '...oTwwwwwwoTTTTowwwwwwTo...', '..osssssssssSSSSsssssssssso.', '..oooooooooooooooooooooooo..']
 export const props = {
-  office: bake(SITE.office), dream: bake(SITE.dream), ...Object.fromEntries(Object.entries(PROP3).map(([k, r]) => [k, bake(r)])),
-  mine: bake(MINE), bag: bake(BAG), dish: bake(['..oooooooooo..', '.oBwBBBBBBBBo.', 'oobbbbbbbbbboo', 'orrrrrrrrrrRRo', '.orrrwwrrrRRo.', '..oooooooooo..']),
-  pond: bake(['....oooooooooooooooo....', '..ooBBBBBBBBBBBBBBBBoo..', '.oBBBwwBBBBBBBBBBwBBBBo.', 'obbBBBBBBBBwwBBBBBBBBbbo', 'obbbbbBBBBBBBBBBBBbbbbbo', '.obbbbbbbbbbbbbbbbbbbbo.', '..oobbbbbbbbbbbbbbbboo..', '....oooooooooooooooo....']),
-  pot: bake(['....oooooooo....', '...oSSSSSSSSo...', '..oooooooooooo..', '.ooskkkkkkkkSoo.', 'o.osssssssssSo.o', '.ooskkkkkkkkSoo.', '..osssssssssSo..', '..okssssssssko..', '...oooooooooo...', '...o.r.yr.r.o...', '..oTryyrryyrTo..', '..TTtTTtTTtTTt..']),
-  plot: [['................'], ['.......gg.......'], ['......g..g......', '.......gg.......'], ['.....gg.gg......', '....g.gGg.g.....', '......gGg.......'], ['.....gg.gg.g....', '...gg.rGggr.....', '....grgGgg.g....', '......gGg.......']].map(t => bake([...Array(5 - t.length).fill('................'), ...t, '.oooooooooooooo.', 'oTtTTTtTTTTtTTto', 'oTTTtTTTTtTTTTTo', '.oooooooooooooo.'])),
-  gift: bake(['...oo..oo...', '..oyyooyyo..', '...oyyyyo...', 'oooooyyooooo', 'orrrryyrrrro', 'orrrryyrrrro', '.orrryyrrro.', '.oyyyyyyyyo.', '.orrryyrrro.', '.oooooooooo.']),
-  cushion: bake(['...oooooooooooooo...', '.oopppppppppppppppoo'.slice(0, 20), 'opppwppppppppppwpppo', 'opppppppwwpppppppppo', '.ooRRRRRRRRRRRRRRoo.', '...oooooooooooooo...']),
-  lamp: bake(LAMP0),
-  flower: bake(['....rr..yy..', '...rYYryYYy.', '...rYYryrry.', '....rr..yy..', '....g...g...', '..g..g.g....', '...g.gg..g..', '....gGg.g...', '..oooooooo..', '.onnnnnnnno.', '..oNnnnnno..', '..onnnnnno..', '...oooooo...']),
-  post: bake(['..oooooooo..','.orrrrrrrro.','orrrrrrrrrro','orkkkkkkkkro','orrrrrrrrrro','.oRrrrrrrRo.','.oRwwwwwwRo.','.oRSwwwwSRo.','.oRwSwwSwRo.','.oRwwSSwwRo.','.oRwwwwwwRo.','.oRrrrrrrRo.','oRRRRRRRRRRo','oooooooooooo']),
-  snow: bake(['....kkkkk...', '....kkkkk...', '..kkkkkkkkk.', '...owwwwwo..', '...owowowo..', '...owwnnwo..', '...rrrrrrr..', '..owwwwrrwo.', '.owwwwkwrwwo', '.owwwwwwwwSo', '.owwwwkwwwSo', '..owwwwwwSo.', '...ooooooo..']),
-  house: bake(HOUSE),
+  office: bakeL(SITE.office), dream: bakeL(SITE.dream), ...Object.fromEntries(Object.entries(PROP3).map(([k, r]) => [k, bakeL(r)])),
+  mine: bakeL(MINE), bag: bakeL(BAG), dish: bakeL(['..oooooooooo..', '.oBwBBBBBBBBo.', 'oobbbbbbbbbboo', 'orrrrrrrrrrRRo', '.orrrwwrrrRRo.', '..oooooooooo..']),
+  pond: bakeL(['....oooooooooooooooo....', '..ooBBBBBBBBBBBBBBBBoo..', '.oBBBwwBBBBBBBBBBwBBBBo.', 'obbBBBBBBBBwwBBBBBBBBbbo', 'obbbbbBBBBBBBBBBBBbbbbbo', '.obbbbbbbbbbbbbbbbbbbbo.', '..oobbbbbbbbbbbbbbbboo..', '....oooooooooooooooo....']),
+  pot: bakeL(['....oooooooo....', '...oSSSSSSSSo...', '..oooooooooooo..', '.ooskkkkkkkkSoo.', 'o.osssssssssSo.o', '.ooskkkkkkkkSoo.', '..osssssssssSo..', '..okssssssssko..', '...oooooooooo...', '...o.r.yr.r.o...', '..oTryyrryyrTo..', '..TTtTTtTTtTTt..']),
+  plot: [['................'], ['.......gg.......'], ['......g..g......', '.......gg.......'], ['.....gg.gg......', '....g.gGg.g.....', '......gGg.......'], ['.....gg.gg.g....', '...gg.rGggr.....', '....grgGgg.g....', '......gGg.......']].map(t => bakeL([...Array(5 - t.length).fill('................'), ...t, '.oooooooooooooo.', 'oTtTTTtTTTTtTTto', 'oTTTtTTTTtTTTTTo', '.oooooooooooooo.'])),
+  gift: bakeL(['...oo..oo...', '..oyyooyyo..', '...oyyyyo...', 'oooooyyooooo', 'orrrryyrrrro', 'orrrryyrrrro', '.orrryyrrro.', '.oyyyyyyyyo.', '.orrryyrrro.', '.oooooooooo.']),
+  cushion: bakeL(['...oooooooooooooo...', '.oopppppppppppppppoo'.slice(0, 20), 'opppwppppppppppwpppo', 'opppppppwwpppppppppo', '.ooRRRRRRRRRRRRRRoo.', '...oooooooooooooo...']),
+  lamp: bakeL(LAMP0),
+  flower: bakeL(['....rr..yy..', '...rYYryYYy.', '...rYYryrry.', '....rr..yy..', '....g...g...', '..g..g.g....', '...g.gg..g..', '....gGg.g...', '..oooooooo..', '.onnnnnnnno.', '..oNnnnnno..', '..onnnnnno..', '...oooooo...']),
+  post: bakeL(['..oooooooo..','.orrrrrrrro.','orrrrrrrrrro','orkkkkkkkkro','orrrrrrrrrro','.oRrrrrrrRo.','.oRwwwwwwRo.','.oRSwwwwSRo.','.oRwSwwSwRo.','.oRwwSSwwRo.','.oRwwwwwwRo.','.oRrrrrrrRo.','oRRRRRRRRRRo','oooooooooooo']),
+  snow: bakeL(['....kkkkk...', '....kkkkk...', '..kkkkkkkkk.', '...owwwwwo..', '...owowowo..', '...owwnnwo..', '...rrrrrrr..', '..owwwwrrwo.', '.owwwwkwrwwo', '.owwwwwwwwSo', '.owwwwkwwwSo', '..owwwwwwSo.', '...ooooooo..']),
+  house: bakeL(HOUSE),
 }
 for (const k in props) finds['d:' + k] = props[k] // 가구 선물도 같은 자리에서 찾는다
 // 모자: [그림, 머리 줄에서 얼마나 올릴지]
@@ -66,11 +73,11 @@ const HAT = {
   melon: [['...ooooo...', '..ogGgGgo..', '.oggGgGggo.', '.ogGggGggo.', 'ooooooooooo'], 3],
   diner: [['..ooooooo..', '.owrrwrrwo.', '.orrwrrwro.', 'oorwrrwrroo', 'oo.ooooo...'], 3], ...HAT2,
 }
-for (const k in PROPS) props[k] = bake(PROPS[k][0], { ...P, ...PROPS[k][1] })
+for (const k in PROPS) props[k] = bakeL(PROPS[k][0], { ...P, ...PROPS[k][1] })
 /** 저녁에 켜지는 등불의 꺼진 모습(낮). 불빛 자리(Y)만 꺼진 종이 색으로 바꾼다. 가게와 도감의 그림은 켜진 모습 그대로 둔다 */
-export const unlit = { lamp: bake(LAMP0, { ...P, Y: P.l }), lantern: bake(PROPS.lantern[0], { ...P, ...PROPS.lantern[1], Y: P.l }), mlamp: bake(PROPS.mlamp[0], { ...P, ...PROPS.mlamp[1], Y: P.l }), house: bake(HOUSE, { ...P, Y: P.B }), tent: bake(PROPS.tent[0], { ...P, ...PROPS.tent[1] }) }
+export const unlit = { lamp: bakeL(LAMP0, { ...P, Y: P.l }), lantern: bakeL(PROPS.lantern[0], { ...P, ...PROPS.lantern[1], Y: P.l }), mlamp: bakeL(PROPS.mlamp[0], { ...P, ...PROPS.mlamp[1], Y: P.l }), house: bakeL(HOUSE, { ...P, Y: P.B }), tent: bakeL(PROPS.tent[0], { ...P, ...PROPS.tent[1] }) }
 /** 밤에 불이 켜진 모습이 따로 있는 것: 집은 창과 벽에 불빛이 돌고, 텐트는 안이 밝다 */
-export const night = { house: bake(HOUSE, { ...P, Y: '#FFE45C', w: '#D9C7A6', T: '#8A6A4A' }), tent: bake(PROPS.tent[0], { ...P, ...PROPS.tent[1], k: '#F6C255' }) }
+export const night = { house: bakeL(HOUSE, { ...P, Y: '#FFE45C', w: '#D9C7A6', T: '#8A6A4A' }), tent: bakeL(PROPS.tent[0], { ...P, ...PROPS.tent[1], k: '#F6C255' }) }
 export const trees = Object.fromEntries(Object.entries(TREES).map(([k, [r, p]]) => [k, bake(r, { ...P, ...p })])); props.tree = trees.summer
 export const bits = Object.fromEntries(Object.entries(BITS).map(([k, r]) => [k, bake(r, k === 'z' ? { ...P, w: '#8CC4E8' } : P)]))
 const mid = r => { const a = r.search(/[^.]/), b = r.length - [...r].reverse().join('').search(/[^.]/); return (a + b) / 2 }
@@ -173,10 +180,6 @@ export function pet(id, { look = null, mask = 0, sack = 0, gold = 0, face = 'ope
   if (body > 0 && stage !== 2) { /* 볼부터 발까지 한 점, 턱 아래 배는 한 점 더 */ const n = OY + A.neck + 1; plump(c, OY + Math.round((A.head + A.neck) / 2) - 1, 1, 0); plump(c, n - 1, 1, 1) } else if (body < 0 && stage !== 2) { plump(c, OY + A.neck, -1, 1); plump(c, OY + A.neck + 2, -1, 1) }
   return posed(c, OY + A.neck, pose, OY + A.head)
 }
-/** 옷과 모자의 빛: 왼쪽 위에서 비친다(몸의 명암과 같은 쪽). 어두운 쪽은 차갑게, 밝은 쪽은 따뜻하게 */
-const DK = c => /^#[0-9a-f]{6}$/i.test(c) ? mix(c, '#33264f', .26) : c, LT = c => /^#[0-9a-f]{6}$/i.test(c) ? mix(c, '#FFF7E0', .36) : c
-/** 테두리가 있는 작은 그림에 명암을 얹어 찍는다: 오른쪽·아래 테두리에 닿은 점은 어둡게, 왼쪽 위 안쪽 모서리 한 점은 밝게. 한 점짜리 무늬는 건드리지 않는다 */
-const putL = (g, rows, pal, x0 = 0, y0 = 0) => { const at = (x, y) => rows[y]?.[x] ?? '.'; rows.forEach((r, y) => [...r].forEach((q, x) => { let c = pal[q]; if (!c) return; if (q !== 'o') { const R = at(x + 1, y), D = at(x, y + 1), L = at(x - 1, y), U = at(x, y - 1); if (L === q && R === 'o' || U === q && D === 'o' && at(x, y + 2) !== q) c = DK(c); else if (L === 'o' && U === 'o' && R === q && D === q) c = LT(c) } g.fillStyle = c; g.fillRect(x + x0, y + y0, 1, 1) })) }
 /** 옷은 목 아래 몸에 칠한다. 발은 그대로 둔다. X.wide(y, h)가 n이면 그 줄은 옷이 몸보다 n점 넓다(퍼지는 치마, 두꺼운 패딩, 어깨를 덮는 깃). X.long이면 다리까지 덮는다(바지, 장화. 그때 y는 h). 오른쪽 끝과 맨 아랫줄은 그늘이다 */
 function dress(g, A, f, dy = c => c, min = 1, rear = 0, X = {}) {
   const R = A.rows, last = R.findLastIndex(r => /[^.]/.test(r)) - 2, m = Math.floor(mid(R[A.neck + 1])), h = Math.max(min, last - A.neck + 1), y0 = last - h + 1, ext = r => [r.search(/[^.]/), r.length - 1 - [...r].reverse().join('').search(/[^.]/)], dot = (x, y, c) => { g.fillStyle = c; g.fillRect(OX + x, OY + y0 + y, 1, 1) }
