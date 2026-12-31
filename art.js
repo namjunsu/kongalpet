@@ -44,7 +44,7 @@ const F = {
 }
 export const finds = Object.fromEntries(Object.entries({ ...F, ...SOUVART, ...LOOTART, ...DISHART, ...GOODS, ...SEAS, ...ORE, ...PALF }).map(([k, [r, p]]) => [k, bake(r, { ...P, ...p })]))
 
-const LAMP0 = ['.....oo.....', '....oTTo....', '..oooooooo..', '.oTTTTTTTTo.', '..orrrrrro..', '..orYYYYro..', '..orYYYYro..', '..orYYYYro..', '..orrrrrro..', '...oooooo...', '.....TT.....', '.....TT.....', '.....TT.....', '.....TT.....', '....oTTo....', '...oTTTTo...']
+const LAMP0 = ['.....oo.....', '....oyyo....', '...oooooo...', '..orrrrrro..', '..ohYYYYho..', '.orhYYYYhro.', '.orhYYYYhro.', 'oRrhhYYhhrRo', 'oooooooooooo', '....otTo.o..', '....otTo.y..', '....otTo....', '....otTo....', '....otTo....', '..oottTToo..', '.oTTTTTTTTo.'], LAMPP = { ...P, h: '#F6C945' }
 const HOUSE = ['..........oooooooo..........', '.......oookkkkkkkkooo.......', '....oookkskkskkskkskkooo....', '.oookkskkskkskkskkskkskkooo.', 'okkskkskkskkskkskkskkskkskko', '.oooooooooooooooooooooooooo.', '...oTwwwwwwoooooowwwwwwTo...', '...oTwwoowwoTTTTowwoowwTo...', '...oTwoYYowoTTTTowoYYowTo...', '...oTwoYYowoTTTyowoYYowTo...', '...oTwwoowwoTTTTowwoowwTo...', '...oTwwwwwwoTTTTowwwwwwTo...', '..osssssssssSSSSsssssssssso.', '..oooooooooooooooooooooooo..']
 export const props = {
   office: bakeL(SITE.office), dream: bakeL(SITE.dream), ...Object.fromEntries(Object.entries(PROP3).map(([k, r]) => [k, bakeL(r)])),
@@ -53,8 +53,8 @@ export const props = {
   pot: bakeL(['....oooooooo....', '...oSSSSSSSSo...', '..oooooooooooo..', '.ooskkkkkkkkSoo.', 'o.osssssssssSo.o', '.ooskkkkkkkkSoo.', '..osssssssssSo..', '..okssssssssko..', '...oooooooooo...', '...o.r.yr.r.o...', '..oTryyrryyrTo..', '..TTtTTtTTtTTt..']),
   plot: [['................'], ['.......gg.......'], ['......g..g......', '.......gg.......'], ['.....gg.gg......', '....g.gGg.g.....', '......gGg.......'], ['.....gg.gg.g....', '...gg.rGggr.....', '....grgGgg.g....', '......gGg.......']].map(t => bakeL([...Array(5 - t.length).fill('................'), ...t, '.oooooooooooooo.', 'oTtTTTtTTTTtTTto', 'oTTTtTTTTtTTTTTo', '.oooooooooooooo.'])),
   gift: bakeL(['...oo..oo...', '..oyyooyyo..', '...oyyyyo...', 'oooooyyooooo', 'orrrryyrrrro', 'orrrryyrrrro', '.orrryyrrro.', '.oyyyyyyyyo.', '.orrryyrrro.', '.oooooooooo.']),
-  cushion: bakeL(['...oooooooooooooo...', '.oopppppppppppppppoo'.slice(0, 20), 'opppwppppppppppwpppo', 'opppppppwwpppppppppo', '.ooRRRRRRRRRRRRRRoo.', '...oooooooooooooo...']),
-  lamp: bakeL(LAMP0),
+  cushion: bakeL(['...oooooooooooooo...', '.ooPPPpppppppppppoo.', 'oPPpwpppppppppwppppo', 'opppppppRRpppppppppo', 'owpwpwpwpwpwpwpwpwpo', 'oRRRRRRRRRRRRRRRRRRo', '.ooddddddddddddddoo.', '...oooooooooooooo...'], { ...P, P: '#FBC6D2', R: '#D56F8C', d: '#B9506F' }),
+  lamp: bakeL(LAMP0, LAMPP),
   flower: bakeL(['....rr..yy..', '...rYYryYYy.', '...rYYryrry.', '....rr..yy..', '....g...g...', '..g..g.g....', '...g.gg..g..', '....gGg.g...', '..oooooooo..', '.onnnnnnnno.', '..oNnnnnno..', '..onnnnnno..', '...oooooo...']),
   post: bakeL(['..oooooooo..','.orrrrrrrro.','orrrrrrrrrro','orkkkkkkkkro','orrrrrrrrrro','.oRrrrrrrRo.','.oRwwwwwwRo.','.oRSwwwwSRo.','.oRwSwwSwRo.','.oRwwSSwwRo.','.oRwwwwwwRo.','.oRrrrrrrRo.','oRRRRRRRRRRo','oooooooooooo']),
   snow: bakeL(['....kkkkk...', '....kkkkk...', '..kkkkkkkkk.', '...owwwwwo..', '...owowowo..', '...owwnnwo..', '...rrrrrrr..', '..owwwwrrwo.', '.owwwwkwrwwo', '.owwwwwwwwSo', '.owwwwkwwwSo', '..owwwwwwSo.', '...ooooooo..']),
@@ -75,7 +75,7 @@ const HAT = {
 }
 for (const k in PROPS) props[k] = bakeL(PROPS[k][0], { ...P, ...PROPS[k][1] })
 /** 저녁에 켜지는 등불의 꺼진 모습(낮). 불빛 자리(Y)만 꺼진 종이 색으로 바꾼다. 가게와 도감의 그림은 켜진 모습 그대로 둔다 */
-export const unlit = { lamp: bakeL(LAMP0, { ...P, Y: P.l }), lantern: bakeL(PROPS.lantern[0], { ...P, ...PROPS.lantern[1], Y: P.l }), mlamp: bakeL(PROPS.mlamp[0], { ...P, ...PROPS.mlamp[1], Y: P.l }), house: bakeL(HOUSE, { ...P, Y: P.B }), tent: bakeL(PROPS.tent[0], { ...P, ...PROPS.tent[1] }) }
+export const unlit = { lamp: bakeL(LAMP0, { ...P, Y: P.l, h: '#B98A5A' }), lantern: bakeL(PROPS.lantern[0], { ...P, ...PROPS.lantern[1], Y: P.l }), mlamp: bakeL(PROPS.mlamp[0], { ...P, ...PROPS.mlamp[1], Y: P.l }), house: bakeL(HOUSE, { ...P, Y: P.B }), tent: bakeL(PROPS.tent[0], { ...P, ...PROPS.tent[1] }) }
 /** 밤에 불이 켜진 모습이 따로 있는 것: 집은 창과 벽에 불빛이 돌고, 텐트는 안이 밝다 */
 export const night = { house: bakeL(HOUSE, { ...P, Y: '#FFE45C', w: '#D9C7A6', T: '#8A6A4A' }), tent: bakeL(PROPS.tent[0], { ...P, ...PROPS.tent[1], k: '#F6C255' }) }
 export const trees = Object.fromEntries(Object.entries(TREES).map(([k, [r, p]]) => [k, bake(r, { ...P, ...p })])); props.tree = trees.summer
