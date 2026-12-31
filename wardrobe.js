@@ -10,15 +10,23 @@ export const CLOTHES = {
   ...I('back', [['pack', '책가방', 180], ['leafwing', '잎사귀 날개', 300], ['batwing', '박쥐 날개', 500], ['butterfly', '나비 날개', 800]]),
   ...I('hand', [['posy', '꽃 한 송이', 30], ['lolly', '막대사탕', 50], ['mug', '따뜻한 커피', 70], ['novel', '읽던 책', 90], ['balloon', '풍선', 120], ['brolly', '우산', 160], ['cheer', '응원봉', 200], ['teddy', '곰인형', 280], ['wand', '별 요술봉', 400]]),
   ...I('skin', [['rosy', '발그레 볼', 20], ['freckle', '주근깨', 30], ['plaster', '반창고', 40], ['hearty', '하트 볼', 70], ['starry', '별 스티커', 90], ['tear', '눈물 한 방울', 60], ['stache', '콧수염', 150]]),
+  ...I('aura', [['twinkle', '반짝이', 600], ['notes', '콧노래', 800], ['hearts', '하트 퐁퐁', 1200], ['bubbles', '비눗방울', 1500], ['petals', '꽃잎 바람', 2000], ['snowy', '나만의 눈', 2400], ['stardust', '별가루', 3200]]),
   ...Q('hat', 'tanuki', '둔갑 나뭇잎', 600), ...Q('acc', 'acornneck', '도토리 목걸이', 800), ...Q('hand', 'glim', '손등불', 900), ...Q('back', 'bindle', '떠돌이 보따리', 1300), ...Q('top', 'poncho', '떠돌이 망토', 1600),
   comet: { s: 'hat', name: '별똥별 모자', ped: 12, y: 1 }, aurora: { s: 'hat', name: '오로라 왕관', ped: 15, y: 1 },
 }
-export const SLOTS = { hat: '모자', top: '옷', suit: '재주 옷', eye: '안경', acc: '목', back: '등', hand: '손', skin: '얼굴' }
+export const SLOTS = { hat: '모자', top: '옷', suit: '재주 옷', eye: '안경', acc: '목', back: '등', hand: '손', skin: '얼굴', aura: '효과' }
+/** 효과(0.9.146): 펫 둘레에 떠다니는 작은 것. st: 멈춘 그림에 찍는 자리 [x, y, 조각] · bit: 살아 움직일 때 날리는 조각 · c: 움직임 · ms: 머무는 시간 · ev: 몇 ms마다 · up: 머리 위에서 내린다 */
+export const AURA = {
+  twinkle: { st: [[0, 5, 'glint'], [19, 3, 'glint'], [19, 14, 'glint']], bit: ['glint'], c: 'pop', ms: 700, ev: 520 }, notes: { st: [[0, 4, 'nt'], [19, 2, 'nt']], bit: ['nt'], c: 'up', ms: 1100, ev: 900 },
+  hearts: { st: [[0, 5, 'hrt'], [19, 3, 'hrt'], [19, 13, 'hrt']], bit: ['hrt'], c: 'up', ms: 1100, ev: 700 }, bubbles: { st: [[0, 2, 'bubble'], [17, 0, 'bubble']], bit: ['bubble'], c: 'float', ms: 3400, ev: 1100 },
+  petals: { st: [[0, 4, 'spring'], [19, 1, 'spring'], [19, 12, 'spring'], [1, 13, 'spring']], bit: ['spring'], c: 'fall', ms: 2400, ev: 600, up: 1 }, snowy: { st: [[0, 3, 'flake'], [19, 5, 'winter'], [19, 14, 'flake'], [0, 12, 'winter']], bit: ['flake', 'winter'], c: 'fall', ms: 2400, ev: 450, up: 1 },
+  stardust: { st: [[0, 4, 'glint'], [18, 0, 'glint'], [19, 9, 'glint'], [0, 13, 'glint'], [19, 17, 'glint']], bit: ['glint', 'glint', 'star'], c: 'pop', ms: 800, ev: 300 },
+}
 export const MOVED = { glasses: 'eye', shades: 'eye', cape: 'back', wings: 'back' } // 예전에는 모두 장신구였다
 export const DYES = [['원래 색', ''], ['빨강', '#D9483F'], ['주황', '#EE8434'], ['노랑', '#F6C945'], ['초록', '#5FA05A'], ['하늘', '#7CC3E6'], ['파랑', '#3E6FB1'], ['보라', '#8E6BC4'], ['분홍', '#F08AA5'], ['검정', '#4A4658'], ['하양', '#F3EFFA']]
 export const DYED = ['hat', 'top', 'eye', 'acc', 'back', 'hand'], PALE = ['wings', 'pearl', 'halo', 'patch', 'phones', 'gat', 'grad'] // 빛깔이 없는 것은 흰색과 검은색도 물들인다
-export const LOOK0 = { evo: 'none', coat: 0, mark: 0, collar: 1, hat: 'job', acc: 'none', suit: 'job', top: 'none', eye: 'none', back: 'none', hand: 'none', skin: 'none', dhat: 0, dtop: 0, deye: 0, dacc: 0, dback: 0, dhand: 0 }
-export const WORN = ['hat', 'suit', 'top', 'eye', 'acc', 'back', 'hand', 'skin', ...DYED.map(k => 'd' + k)]
+export const LOOK0 = { evo: 'none', coat: 0, mark: 0, collar: 1, hat: 'job', acc: 'none', suit: 'job', top: 'none', eye: 'none', back: 'none', hand: 'none', skin: 'none', aura: 'none', dhat: 0, dtop: 0, deye: 0, dacc: 0, dback: 0, dhand: 0 }
+export const WORN = ['hat', 'suit', 'top', 'eye', 'acc', 'back', 'hand', 'skin', 'aura', ...DYED.map(k => 'd' + k)]
 /** 예전 저장의 안경·망토를 새 자리로 옮긴다 */
 export const fixLook = l => { const o = { ...LOOK0, ...l }, s = MOVED[o.acc]; if (s) { if (o[s] === 'none') o[s] = o.acc; o.acc = 'none' } return o }
 const ch = s => [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16)), out = a => '#' + a.map(v => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0')).join('')
@@ -96,5 +104,5 @@ export const DUOS = {
 export const DUOPAY = 15
 export const duosOn = l => { const on = new Set(Object.keys(SLOTS).map(k => l?.[k])); return Object.keys(DUOS).filter(k => DUOS[k][1].every(v => on.has(v))) }
 /** 카드에는 입은 새 자리만 적는다 */
-export const NEW = ['top', 'eye', 'back', 'hand', 'skin', ...DYED.map(k => 'd' + k)]
+export const NEW = ['top', 'eye', 'back', 'hand', 'skin', 'aura', ...DYED.map(k => 'd' + k)]
 export const worn = l => Object.fromEntries(NEW.filter(k => (l[k] ?? LOOK0[k]) !== LOOK0[k]).map(k => [k, l[k]]))

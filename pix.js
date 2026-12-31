@@ -53,7 +53,7 @@ export const TREES = { spring: [TREE, { a: '#F9C3CF', A: '#fff' }], summer: [TRE
 /** 작은 효과 그림 */
 export const BITS = {
   heart: ['.oo.oo.', 'orrorro', 'orwrrro', 'orrrrro', '.orrro.', '..oro..', '...o...'], z: ['ooooo', 'owwwo', 'oowoo', 'owwwo', 'ooooo'], note: ['..oooo', '..oyyo', '..oyoo', '..oyo.', 'oooyo.', 'oyyyo.', '.ooo..'],
-  glint: ['.Y.', 'YwY', '.Y.'], star: ['...o...', '..oYo..', 'ooYYYoo', '.oYYYo.', '.oYoYo.', '.oo.oo.'], puff: ['.ooo.', 'owwwo', 'owwSo', '.ooo.'], dust: ['.ll.', 'lwwl', '.ll.'], drop: ['.o.', 'oBo', 'oBo', '.o.'], bubble: ['.BBB.', 'Bw..B', 'B...B', 'B...B', '.BBB.'], acorn: ['..o..', '.oTo.', 'oTTTo', 'olllo', '.olo.', '..o..'],
+  glint: ['.Y.', 'YwY', '.Y.'], hrt: ['r.r', 'rrr', '.r.'], nt: ['.yy', '.y.', 'yy.'], flake: ['w.w', '.w.', 'w.w'], star: ['...o...', '..oYo..', 'ooYYYoo', '.oYYYo.', '.oYoYo.', '.oo.oo.'], puff: ['.ooo.', 'owwwo', 'owwSo', '.ooo.'], dust: ['.ll.', 'lwwl', '.ll.'], drop: ['.o.', 'oBo', 'oBo', '.o.'], bubble: ['.BBB.', 'Bw..B', 'B...B', 'B...B', '.BBB.'], acorn: ['..o..', '.oTo.', 'oTTTo', 'olllo', '.olo.', '..o..'],
   spring: ['.p.', 'ppw', '.p.'], fall: ['.n.', 'nrn', '.n.'], winter: ['.w.', 'www', '.w.'], summer: ['yY', 'Yy'], leaf: ['..gG', '.ggG', 'gGg.', 'G...'],
 }
 const ROCK = ['............', '....oooo....', '..ooaAaaoo..', '.oaaAAaaaAo.', 'oaAaaaaAaaBo', 'oaAAaaaAABBo', 'oaaaaAaaaBBo', '.oaaaAABBBo.', '..ooBBBBoo..', '....oooo....'], GEM = ['............', '.....oo.....', '....oAAo....', '...oAaaAo...', '..oAwaaaBo..', '.oAwaaaaaBo.', '.oaaaaaaBBo.', '..oaaaaBBo..', '...oaBBBo...', '....oooo....']

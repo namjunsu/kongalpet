@@ -420,7 +420,7 @@ const grew = o => Number.isInteger(o.stage) ? null : legacy(o)
 /** 버전이 달라도 오가게: 이 판(HERE)보다 뒤에 생긴 맨 위 칸은 뜻을 몰라도 그대로 실어 나른다.
  * 새 맨 위 칸을 만들면 NEWKEY에 「칸: 처음 생긴 VER」을 적는다(안 적으면 home.test가 멈춘다). 그러면 옛 판 기기에 다녀와도 그 칸이 남는다.
  * 옛 판이 걸러 버리는 것(새 동물·재주·물건 같은 목록 안의 새 이름)을 더할 때는 host.js의 NEED를 올린다. */
-export const HERE = 61, NEWKEY = { hab: 61 }
+export const HERE = 62, NEWKEY = { hab: 61 }
 const NKEY = /^[a-z][A-Za-z0-9]{0,15}$/, newer = nk => Object.fromEntries(Object.entries(nk && typeof nk === 'object' ? nk : {}).filter(([k, v]) => NKEY.test(k) && Number.isInteger(v) && v > HERE && v < 1e6).slice(0, 40))
 function carry(o, b) { const N = newer(o.nk); let room = 30000, any = 0; b.nk = { ...NEWKEY }; for (const k in N) { if (k in b || o[k] === undefined) continue; let n; try { n = JSON.stringify(o[k]).length } catch { continue } if (n > room) continue; room -= n; b[k] = structuredClone(o[k]); b.nk[k] = N[k]; any = 1 } if (any) { b.nkp = typeof o.nkp === 'string' ? o.nkp.slice(0, 60) : b.pid; b.nkv = Math.min(HERE, Number.isInteger(o.nkv) ? o.nkv : HERE) } }
 /** 옛 판 기기에서 새 아이로 바뀌었으면, 그 기기가 몰라서 그대로 둔 「펫에 딸린 칸」은 앞 아이 것이니 버린다 */
