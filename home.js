@@ -104,7 +104,7 @@ function peddler(m) {
 }
 let taleAt = null
 const tiles = {}, wetTile = k => { if (k !== 'rain' && k !== 'snow') return ''; if (!tiles[k]) { const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = 80; c.height = 88; let a = 77; const r = n => (a = a * 16807 % 2147483647) % n; for (let i = 0; i < (k === 'rain' ? 26 : 20); i++) { const x = 3 + r(75), y = r(82), n = 3 + r(3); g.fillStyle = i % 3 ? '#C4D6F088' : '#E6F0FFBB'; if (k === 'rain') for (let j = 0; j < n; j++) g.fillRect(x - (j >> 1), y + j, 1, 1); else { g.fillStyle = i % 3 ? '#FFFFFFCC' : '#FFFFFF'; g.fillRect(x, y, 2, 2) } } tiles[k] = c.toDataURL() } return `<i style="background-image:url(${tiles[k]})"></i>` }
-function castOr(k, f) { return CAST[k] ? cast(k, f) : pet(k, { face: 'happy' }) }
+function castOr(k, f) { return CAST[k] ? cast(k, f) : E.MON[k] ? monster(k, f === 'sleep' ? 2 : 0, bake, ART) : pet(k, { face: 'happy' }) }
 /** 둘이 간 모험의 결말 */
 function duetBook(m) { if (!S.pals.some(p => p.who) && !S.dut) return; const G = S.dut?.got ?? {}, L = h('div', 'endb'); m.append(h('div', 'name', `<b>둘만의 결말</b><small>${E.dends(S)} / ${E.DALL}</small>`)); for (const [k, T] of Object.entries(E.DUETS)) { const g = G[k] ?? 0; L.append(h('div', g ? '' : 'no', `<img src="${finds[T.icon]}" alt=""><div><b>${g ? T.name : '아직 가 보지 않은 모험'}</b><small>${T.ends.map((n, i) => g >> i & 1 ? `★ ${n}` : '☆ ???').join('<br>')}</small></div>`)) } m.append(L, h('p', 'sub', '친구 칸의 「같이 모험」으로 하루에 한 번 떠나요')) }
 function tales(m) { tales1(m); endBook(m); duetBook(m); festBook(m) }
