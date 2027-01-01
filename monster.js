@@ -8,6 +8,8 @@ export const MON = {
   ping: M('알림 폭탄', '#7CC08A', '#4C8F5E', ['........oo........', '......ooyyoo......', '.....oyyYyyyo.....'], '띠링! 띠링! 띠링!', '무음으로... 바꿀게요...'),
   nag: M('잔소리', '#F39AB0', '#C46482', ['...oo........oo...', '..orro......orro..', '...oo........oo...'], '다 너 잘되라고 하는 말이야', '앞으론... 응원만 할게...'),
 }
+/* 나쁜 무리: 집을 노리고 스스로 찾아온다. 펫이 혼자 막아선다(strip.js의 guard). 부르기 목록에는 없다 */
+export const RAID = { robber: M('도토리 도둑', '#8C8C9A', '#5E5E70', ['...oo........oo...', '..oaao......oaao..', '..oaaao....oaaao..'], '도토리, 내가 좀 가져간다!', '다, 다신 안 올게...'), imp: M('심술 도깨비', '#C56BD6', '#8E3FA3', ['........oo........', '.......oyyo.......', '......oyyYyo......'], '이 집 간식은 이제 내 거다!', '간식은... 네 거야...'), crow: M('욕심 까마귀', '#5A5A72', '#37374C', ['......o.o.o.......', '.....oaoaoao......', '.....oaaaaao......'], '반짝이는 건 다 내놔! 까악!', '까악... 잘못했어...') }; Object.assign(MON, RAID)
 export const HP = 12, BPAY = 4, BMAX = 5, FEAR = 36, SLAM = 12
 const BODY = ['.....oooooooo.....', '...ooaaaaaaaaoo...', '..oaawwaaaaaaaao..', '.oaawaaaaaaaaaaao.', '.oaaaaaaaaaaaaaao.'], END = ['oaaaaaaaaaaaaaaaao', 'oAaaaaaaaaaaaaaAAo', '.oAAaaaaaaaaaAAAo.', '..oooooooooooooo..']
 const FACE = [['oaaoooaaaaaaoooaao', 'oaaaowaaaaaaowaaao', 'oaaaaaaooooaaaaaao'], ['oaaaooaaaaaaooaaao', 'oaaaowaaaaaaowaaao', 'oaaaaaaaooaaaaaaao'], ['oaaoaoaaaaaaoaoaao', 'oaaaoaaaaaaaaoaaao', 'oaaoaoaowwoaoaoaao']]
