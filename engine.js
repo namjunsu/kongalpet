@@ -402,8 +402,11 @@ export const cleanGrd = g => { if (!g || typeof g !== 'object') return null; con
 export const dgCan = s => !s.egg && !s.out && s.stage >= 2, dgPow = s => DG.power(s, s.dg ?? DG.dg0(), MYTH.includes(s.pet))
 const dgRuns = s => s.dg?.on && dgCan(s) && s.visit?.st !== 'on'
 function dgSee(s, now, L, ev) { for (const e of L) { if (e.k === 'dgboss') { s.dia += DG.BOSSDIA; e.dia = DG.BOSSDIA; e.name = DG.DGM[e.id].name; note(s, now, `던전 ${e.f}층에서 ${josa(e.name, '을', '를')} 물리쳤어요`) } ev.push(e) } }
-function dgTick(s, sec, now, rnd, ev) { if (!dgRuns(s)) return; const n = Math.max(1, Math.min(120, Math.round(sec))); for (let i = n - 1; i >= 0; i--) dgSee(s, now, DG.step(s.dg, dgPow(s), now - i * 1000, day(now), rnd), ev) }
-function dgAway(s, sec, now, rnd, ev) { if (!dgRuns(s)) return; const q = s.dg, f0 = q.hi, n0 = q.n; dgSee(s, now, DG.skip(q, () => dgPow(s), Math.min(36000, Math.floor(sec)), now, day, rnd), ev); if (q.n > n0) { note(s, now, q.hi > f0 ? `던전을 ${q.hi}층까지 내려갔어요` : `던전에서 ${q.n - n0}마리를 물리쳤어요`); ev.push({ k: 'dgaway', n: q.n - n0, f: q.hi, up: q.hi - f0 }) } }
+/** 구역 보스를 처음 잡으면 그 보스의 모자를 받는다. 이 보상이 생기기 전에 잡은 보스 것도 챙겨 준다 */
+export const DGHAT = ['slimecrown', 'shroomcap', 'gemhorn', 'yetihat', 'magmahorn', 'voidcrown']
+function dgGift(s, now, ev) { const q = s.dg; if (!q) return; for (let i = 0; i < DGHAT.length && q.hi >= (i + 1) * DG.STEP; i++) if (!s.wear.includes(DGHAT[i])) { s.wear.push(DGHAT[i]); note(s, now, `${josa(WEAR[DGHAT[i]].name, '을', '를')} 얻었어요`); ev.push({ k: 'dghat', id: DGHAT[i], boss: DG.DGM[DG.ZONES[i].b].name }) } }
+function dgTick(s, sec, now, rnd, ev) { if (s.dg && !s.egg) dgGift(s, now, ev); if (!dgRuns(s)) return; const n = Math.max(1, Math.min(120, Math.round(sec))); for (let i = n - 1; i >= 0; i--) dgSee(s, now, DG.step(s.dg, dgPow(s), now - i * 1000, day(now), rnd), ev); dgGift(s, now, ev) }
+function dgAway(s, sec, now, rnd, ev) { if (!dgRuns(s)) return; const q = s.dg, f0 = q.hi, n0 = q.n; dgSee(s, now, DG.skip(q, () => dgPow(s), Math.min(36000, Math.floor(sec)), now, day, rnd), ev); if (q.n > n0) { note(s, now, q.hi > f0 ? `던전을 ${q.hi}층까지 내려갔어요` : `던전에서 ${q.n - n0}마리를 물리쳤어요`); ev.push({ k: 'dgaway', n: q.n - n0, f: q.hi, up: q.hi - f0 }) } dgGift(s, now, ev) }
 export function dgDo(s, [op, x], now) {
   if (!dgCan(s)) return []; const q = s.dg ??= DG.dg0()
   if (op === 'go') { if (q.on) return []; q.on = 1; q.w = DG.WALK; if (!q.n) note(s, now, `${josa(s.name, '이', '가')} 던전에 처음 들어갔어요`); return [{ k: 'dggo' }] } if (op === 'back') { if (!q.on) return []; q.on = 0; q.foe = null; q.c = 0; return [{ k: 'dghome' }] }
@@ -454,7 +457,7 @@ const grew = o => Number.isInteger(o.stage) ? null : legacy(o)
 /** 버전이 달라도 오가게: 이 판(HERE)보다 뒤에 생긴 맨 위 칸은 뜻을 몰라도 그대로 실어 나른다.
  * 새 맨 위 칸을 만들면 NEWKEY에 「칸: 처음 생긴 VER」을 적는다(안 적으면 home.test가 멈춘다). 그러면 옛 판 기기에 다녀와도 그 칸이 남는다.
  * 옛 판이 걸러 버리는 것(새 동물·재주·물건 같은 목록 안의 새 이름)을 더할 때는 host.js의 NEED를 올린다. */
-export const HERE = 70, NEWKEY = { hab: 61, nest: 63, wk: 64, dg: 70 }
+export const HERE = 71, NEWKEY = { hab: 61, nest: 63, wk: 64, dg: 70 }
 const NKEY = /^[a-z][A-Za-z0-9]{0,15}$/, newer = nk => Object.fromEntries(Object.entries(nk && typeof nk === 'object' ? nk : {}).filter(([k, v]) => NKEY.test(k) && Number.isInteger(v) && v > HERE && v < 1e6).slice(0, 40))
 function carry(o, b) { const N = newer(o.nk); let room = 30000, any = 0; b.nk = { ...NEWKEY }; for (const k in N) { if (k in b || o[k] === undefined) continue; let n; try { n = JSON.stringify(o[k]).length } catch { continue } if (n > room) continue; room -= n; b[k] = structuredClone(o[k]); b.nk[k] = N[k]; any = 1 } if (any) { b.nkp = typeof o.nkp === 'string' ? o.nkp.slice(0, 60) : b.pid; b.nkv = Math.min(HERE, Number.isInteger(o.nkv) ? o.nkv : HERE) } }
 /** 옛 판 기기에서 새 아이로 바뀌었으면, 그 기기가 몰라서 그대로 둔 「펫에 딸린 칸」은 앞 아이 것이니 버린다 */

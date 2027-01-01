@@ -18,7 +18,7 @@ function one(S, n, a, now) {
 const AFAR = ['pcseen', 'toss', 'snapadd', 'snapdel', 'snapset', 'fur', 'say', 'dutend', 'fest', 'qstend', 'qstno', 'choose', 'heard', 'palno', 'timer', 'rtask', 'bargain', 'forget', 'openall', 'help', 'boo', 'bop', 'ease', 'eased', 'cook', 'treat', 'spoon', 'rt', 'rtset', 'rtdel', 'pick', 'deed', 'fetch', 'luck', 'buy', 'gift', 'stroke', 'feed', 'look', 'sets', 'puton', 'call', 'rename', 'stow', 'did', 'focus', 'wage', 'chore', 'td', 'room', 'snack', 'palnew', 'paladd', 'palcut', 'visit', 'write', 'gmove', 'gquit', 'pat', 'mailseen', 'palban', 'palfree', 'palmute', 'maildel', 'palrep', 'pageseen', 'weekseen', 'cardseen']
 /** 그 펫에게 한 일. 그사이 다른 펫이 나와 있으면 전하지 않는다 */
 const HIS = ['forget', 'deed', 'stroke', 'feed', 'toss', 'pick', 'look', 'rename', 'pat']
-export const VER = 70 // 주고받는 말의 판. 저장에 새 칸이나 새 물건이 생기면 올린다
+export const VER = 71 // 주고받는 말의 판. 저장에 새 칸이나 새 물건이 생기면 올린다
 /** 이 판부터의 폰은 업데이트하지 않아도 PC와 오간다. 새 동물, 재주, 찾은 물건을 더하거나 규칙을 바꾸면 VER와 같게 올린다 */
 export const MIN = 8
 /** 이 판보다 낮은 기기는 이 저장을 받으면 안 된다. 0.9.127(60)부터는 VER가 달라도 오가고, 모르는 새 칸은 engine.js의 carry가 그대로 실어 나른다. 옛 판이 걸러 버릴 것(목록 안의 새 이름)을 더할 때만 올린다 */

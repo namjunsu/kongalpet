@@ -37,6 +37,8 @@ export function tone(c, dye, all) {
   const l = (a[0] * .3 + a[1] * .59 + a[2] * .11) / 255, k = l > .72 ? (l - .72) * 1.6 : l < .42 ? -(.42 - l) * 1.1 : 0; return out(d.map(v => k > 0 ? v + (255 - v) * k : v * (1 + k)))
 }
 export const HAT3 = {
+  slimecrown: [['....oyo....', '...oyYyo...', '..ooooooo..', '.ogggggggo.', 'ogGggggwggo', '.ooooooooo.'], 4], shroomcap: [['..ooooooo..', '.oprppwppo.', 'oppwpppprpo', 'opppppppppo', '.ooowwwooo.', '...ooooo...'], 4], gemhorn: [['.o.......o.', 'oBo.....oBo', 'oBwo...owBo', '.oBBo.oBBo.', '..ooooooo..'], 4], // 던전 보스를 처음 잡으면 (0.9.160)
+  yetihat: [['....owo....', '...ooooo...', '..owwwwwo..', '.owSwSwSwo.', '.owwwwwwwo.', '.ooooooooo.'], 4], magmahorn: [['.o.......o.', 'oro.....oro', 'oyro...oryo', '.oYro.orYo.', '..ooooooo..'], 4], voidcrown: [['.o...o...o.', 'oYo.oYo.oYo', 'onnonnnonno', 'onnnnBnnnno', '.ooooooooo.'], 4],
   cloudhat: [['...ooo.....', '..owwwooo..', '.owwwwwwwo.', 'owwwwwwwwSo', '.ooooooooo.'], 3], moonhat: [['...ooooo...', '..oyyyYo...', '.oyyyooo...', '.oyyo......', '.oyyo......', '.oyyyooo...', '..oyyyyo...', '...ooooo...'], 6], cakehat: [['.....r.....', '....oro....', '..ooowooo..', '.owwwwwwwo.', '.opppppppo.', '.owwwwwwwo.', '.ooooooooo.'], 5], tuliphat: [['...o.o.o...', '..opopopo..', '..opppppo..', '...opppo...', '....ogo....', '..oggGggo..', '.ooooooooo.'], 5], // 뽑기에만 (0.9.154)
   comet: [['.......oo..', '..BB..oYYo.', '.BwwBoyYYyo', '..BBwByyyo.', '....BBooo..'], 4], aurora: [['.o...o...o.', 'oBo.oYo.opo', 'oBBoggGoppo', 'oBggGYpppno', '.ooooooooo.'], 4],
   tanuki: [['......oo...', '....ooGgo..', '...oggGgo..', '..oggGggo..', '..ogGgoo...', '...ooo.....'], 4],
