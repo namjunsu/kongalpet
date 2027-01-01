@@ -69,3 +69,24 @@ add('duck', 'chick', { shape: { 1: '................', 2: '................', 8:
 add('parrot', 'chick', { shape: { 0: '......ooo.......', 1: '.....obbbo......', 2: '....obbbbo......' }, kshape: { 3: '......ooo.......', 4: '.....obbbo......', 5: '.....obbbo......' }, natural: '#7CC36A', shade: '#4C9447', q: '#F4D24A' }, 'chick', null, 'chick', (u, v, q) => q === 'b' && v < 2 ? 'q' : q)
 add('owl', OWL, { kid: KOWL, natural: '#A67C5B', shade: '#77553B', nose: '#F2A03A', flop: 1 }, B.NONE, B.NONE, 'fox')
 add('turtle', TURTLE, { kid: KTURTLE, natural: '#A8D07C', shade: '#6FA04C', q: '#C79A5E', Q: '#8A5F35', flop: 1, nose: '#4c7a35' }, B.NONE, B.NONE, 'hamster')
+
+// 신화 (0.9.151). 다이아로 산 신화 알에서만 나온다. 몸은 16칸 그대로이고, 몸 밖으로 나가는 것은 fx로 덧그린다(art.js). x·y는 종마다 쓰는 덧색
+const mirF = R => R.map(r => [...r].reverse().join('')), STAR = ['.Q.', 'QwQ', '.Q.']
+const UNI = { head: 4, neck: 11, rows: ['.......o........', '..o...oQo...o...', '.obo..oqo..obo..', '.obpo.oQo.opbo..', '.obbbooqoobbbo..', '.obblllllxxbbo..', 'obbbbllxxxybbbo.', 'obbebbbxxybebbo.', 'obbebbbbbbbebbo.', 'obkbbbbppbbbkbo.', 'obbbbbbddbbbbbo.', '.obbbbbbbbbbbo..', '.obbbbbbbbbbbo..', '.obbbbbbbbbbbo..', '..oqqo...oqqo...', '...oo.....oo....'] }
+const KUNI = { head: 6, neck: 13, rows: sit(3, ['.....o.....', 'oo..oqo..oo', 'obo.oQo.obo', 'obpooqoopbo', 'obbllxxbbbo', 'obbblxybbbo', 'obebbbbbebo', 'obebbbbbebo', 'okbbbpbbbko', '.obbbbbbbo.', '..obbbbbo..', '..obbbbbo..', '...oo.oo...']) }
+add('unicorn', UNI, { kid: KUNI, natural: '#F8F1FF', shade: '#D8C8EE', pale: 1, q: '#F0B429', Q: '#FFE9A0', l: '#F49AC8', x: '#B59AE8', y: '#8CC8F2', fx: {
+  back: f => [[-3, 4, ['.oo.', 'olxo', 'olxo', 'oxyo', f ? 'oxyo' : '.oxo', '.oyo', '..o.']], [13, 8, f ? ['..oo..', '.olxo.', '.oxlyo', 'oolxyo', '.oxyyo', '..olyo', '...oo.'] : ['..oo..', '.olxo.', '.oxlyo', 'oolxyo', '.oxyyo', '.olyo.', '..oo..']]],
+  front: f => f ? [[16, -2, STAR], [-2, 13, ['Q']]] : [[-3, -1, STAR], [17, 3, ['Q']]] } }, B.NONE, B.NONE, 'cat')
+const WUP = ['o.....', 'oqo...', 'oqxo..', '.oxxo.', '.oddxo', '..oddd', '...odd', '....od'], WDN = [...WUP].reverse()
+const PHX = { head: 4, neck: 10, rows: ['.......o........', '.....ooQoo......', '....oqoQoqo.....', '...ooxqQqxoo....', '..obbxxqxxbbo...', '.obbbbbbbbbbbo..', '.obbebbbbbebbo..', '.obbebbbbbebbo..', '.obkbbnnnbbkbo..', '.obbbbbxbbbbbo..', '.obbbbbbbbbbbo..', '.obbblllllbbbo..', '..obblxlxlbbo...', '...obbbbbbbo....', '...onno.onno....', '................'] }
+const KPHX = { head: 6, neck: 13, rows: sit(3, ['.....o.....', '....oQo....', '...oqxqo...', '..ooxqxoo..', '.obbbbbbbo.', 'obbbbbbbbbo', 'obebbbbbebo', 'obebbbbbebo', 'okbbnnnbbko', '.obblllbbo.', '..obbbbbo..', '...on.no...']) }
+add('phoenix', PHX, { kid: KPHX, natural: '#F0623A', shade: '#C23A2E', nose: '#F6C945', q: '#FFD24A', Q: '#FFF0A8', l: '#FFC24A', x: '#F58A2A', flop: 1, fx: {
+  back: f => [[2, 13, ['oxo.oxo.oxo', 'oqo.oxo.oqo', '.o..oqo..o.']], [-3, f ? 6 : 0, f ? WDN : WUP], [12, f ? 6 : 0, mirF(f ? WDN : WUP)]],
+  front: f => [] } }, B.NONE, B.NONE, 'chick')
+const ANT = ['.o.o.', 'oqoqo', 'oqoqo', '.oqo.', '.oqo.']
+const DRG = { head: 3, neck: 11, rows: ['................', '................', '......oxo.......', '..ooooxxxoooo...', '.obbbbbxbbbbbo..', '.obbbbbbbbbbbo..', 'oxbbbbbbbbbbbxo.', 'oxbebbbbbbbebxo.', 'obbebbbbbbbebbo.', 'obkbbbdbdbbbkbo.', 'obbbbwbbbwbbbbo.', '.obbbbbbbbbbbo..', '.obblllllllbbo..', '.obbyyyyyyybbo..', '..obbo...obbo...', '...oo.....oo....'] }
+const KDRG = { head: 6, neck: 13, rows: sit(3, ['.o.......o.', 'oqo.....oqo', 'oqo.....oqo', 'oqoooxoooqo', 'obbbbxbbbbo', 'obbbbbbbbbo', 'obebbbbbebo', 'obebbbbbebo', 'okbbdbdbbko', '.obwbbbwbo.', '..oblllbo..', '..obyyybo..', '...oo.oo...']) }
+add('dragon', DRG, { kid: KDRG, natural: '#4FB8C4', shade: '#2C8A9E', q: '#F0B429', Q: '#FFE9A0', l: '#F6E9B8', x: '#3E6FB8', y: '#E2C77E', fx: {
+  back: f => [[13, f ? 6 : 7, ['..oxo.', '.oxbxo', '.obbo.', '.obdo.', 'obbo..', 'obdo..', '.oo...']]],
+  rear: f => [[1, -1, ANT], [9, -1, ANT]],
+  front: f => [[1, -1, ANT], [9, -1, ANT], [-3, 9 + f, ['q..', '.qq']], [15, 9 + f, ['..q', 'qq.']], [-3, f ? -7 : -6, ['.ooo.', 'oQwQo', 'oqQQo', 'oqqQo', '.ooo.']], [-2, 13, ['.oooo........oooo.', 'owwwwwwwwwwwwwwvvo', '.oooooooooooooooo.']]] } }, B.NONE, B.NONE, 'cat')
