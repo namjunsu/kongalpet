@@ -14,13 +14,13 @@ const pop1 = (box, x, y, t, c = '') => { const b = el('b', 'qpop ' + c, t); b.st
 const HEAT = [['앗, 바로 옆!', 'h3'], ['따뜻해요', 'h2'], ['미지근해요', 'h1'], ['차가워요', 'h0']]
 /** 파 보기: 여덟 더미 가운데 하나에 있다. 빈 곳을 파면 얼마나 가까운지 온도로 알려 준다 */
 function dig({ box, act, o, me, s, say, live }) {
-  act.replaceChildren(el('small', '', '흙더미를 눌러 파요. 가까울수록 따뜻해져요')); mound1 ||= MOUND()
-  return new Promise(ok => { const P = Array.from({ length: 8 }, (_, i) => [11 + (i % 4) * 25 + (i > 3 ? 0 : 3) + Math.random() * 3 - 1.5, i < 4 ? 64 : 86]), want = Math.random() * 8 | 0, far = i => Math.hypot(P[i][0] - P[want][0], (P[i][1] - P[want][1]) * .7), odd = {}; let n = 0, over = 0
+  act.replaceChildren(el('small', '', '흙더미를 눌러 파요. 판 자리 색이 빨갈수록 가까워요')); mound1 ||= MOUND()
+  return new Promise(ok => { /* 서 있는 동물과 쇠창살 자리는 비운다. 더미가 그 위에 얹히면 누가 어디 있는지 안 보인다 */ const BLK = [...(s.who ?? []).map(w => [w[1], 13]), ...(s.cage ? [[s.me, 17]] : [])], gap = x => Math.min(99, ...BLK.map(([bx, r]) => Math.abs(x - bx) - r)), ALL = Array.from({ length: 10 }, (_, i) => [10 + (i % 5) * 20 + (i > 4 ? 0 : 3) + Math.random() * 3 - 1.5, i < 5 ? 64 : 86]), P = ALL.filter(p => p[1] < 80 || gap(p[0]) >= 0) /* 뒷줄은 동물 뒤에 가려도 괜찮고, 앞줄만 비운다 */, want = Math.random() * P.length | 0, far = i => Math.hypot(P[i][0] - P[want][0], (P[i][1] - P[want][1]) * .7), odd = {}; let n = 0, over = 0
     const free = P.map((_, i) => i).filter(i => i !== want).sort(() => Math.random() - .5); s.find.slice(1).forEach((f, i) => { odd[free[i]] = f }); if (me && !s.cage) me.classList.add('walk', 'digs')
     const B = P.map(([x, y], i) => { const b = el('button', 'spot heap'), g = new Image(); g.src = mound1; g.alt = ''; b.append(g); b.style.left = x + '%'; b.style.top = y + '%'; b.style.zIndex = y | 0; b.setAttribute('aria-label', `흙더미 ${i + 1}`)
       onTap(b, async () => { if (over || b.dataset.open || !live()) return; const mine = ++n; b.dataset.open = 1; if (me && !s.cage) { me.style.left = x + '%'; me.style.setProperty('--b', 94 - y + '%'); me.style.zIndex = y - 1 | 0; /* 더미 뒤에 서서 판다 */ await wait(calm() ? 0 : 200) } if (!live()) return; o.snd('pok'); b.classList.add('dug'); await wait(calm() ? 0 : 160); if (!live() || over) return
         const f = i === want ? s.find[0] : odd[i]; if (f) { g.src = o.pic(f[0]); g.classList.add('out') } else g.remove()
-        if (i === want) { over = 1; for (const q of B) q.disabled = true; b.classList.add('hit1'); o.snd('win'); if (me) me.src = o.me('happy'); say(f[4]); pop1(box, x, y - 20, mine === 1 ? '한 번에!' : `${mine}번 만에!`, 'good'); return ok() }
+        for (const q of B) q.classList.add('old'); /* 말은 방금 판 곳에만. 앞서 판 곳은 색 점으로 줄여 화면을 덮지 않는다 */ b.classList.remove('old'); if (i === want) { over = 1; for (const q of B) q.disabled = true; b.classList.add('hit1'); o.snd('win'); if (me) me.src = o.me('happy'); say(f[4]); pop1(box, x, y - 20, mine === 1 ? '한 번에!' : `${mine}번 만에!`, 'good'); return ok() }
         const d = far(i), [t, c] = HEAT[d < 27 ? 0 : d < 42 ? 1 : d < 62 ? 2 : 3]; b.classList.add(c); b.append(el('i', '', t)); if (f) { o.snd('land'); say(f[4]) } }); return b }); box.append(...B) })
 }
 /** 잡기: 포물선으로 날아드는 것을 톡톡. 이어서 잡으면 소리가 올라간다. 놓쳐도 또 날아온다 */
