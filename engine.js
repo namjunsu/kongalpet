@@ -1,5 +1,5 @@
 // 규칙만 있는 파일. 화면·시계·저장을 모른다. 일기 그림은 page.js가 그린다.
-import { CARRY, levelOf, LOOT, looted, NIGHT as TDGIFT, tell } from './carry.js'; import * as P from './pals.js'; import { goodSecret, newSecret, readCode } from './link.js'; export { online, PALS, parcels, posted, talk, TEXT, VISIT } from './pals.js'
+import { CARRY, levelOf, LOOT, looted, NIGHT as TDGIFT, tell } from './carry.js'; import * as P from './pals.js'; import { goodSecret, newSecret, readCode } from './link.js'; export { online, PALS, parcels, posted, talk, TEXT, VISIT, G0, GN, gturn, gline } from './pals.js'
 import { age, GROWN, jobDue, legacy, plus, ripe, STAGE, traitDue } from './days.js'; export { nextMile, miles, STAGE } from './days.js'
 import { cleanFst, firstDo, firstLog, fst0, joinFst, whyTrait } from './first.js'; export { firstNow, FST, KNOCK, PTL2, whyTrait } from './first.js'
 import { isOpen, YARD } from './opens.js'; export { allOpen, CAVE, isOpen, opened, OPENS, YARD } from './opens.js'
@@ -441,7 +441,7 @@ const grew = o => Number.isInteger(o.stage) ? null : legacy(o)
 /** 버전이 달라도 오가게: 이 판(HERE)보다 뒤에 생긴 맨 위 칸은 뜻을 몰라도 그대로 실어 나른다.
  * 새 맨 위 칸을 만들면 NEWKEY에 「칸: 처음 생긴 VER」을 적는다(안 적으면 home.test가 멈춘다). 그러면 옛 판 기기에 다녀와도 그 칸이 남는다.
  * 옛 판이 걸러 버리는 것(새 동물·재주·물건 같은 목록 안의 새 이름)을 더할 때는 host.js의 NEED를 올린다. */
-export const HERE = 67, NEWKEY = { hab: 61, nest: 63, wk: 64 }
+export const HERE = 68, NEWKEY = { hab: 61, nest: 63, wk: 64 }
 const NKEY = /^[a-z][A-Za-z0-9]{0,15}$/, newer = nk => Object.fromEntries(Object.entries(nk && typeof nk === 'object' ? nk : {}).filter(([k, v]) => NKEY.test(k) && Number.isInteger(v) && v > HERE && v < 1e6).slice(0, 40))
 function carry(o, b) { const N = newer(o.nk); let room = 30000, any = 0; b.nk = { ...NEWKEY }; for (const k in N) { if (k in b || o[k] === undefined) continue; let n; try { n = JSON.stringify(o[k]).length } catch { continue } if (n > room) continue; room -= n; b[k] = structuredClone(o[k]); b.nk[k] = N[k]; any = 1 } if (any) { b.nkp = typeof o.nkp === 'string' ? o.nkp.slice(0, 60) : b.pid; b.nkv = Math.min(HERE, Number.isInteger(o.nkv) ? o.nkv : HERE) } }
 /** 옛 판 기기에서 새 아이로 바뀌었으면, 그 기기가 몰라서 그대로 둔 「펫에 딸린 칸」은 앞 아이 것이니 버린다 */
@@ -479,7 +479,7 @@ export const hear = (s, p, m, now) => ate(s, P.hear(s, p, m, now, washed, GIFTS)
 /** 친구 화면에서 온 일 */
 export function pals(s, n, a, now) {
   if (n === 'palnew') return P.addPal(s, newSecret(), now, 1); if (n === 'paladd') { const c = readCode(a[0]); return c ? P.addPal(s, c.secret, now, 0) : [{ k: 'palno', why: 'code' }] } if (n === 'palcut') return P.cutPal(s, String(a[0])); if (n === 'palban') return P.banPal(s, String(a[0])); if (n === 'palrep') return P.report(s, a[0], a[1], a[2], a[3]); if (n === 'palfree') return P.freePal(s, String(a[0])); if (n === 'palmute') return P.mutePal(s, String(a[0]), a[1]); if (n === 'maildel') return P.delMail(s, a[0], a[1])
-  if (n === 'visit') return P.visit(s, String(a[0]), a[1], a[2], now, 0, a[3]); if (n === 'write') return P.write(s, String(a[0]), a[1], now, (s.pcs ?? []).some(c => c.id === a[2]) ? a[2] : ''); if (n === 'treat') return P.treat(s, String(a[0]), a[1], now, COFFEE); if (n === 'spoon') return P.spoon(s, String(a[0]), String(a[1]), now, FOOD); if (n === 'pat') return P.pat(s); if (n === 'mailseen') s.mailNew = 0; return []
+  if (n === 'visit') return P.visit(s, String(a[0]), a[1], a[2], now, 0, a[3]); if (n === 'write') return P.write(s, String(a[0]), a[1], now, (s.pcs ?? []).some(c => c.id === a[2]) ? a[2] : ''); if (n === 'gmove') return P.gmove(s, String(a[0]), a[1], now); if (n === 'gquit') return P.gquit(s, String(a[0]), now); if (n === 'treat') return P.treat(s, String(a[0]), a[1], now, COFFEE); if (n === 'spoon') return P.spoon(s, String(a[0]), String(a[1]), now, FOOD); if (n === 'pat') return P.pat(s); if (n === 'mailseen') s.mailNew = 0; return []
 }
 /** 겪은 일을 떠올려 할 일을 고른다. 지어낸 말은 하지 않는다 */
 const dish = k => josa(FINDS[k]?.[0] ?? '간식', '을', '를'); export const MEALS = Object.keys(DISH).filter(k => DISH[k].mix), most = (s, f) => { const q = Object.entries(s.finds).filter(([k]) => Object.hasOwn(FINDS, k) && f(k)).sort((a, b) => b[1] - a[1])[0]; return q ?? ['', 0] }
