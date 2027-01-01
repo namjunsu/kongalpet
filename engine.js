@@ -1,6 +1,6 @@
 // 규칙만 있는 파일. 화면·시계·저장을 모른다. 일기 그림은 page.js가 그린다.
 import { CARRY, levelOf, LOOT, looted, NIGHT as TDGIFT, tell } from './carry.js'; import * as P from './pals.js'; import { goodSecret, newSecret, readCode } from './link.js'; export { online, PALS, parcels, posted, talk, TEXT, VISIT } from './pals.js'
-import { age, GROWN, jobDue, legacy, plus, ripe, STAGE, traitDue } from './days.js'; export { nextMile, STAGE } from './days.js'
+import { age, GROWN, jobDue, legacy, plus, ripe, STAGE, traitDue } from './days.js'; export { nextMile, miles, STAGE } from './days.js'
 import { cleanFst, firstDo, firstLog, fst0, joinFst, whyTrait } from './first.js'; export { firstNow, FST, KNOCK, PTL2, whyTrait } from './first.js'
 import { isOpen, YARD } from './opens.js'; export { allOpen, CAVE, isOpen, opened, OPENS, YARD } from './opens.js'
 import { cleanHelp } from './shelter.js'; export { FRIENDS, help, homes, now1, STEP } from './shelter.js'

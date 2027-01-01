@@ -5,6 +5,8 @@ export const JOBDAY = [7, 14, 28, 38], TRAITDAY = [3, 5, 10, 17, 25, 35, 45, 55,
 const MILE = [[3, '버릇을 하나 배워요'], [5, '버릇을 하나 배워요'], [7, '무엇이 될지 골라요'], [10, '버릇을 하나 배워요'], [14, '두 번째 재주를 골라요'], [EVOLVE, '변신해요'], [28, '재주가 한 단계 늘어요'], [GROWN, '다 자라요'], [60, '함께 60일'], [100, '함께 100일'], [365, '함께 1년']]
 /** 자란 날: 함께한 날에 우유로 앞당긴 날을 더한다. 함께한 날 자체는 바꾸지 않는다 */
 export const age = s => s.days + (s.up ?? 0)
+/** 자라는 길 전부: [며칠째, 무슨 일, 지났나]. 재주 단계(38일째)와 버릇(280일째까지)도 넣는다 */
+export const miles = s => { const up = s.up ?? 0, L = [...MILE, [38, '재주가 또 한 단계 늘어요'], ...TRAITDAY.filter(d => d > 10).map(d => [d, '버릇을 하나 배워요'])].sort((a, b) => a[0] - b[0]); return L.map(([d, t]) => { const at = d > GROWN ? d : Math.max(1, d - up); return [at, t, at <= s.days] }) }
 /** 다음에 생길 일: [함께한 날로 며칠째, 무슨 일, 앞의 날] */
 export const nextMile = s => { const L = MILE.map(([d, t]) => [d > GROWN ? d : d - (s.up ?? 0), t]), i = L.findIndex(m => m[0] > s.days); return i < 0 ? null : [...L[i], i ? L[i - 1][0] : 0] }
 const mid = t => new Date(t).setHours(0, 0, 0, 0), sum = o => Object.values(o).reduce((a, b) => a + b, 0)
