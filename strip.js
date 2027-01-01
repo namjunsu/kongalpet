@@ -306,7 +306,7 @@ const dust = n => { for (let i = 0; i < n; i++) bit('dust', x + (i % 2 ? 1 : -1)
 const fx = (t, c = '') => { if (BIT[t]) return void bit(BIT[t], x + R(-3, 4) * z, y + base + 17 * z, 'up', 1100); const e = el('div', 'fx ' + c, t); at(e, x + R(-8, 20), y + base + 17 * z); setTimeout(() => e.remove(), c ? 2400 : 1000) }
 // 다 자란 뒤에는 귀한 것이 흔하다. 다시 찾은 것 자랑은 한 시간에 한 번만
 const loud = f => E.FINDS[f.id][2] > 1 && S.opt.talk && !quiet() && (!boast || now() - boast > 36e5)
-function showItem(f, quiet) { const I = E.FINDS[f.id], e = el('div', 'item'), i = pic(finds[f.id], z); e.append(i); i.className = 'item up'; at(e, x - 5 * z, y + 21 * z); setTimeout(() => e.remove(), 2700); if (f.fresh || I[2] > 1) spark(I[2] > 2 ? 9 : 4); if (quiet) return; if (f.fresh || loud(f)) say(f.fresh ? `새로 찾았어요! ${I[0]}` : `${I[0]}! ${E.RARE[I[2]]}`, 'new') }
+function showItem(f, quiet) { const I = E.FINDS[f.id], e = el('div', 'item'), i = pic(finds[f.id], z); e.append(i); i.className = 'item up'; if (!S.opt.low) { const l = el('span', 'lab'); l.innerHTML = `<b></b><small></small>`; l.firstChild.textContent = I[0] + (f.fresh ? ' · 새 물건' : ''); l.lastChild.textContent = E.useOf(f.id); if (x > innerWidth - 240) l.classList.add('lf'); e.append(l) } at(e, x - 5 * z, y + 21 * z); setTimeout(() => e.remove(), 2700); if (f.fresh || I[2] > 1) spark(I[2] > 2 ? 9 : 4); if (quiet) return; if (f.fresh || loud(f)) say(f.fresh ? `새로 찾았어요! ${I[0]}` : `${I[0]}! ${E.RARE[I[2]]}`, 'new') }
 const me = () => S.call && E.bondLv(S) >= 2 ? S.call + ', ' : ''
 const when = () => chatWhen(new Date(), E.restDay(Date.now(), S.opt), E.seasonOf(Date.now()), !!api.phone)
 

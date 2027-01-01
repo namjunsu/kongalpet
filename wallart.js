@@ -287,11 +287,44 @@ function cavern(W, H, { bar = 12, seed = 53, k: K = Math.min(1, H / 330) } = {})
     for (const [i, [x, y, p, v]] of dust.entries()) { const a = .5 + .5 * Math.sin(t * .7 * v + p); if (a < .35) continue; g.globalAlpha = a * .8; g.fillStyle = CR[i % 3][1]; g.fillRect(Math.round(x + Math.sin(t * .15 + p) * 12), Math.round(((y - t * v * 1.6) % base + base) % base), 1, 1) } g.globalAlpha = 1
   } }
 }
+/** 어두운 풍경 셋(0.9.162). 만든 사람: 「회사 남자들도 쓰니 바탕화면 꾸미기가 다크한 것도 다양하면 좋겠다」. 낮밤을 타지 않고 늘 어둡다 */
+function hexes(W, H, { bar = 12, seed = 7, k: K = Math.min(1, H / 330) } = {}) {
+  const R = rng(seed), bg = new Pad(W, H), r = Math.max(9, Math.round(22 * K)), w = r * Math.sqrt(3), SH = ['#121317', '#17181d', '#1d1f25', '#25272e', '#2f3139', '#3b3e47'], b = blot(seed), cells = []
+  for (let i = 0; i < W * H; i++) bg.p[i] = num('#08090b')
+  const pts = (cx, cy, q) => Array.from({ length: 6 }, (_, i) => { const a = Math.PI / 3 * i + Math.PI / 6; return [cx + q * Math.cos(a), cy + q * Math.sin(a)] })
+  for (let row = -1; row * r * 1.5 < H + r; row++) for (let col = -1; col * w < W + w; col++) { const cx = col * w + (row & 1 ? w / 2 : 0), cy = row * r * 1.5, v = b(cx / (r * 5), cy / (r * 4)) * .75 + R() * .3, s = Math.max(0, Math.min(SH.length - 1, v * SH.length | 0)); bg.poly(pts(cx, cy, r - 2), SH[s]); if (s > 1) bg.line(cx - r * .55, cy - r * .62, cx + r * .55, cy - r * .62, 1, SH[Math.min(SH.length - 1, s + 1)]); if (R() < .16) { const p = new Pad(r * 2 + 2, r * 2 + 2); p.poly(pts(r + 1, r + 1, r - 2), '#aeb4c4'); cells.push([cx - r - 1 | 0, cy - r - 1 | 0, p.canvas(), R() * 6.28, .25 + R() * .5, cx + cy]) } }
+  return { w: W, h: H, bg: bg.canvas(), draw(g, t) { const sw = (t * 34) % ((W + H) * 1.6); for (const [x, y, c, p, v, d] of cells) { const a = .05 + .05 * Math.sin(t * v + p) + Math.max(0, 1 - Math.abs(d - sw) / 90) * .16; if (a < .02) continue; g.globalAlpha = a; g.drawImage(c, x, y) } g.globalAlpha = 1 } }
+}
+function city(W, H, { bar = 12, seed = 23, k: K = Math.min(1, H / 330) } = {}) {
+  const R = rng(seed), bg = new Pad(W, H), base = H - bar, SKY = fine(['#05060d', '#080a16', '#0c1020', '#11172c', '#18203a', '#222c4a', '#2e3a5a']), win = [], top = []
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) bg.p[y * W + x] = num(band(SKY, Math.pow(Math.min(1, y / (base * .92)), 1.5) * .98, x, y, .18))
+  for (let i = 0; i < W * H / 900; i++) bg.dot(R() * W, R() * base * .6, R() < .2 ? '#cfd8ff' : '#5a668c')
+  { const mx = W * .8 | 0, my = H * .2 | 0, mr = Math.max(6, 13 * K | 0); glowOn(bg, mx, my, mr, '#9fb4e8', [[2.4, .06], [1.6, .1]]); bg.oval(mx, my, mr, mr, (u, v) => u * .6 - v * .5 > .55 ? '#aab6d8' : '#dfe6ff') }
+  const row = (hh, c, lit, gap, seed2) => { const n = noise(seed2); for (let x = -4; x < W;) { const bw = Math.round((10 + R() * 18) * K + 6), bh = Math.round((hh * (.45 + n(x * .01) * .9 + R() * .25)) * H), y0 = base - bh; bg.box(x, y0, bw, bh + bar, c); bg.box(x, y0, 1, bh, mix(c, '#000000', .35)); if (R() < .3) { bg.box(x + (bw >> 1), y0 - 6 * K | 0, 1, 6 * K | 0, c); top.push([x + (bw >> 1), y0 - (6 * K | 0) - 1, R() * 6.28]) } if (lit) for (let wy = y0 + 3; wy < base - 3; wy += gap + 1) for (let wx = x + 2; wx < x + bw - 2; wx += 3) { const q = R(); if (q < .3) { const col = q < .04 ? '#8fe0ff' : q < .2 ? '#ffd27a' : '#e8a45a'; bg.box(wx, wy, 2, gap > 2 ? 2 : 1, mix(col, c, .25)); if (R() < .18) win.push([wx, wy, gap > 2 ? 2 : 1, c, R() * 50, 6 + R() * 20]) } } x += bw + (R() < .25 ? 2 : 0) } }
+  row(.5, '#121830', 0, 3, 31); row(.36, '#0c1022', 1, 2, 37); row(.22, '#07090f', 1, 3, 41)
+  for (let x = 0; x < W; x++) bg.box(x, base, 1, bar, '#05060a')
+  return { w: W, h: H, bg: bg.canvas(), draw(g, t) {
+    for (const [x, y, hh, c, p, e] of win) if ((t + p) % e < e * .45) { g.fillStyle = c; g.fillRect(x, y, 2, hh) }
+    for (const [x, y, p] of top) if ((t * 1.2 + p) % 2 < .5) { g.fillStyle = '#ff5a5a'; g.fillRect(x, y, 1, 1) }
+    { const u = (t / 38) % 1.4; if (u < 1) { const x = u * W | 0, y = H * .14 + u * H * .05 | 0; g.fillStyle = '#cfd8ff'; g.fillRect(x, y, 2, 1); if ((t * 2 | 0) % 2) { g.fillStyle = '#ff5a5a'; g.fillRect(x - 1, y, 1, 1) } } }
+  } }
+}
+function space(W, H, { bar = 12, seed = 61, k: K = Math.min(1, H / 330) } = {}) {
+  const R = rng(seed), bg = new Pad(W, H), b = blot(seed), b2 = blot(seed + 9), NEB = ['#04040a', '#070712', '#0b0a1c', '#120f2a', '#1b1438', '#251a46', '#1a2a52', '#20406a'], tw = []
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const v = b(x / (90 * K), y / (60 * K)) * .7 + b2(x / (30 * K) + 9, y / (24 * K)) * .3, d = Math.max(0, 1 - Math.abs((y - H * .55) + (x - W / 2) * .35) / (H * .42)); bg.p[y * W + x] = num(band(NEB, Math.max(0, v - .38) * 1.5 * d, x, y, .3)) }
+  for (let i = 0; i < W * H / 260; i++) { const x = R() * W | 0, y = R() * H | 0, q = R(); bg.dot(x, y, q < .06 ? '#ffffff' : q < .25 ? '#aebcf0' : q < .4 ? '#f0c8a8' : '#4f587c'); if (q < .06) { tw.push([x, y, R() * 6.28, .6 + R() * 1.6]); if (q < .02) { bg.dot(x - 1, y, '#8f9ccf'); bg.dot(x + 1, y, '#8f9ccf'); bg.dot(x, y - 1, '#8f9ccf'); bg.dot(x, y + 1, '#8f9ccf') } } }
+  { const px = W * .76 | 0, py = H * .36 | 0, pr = Math.max(10, 30 * K | 0), n = noise(5); glowOn(bg, px, py, pr, '#6a7cff', [[1.5, .07], [1.2, .1]]); bg.oval(px, py, pr, pr, (u, v, x, y) => { const l = u * -.6 + v * -.55, s = n(v * 6 + u) ; return l > .45 ? (s > .5 ? '#b8c4ff' : '#9aa8f0') : l > 0 ? (s > .5 ? '#7d8be0' : '#6a78cc') : l > -.5 ? (s > .5 ? '#4a55a8' : '#3f4894') : '#262c66' }); for (let a = 0; a < 6.28; a += .01) { const x = px + Math.cos(a) * pr * 1.8, y = py + Math.sin(a) * pr * .42 + Math.cos(a) * pr * .22; if (Math.sin(a) > -.05 || Math.hypot(x - px, y - py) > pr) { bg.dot(x, y, '#d8c8a0'); bg.dot(x + Math.cos(a) * 2, y + Math.sin(a), '#9a8c78') } } }
+  { const px = W * .17 | 0, py = H * .7 | 0, pr = Math.max(4, 9 * K | 0); bg.oval(px, py, pr, pr, (u, v) => u * -.6 + v * -.5 > .2 ? '#f0a890' : u * -.6 + v * -.5 > -.4 ? '#c06a70' : '#6a3450') }
+  return { w: W, h: H, bg: bg.canvas(), draw(g, t) {
+    for (const [x, y, p, v] of tw) { const a = .5 + .5 * Math.sin(t * v + p); if (a < .4) { g.fillStyle = '#0a0a18'; g.globalAlpha = 1 - a * 2.5; g.fillRect(x, y, 1, 1) } } g.globalAlpha = 1
+    { const e = 17, u = (t % e) / 1.1, i = t / e | 0; if (u < 1) { const x0 = ((i * 977) % 70 + 15) / 100 * W, y0 = ((i * 613) % 40 + 5) / 100 * H; for (let j = 0; j < 14; j++) { g.globalAlpha = Math.max(0, 1 - j / 14) * (1 - u); g.fillStyle = '#ffffff'; g.fillRect(x0 + (u * 90 - j * 2) * K | 0, y0 + (u * 45 - j) * K | 0, j < 2 ? 2 : 1, 1) } g.globalAlpha = 1 } }
+  } }
+}
 /** 바닷가에서 있었던 일이 풍경에도 남는다: whale 고래가 지나가기 시작한 때, bow 바닷속 거북이 리본을 맸나 */
 export const LIVE = { whale: null, bow: 0 }
 /** 풍경을 만든다. low면 아래 3분의 1만 그린다: 낮은 화면에 맞춰 다시 짜고 위 가장자리는 점으로 흩어진다 */
 export function scene(k, W, H, { low = 0, bar = 12, time = 'day' } = {}) {
-  const w = WALLS[k]; if (!low) return w.make(W, H, { bar, time }); const full = Math.round(H * [0, .56, .62, .74, .62, .5, .5][k]), h = Math.round(H / 3) + 10, s = w.make(W, full, { bar, time, k: Math.min(1, H / 330) * .9 }), c = document.createElement('canvas'), g = c.getContext('2d'), n = noise(77), m = new Pad(W, 30); c.width = W; c.height = h
+  const w = WALLS[k]; if (!low) return w.make(W, H, { bar, time }); const full = Math.round(H * [0, .56, .62, .74, .62, .5, .5, .5, .6, .5][k]), h = Math.round(H / 3) + 10, s = w.make(W, full, { bar, time, k: Math.min(1, H / 330) * .9 }), c = document.createElement('canvas'), g = c.getContext('2d'), n = noise(77), m = new Pad(W, 30); c.width = W; c.height = h
   for (let x = 0; x < W; x++) for (let y = 0; y < 30; y++) if ((BAY[(y & 3) * 4 + (x & 3)] + .5) / 16 > (y - n(x * .02) * 12) / 17) m.dot(x, y, '#000000')
   const q = m.canvas(); return { w: W, h, low: 1, bg: null, draw(o, t) { g.setTransform(1, 0, 0, 1, 0, h - full); g.globalCompositeOperation = 'source-over'; g.drawImage(s.bg, 0, 0); s.draw(g, t); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'destination-out'; g.drawImage(q, 0, 0); o.clearRect(0, 0, W, h); o.drawImage(c, 0, 0) } }
 }
@@ -301,7 +334,10 @@ export const WALLS = {
   3: { t: '하늘섬', d: '구름 위에 떠 있는 집과 풍차, 지나가는 열기구', make: isles },
   4: { t: '바닷가', d: '물결이 밀려오고 야자수가 흔들려요', make: beach },
   5: { t: '숲속', d: '햇살이 드는 개울가. 사슴이 풀을 뜯어요', make: woods },
-  6: { t: '수정 동굴', d: '빛나는 수정과 지하 호수, 날아다니는 박쥐', make: cavern }
+  6: { t: '수정 동굴', d: '빛나는 수정과 지하 호수, 날아다니는 박쥐', make: cavern },
+  7: { t: '육각 타일', d: '검정과 회색. 빛이 천천히 지나가요', make: hexes },
+  8: { t: '밤 도시', d: '불 켜진 창과 지나가는 비행기', make: city },
+  9: { t: '깊은 우주', d: '별과 행성, 가끔 별똥별', make: space }
 }
 /** 펫이 나들이를 가면 바탕화면도 그곳이 된다 */
 export const TRIP = { beach: 4, forest: 5, cave: 6, hill: 2, isle: 3 }
