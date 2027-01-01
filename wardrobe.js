@@ -20,6 +20,7 @@ export const AURA = {
   twinkle: { st: [[0, 5, 'glint'], [19, 3, 'glint'], [19, 14, 'glint']], bit: ['glint'], c: 'pop', ms: 700, ev: 520 }, notes: { st: [[0, 4, 'nt'], [19, 2, 'nt']], bit: ['nt'], c: 'up', ms: 1100, ev: 900 },
   hearts: { st: [[0, 5, 'hrt'], [19, 3, 'hrt'], [19, 13, 'hrt']], bit: ['hrt'], c: 'up', ms: 1100, ev: 700 }, bubbles: { st: [[0, 2, 'bubble'], [17, 0, 'bubble']], bit: ['bubble'], c: 'float', ms: 3400, ev: 1100 },
   petals: { st: [[0, 4, 'spring'], [19, 1, 'spring'], [19, 12, 'spring'], [1, 13, 'spring']], bit: ['spring'], c: 'fall', ms: 2400, ev: 600, up: 1 }, snowy: { st: [[0, 3, 'flake'], [19, 5, 'winter'], [19, 14, 'flake'], [0, 12, 'winter']], bit: ['flake', 'winter'], c: 'fall', ms: 2400, ev: 450, up: 1 },
+  fireflies: { st: [[0, 6, 'summer'], [19, 2, 'summer'], [18, 15, 'summer']], bit: ['summer'], c: 'float', ms: 3400, ev: 900 }, autumn: { st: [[0, 3, 'fall'], [19, 6, 'leaf'], [1, 14, 'fall']], bit: ['fall', 'leaf'], c: 'fall', ms: 2400, ev: 550, up: 1 },
   stardust: { st: [[0, 4, 'glint'], [18, 0, 'glint'], [19, 9, 'glint'], [0, 13, 'glint'], [19, 17, 'glint']], bit: ['glint', 'glint', 'star'], c: 'pop', ms: 800, ev: 300 },
 }
 export const MOVED = { glasses: 'eye', shades: 'eye', cape: 'back', wings: 'back' } // 예전에는 모두 장신구였다
@@ -36,6 +37,7 @@ export function tone(c, dye, all) {
   const l = (a[0] * .3 + a[1] * .59 + a[2] * .11) / 255, k = l > .72 ? (l - .72) * 1.6 : l < .42 ? -(.42 - l) * 1.1 : 0; return out(d.map(v => k > 0 ? v + (255 - v) * k : v * (1 + k)))
 }
 export const HAT3 = {
+  cloudhat: [['...ooo.....', '..owwwooo..', '.owwwwwwwo.', 'owwwwwwwwSo', '.ooooooooo.'], 3], moonhat: [['....oooo...', '...oyyYo...', '..oyyoo....', '..oyyo.....', '..oyyoo....', '...oyyyo...', '....oooo...'], 5], cakehat: [['.....r.....', '....oro....', '..ooowooo..', '.owwwwwwwo.', '.opppppppo.', '.owwwwwwwo.', '.ooooooooo.'], 5], tuliphat: [['...o.o.o...', '..opopopo..', '..opppppo..', '...opppo...', '....ogo....', '..oggGggo..', '.ooooooooo.'], 5], // 뽑기에만 (0.9.154)
   comet: [['.......oo..', '..BB..oYYo.', '.BwwBoyYYyo', '..BBwByyyo.', '....BBooo..'], 4], aurora: [['.o...o...o.', 'oBo.oYo.opo', 'oBBoggGoppo', 'oBggGYpppno', '.ooooooooo.'], 4],
   tanuki: [['......oo...', '....ooGgo..', '...oggGgo..', '..oggGggo..', '..ogGgoo...', '...ooo.....'], 4],
   bloom: [['......p.p..', '.....ppypp.', '......ppp..'], 2], sproutpin: [['...gg.gg...', '..gGggGgg..', '....gGg....', '.....G.....'], 4], bucket: [['...ooooo...', '..obBbbbo..', '..obbbbbo..', '.obbbbbbbo.', 'obbbbbbbbbo', '.ooooooooo.'], 5],
@@ -73,7 +75,7 @@ export const NECK = {
   acornneck: [['#7A4A24', '#A9774A'], ['.TTT.', 'TtTtT', '.nnn.', '..n..'], 0],
   bandana: [['#D9483F'], ['rrrrrrr', '.rwrwr.', '..rrr..'], 0], tie: [['#FFF8E8'], ['.r.', 'rRr', '.r.', '.r.'], 0], bell: [['#3E7CB1'], ['.y.', 'yYy', 'yoy'], 0], bigbow: [['#F08AA5'], ['oo...oo', 'oppoppo', 'oppoppo', 'oo...oo'], -1], lei: [['#F39AB0', '#F6C945'], ['g.p.y.g'], 1], pearl: [['#FFF8E8', '#C4C0CF'], ['.w.', 'wSw'], 1],
 }
-export const BACK = { bindle: ['..oooo', '.ogggg', 'oggwgg', 'ogwggg', '.ogggw', '..oooo'], leafwing: ['.oooo.', 'ogGggo', 'oggGgg', '.oggGg', '..oggg', '...ooo'], batwing: ['o.....', 'oko...', 'okkooo', 'okkkkk', 'okokkk', 'o..okk'], butterfly: ['.ooo..', 'obBwoo', 'obBBbb', '.oobbb', '.oyBbb', '..oooo'], pack: ['..oooo', '.orrrr', '.orRrr', '.orrrr', '.oRRRR', '..oooo'] }
+export const BACK = { fairywing: ['.ooo..', 'opwpo.', 'oppwpo', '.opppp', '.oBBpp', '..oooo'], dragonwing: ['oo....', 'oro...', 'orrooo', 'orRrrr', 'oRoRrr', 'o..oRr'], bindle: ['..oooo', '.ogggg', 'oggwgg', 'ogwggg', '.ogggw', '..oooo'], leafwing: ['.oooo.', 'ogGggo', 'oggGgg', '.oggGg', '..oggg', '...ooo'], batwing: ['o.....', 'oko...', 'okkooo', 'okkkkk', 'okokkk', 'o..okk'], butterfly: ['.ooo..', 'obBwoo', 'obBBbb', '.oobbb', '.oyBbb', '..oooo'], pack: ['..oooo', '.orrrr', '.orRrr', '.orrrr', '.oRRRR', '..oooo'] }
 export const HAND = {
   glim: [['..oo..', '.orro.', 'oyYYyo', 'oYwwYo', 'oyYYyo', '.orro.', '..oo..'], -2],
   posy: [['.p.p..', 'ppypp.', '.ppp..', '..G...', '.GG...', '..G...'], -3], lolly: [['.ooo..', 'orwro.', 'owrwo.', 'orwro.', '.ooo..', '..w...', '..S...'], -4], mug: [['.S..S.', '..S...', 'oooooo', 'owwwwo', '.otto.', '.owwo.', '.oooo.'], -3], novel: [['oooooo', 'obwwbo', 'obBbbo', 'obbbbo', 'oooooo'], -1],
