@@ -16,7 +16,7 @@ const fit = (img, w, h, W, H) => { const k = Math.max(1, Math.floor(Math.min(W /
 let pick = null
 /** o: { S, looks, bare, finds, icons, whence, feel, season, go(칸, 속칸) } */
 export function info(o) {
-  const { S } = o, L = { ...E.LOOK0, ...S.look }, me = el('section', 'me'), tip = el('div', 'metip'), all = {}, plain = S.opt.theme > 3
+  const { S } = o, L = { ...E.LOOK0, ...S.look }, me = el('section', 'me'), tip = el('div', 'metip'), all = {}, plain = S.opt.theme >> 1 === 2
   const show = k => { const d = all[k] ?? all.bond; tip.innerHTML = `<div><b>${d.t}</b><small>${d.d}</small></div>`; if (d.go) { const b = el('button', '', d.gl); b.onclick = d.go; tip.append(b) } }
   /** 설명은 누른 묶음 바로 아래로 옮긴다. 옮겨도 누른 칸은 제자리에 보이게 스크롤을 맞춘다 */
   const put = b => { const g = b.closest('.metop, .mestat, .mesk, .mebag'), m = me.closest('main'), y = b.getBoundingClientRect().top; if (tip.previousElementSibling !== g) { g.after(tip); if (m) m.scrollTop += b.getBoundingClientRect().top - y } tip.scrollIntoView({ block: 'nearest' }) }, near = b => tip.previousElementSibling === b.closest('.metop, .mestat, .mesk, .mebag')

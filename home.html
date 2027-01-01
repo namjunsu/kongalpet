@@ -155,4 +155,90 @@ nav button.hop img{animation:navhop .36s steps(1)}@keyframes navhop{0%{translate
 html.ph nav .dot{right:calc(50% - 21px);top:4px}.six.fit.big button,.f{font-size:12px}
 nav .run{margin:0!important;max-width:none!important;max-height:none!important;position:absolute;bottom:100%;left:0;z-index:7;pointer-events:none;image-rendering:pixelated}
 @media(prefers-reduced-motion:reduce){nav button.hop img{animation:none}}
+/* 0.9.161 색 테마 둘: 미드나이트(6)·그래파이트(7). 어두운 바탕에 포인트 한 색, 각진 테두리 대신 둥근 칸 */
+[data-t="6"]{--bg:#0B1020;--card:#161C33;--acc:#7CF0C8;--hov:#222B4D;--sub:#9FB0D9;--no:#121830;--nav:#161C33;--nav2:#222B4D;--red:#FF8FA3;--ink:#E6ECFF;--line:#05070F;--on:#08261C;--soft:#222B4D;--slot:#121830;--slot2:#222B4D}
+[data-t="7"]{--bg:#15161A;--card:#24262D;--acc:#FFB84D;--hov:#30333C;--sub:#A4A9B5;--no:#1B1C21;--nav:#1D1F25;--nav2:#2A2D35;--red:#FF8A7A;--ink:#ECEDF0;--line:#0A0A0C;--on:#1A1206;--soft:#30333C;--slot:#1B1C21;--slot2:#30333C}
+:is([data-t="6"],[data-t="7"]){--px:0 0 0 1px #ffffff1c;--up:none;color:var(--ink)}
+:is([data-t="6"],[data-t="7"]) :is(button,input,.row,.f,.badge,.note,.code,.log,.diary,.bar,.pal,.ware,.dgs,.news,.look){border-radius:12px}
+:is([data-t="6"],[data-t="7"]) :is(button.main,button.on){box-shadow:none}
+:is([data-t="6"],[data-t="7"]) .seg button.on{background:var(--acc);color:var(--on)}
+:is([data-t="6"],[data-t="7"]) input{color-scheme:dark}
+:is([data-t="6"],[data-t="7"]) .f.no img{filter:brightness(0) invert(1) opacity(.2)}
+:is([data-t="6"],[data-t="7"]) .acts button:not(.on) img{filter:none}
+:is([data-t="6"],[data-t="7"]) .st1.on{color:#9BE0A6}
+:is([data-t="6"],[data-t="7"]) .topbar{background:var(--bg);color:var(--ink)}
+:is([data-t="6"],[data-t="7"]) .topbar button{border-radius:99px;background:var(--card);color:var(--ink)}
+:is([data-t="6"],[data-t="7"]) .topbar button.on{background:var(--acc);color:var(--on)}
+:is([data-t="6"],[data-t="7"]) nav{background:var(--card);margin:0 10px 10px;padding:7px;border-radius:20px;box-shadow:0 0 0 1px #ffffff1c}
+:is([data-t="6"],[data-t="7"]) nav button{clip-path:none;border-radius:14px;box-shadow:none;background:none;color:var(--sub);font-size:12px}
+:is([data-t="6"],[data-t="7"]) nav button:hover:not(:disabled){background:var(--hov)}
+:is([data-t="6"],[data-t="7"]) nav button.on{box-shadow:none;color:var(--on)}
+[data-t="6"] nav button.on{box-shadow:0 0 14px #7CF0C888}
+[data-t="7"] nav button:not(.on) img{filter:grayscale(1) brightness(1.2)}
+:is([data-t="6"],[data-t="7"]) .dgs{border:0}
+/* 꽉 찬 첫 화면 */
+#a{position:relative}
+html.gf .topbar{position:absolute;left:0;right:0;top:0;z-index:8;background:none;padding:10px 12px;gap:8px;pointer-events:none}
+html.gf .topbar>*{pointer-events:auto}
+html.gf .topbar span,html.gf .topbar button{background:#0B1020CC;color:#fff;padding:5px 11px;border-radius:99px;box-shadow:none;clip-path:none}
+html.gf nav{position:absolute;left:12px;right:12px;bottom:12px;margin:0;z-index:8}
+html.gf:not([data-t="6"],[data-t="7"]) nav{box-shadow:0 0 0 3px var(--line)}
+main.gf{padding:0;overflow:hidden;position:relative;gap:0;background:var(--bg)}
+.gfx{position:absolute;inset:0 0 150px;container-type:size;image-rendering:pixelated;overflow:hidden}
+.gfx.rm{background:#0000 50% 100%/auto 100% no-repeat}
+.gfx.rm::after{content:'';position:absolute;inset:auto 0 0;height:30px;background:linear-gradient(#0000,var(--bg));pointer-events:none}
+.gfx .gme{position:absolute;left:50%;bottom:6.6%;width:48.07cqh;translate:-50% 0;cursor:pointer;animation:gidle 1.6s steps(2) infinite}
+.gfx .gme.pat{animation:gpat .4s steps(4)}
+.gfx .gnm{position:absolute;left:50%;top:92px;translate:-50% 0;background:#0B1020CC;color:#fff;padding:6px 14px;border-radius:99px;font-weight:400;white-space:nowrap;font-size:var(--f16)}
+.gfx .gnm small{margin-left:8px;opacity:.75;font-size:12px}
+@keyframes gidle{50%{translate:-50% -4px}}
+@keyframes gpat{30%{translate:-50% -22px}60%{translate:-50% 0}80%{translate:-50% -8px}}
+.gft{position:absolute;left:12px;right:12px;top:50px;z-index:6;display:flex;gap:6px;align-items:center}
+.gft .seg{flex:none;gap:4px;flex-wrap:nowrap;position:static;margin:0;padding:0;background:none}
+.gft button{flex:none;min-height:0;padding:5px 9px;font-size:12px;border-radius:99px;background:#0B1020CC;color:#fff;box-shadow:none;clip-path:none}
+.gft .seg button.on{background:var(--acc);color:var(--on)}
+.gft .cam{font-size:0;width:30px;height:28px;padding:0;background:#0B1020CC 50%/16px no-repeat;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath fill='%23fff' d='M2 1h3v1h2v5H0V2h2zM3 3v3h2V3z'/%3E%3C/svg%3E")}
+.gft .gpk{margin:0 0 0 auto;width:auto;max-width:112px;min-width:0;gap:4px}
+.gft .gpk em,.gft .gpk small{display:none}
+.gft .gpk.new{background:var(--acc);color:var(--on)}
+.gft .gpk b{font-weight:400}
+.gfn{position:absolute;left:12px;right:12px;top:140px;z-index:6;display:grid;gap:8px}
+.gfn:empty{display:none}
+main.gf>.acts{position:absolute;left:12px;right:12px;bottom:88px;z-index:6;margin:0;gap:8px}
+main.gf>.acts button{min-height:60px;border-radius:16px;background:#0B1020CC;color:#fff;box-shadow:0 0 0 1px #ffffff26;clip-path:none;font-size:12px;padding:6px 2px 5px}
+main.gf>.acts button img{filter:none!important}
+main.gf>.acts small{display:block;opacity:.75;font-size:11px}
+main.gf>.acts button.on,main.gf>.acts button.cta{background:var(--acc);color:var(--on);box-shadow:none}
+main.gf>.acts button:hover:not(:disabled){background:#1c2547}
+main.gf>.acts button.cta:hover:not(:disabled){background:var(--acc);filter:brightness(1.08)}
+.dgs.full{position:absolute;inset:0;border:0;border-radius:0!important;padding:92px 16px 0;display:flex;flex-direction:column;background-size:auto 100%;background-position:50% 100%}
+.dgs.full::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 62%,#0000 34%,#0008);pointer-events:none}
+.dgs.full>*{position:relative}
+.dgs.full .dgn{font-size:30px}
+.dgs.full .dgf{flex:1;height:auto;padding-bottom:9cqh;justify-content:space-between}
+.dgs.full .dgf img{width:150px}
+.dgs.full .dgf .fo{width:170px}
+.dgs.full .dgf .fo.boss{width:220px}
+.dgs.full .dgf i{width:130px;height:12px;border-radius:6px;border:1px solid #fff3;overflow:hidden}
+.dgs.full .dgf span{min-width:150px;gap:8px}
+.dgz{display:flex;gap:5px;margin-top:8px}
+.dgf span{position:relative}
+.dgf .dmg{position:absolute;top:-34px;translate:-50% 0;font-size:26px;color:#FFE066;text-shadow:2px 2px 0 #000;pointer-events:none;animation:dmg .8s steps(8) forwards;z-index:3}
+.dgf .dmg.b{color:#FF8FA3;font-size:20px}
+.dgf span.hit img{animation:hit1 .3s steps(3)!important}
+@keyframes dmg{to{translate:-50% -46px;opacity:0}}
+@keyframes hit1{33%{filter:brightness(1.7)}66%{translate:6px 0}}
+@media(prefers-reduced-motion:reduce){.gfx .gme,.dgf span.hit img{animation:none!important}}
+/* 상점: 상인이 서 있고 물건은 큰 그림 칸 */
+.hero.sm.stand{background:repeating-linear-gradient(90deg,#E4766E 0 36px,#FFF1E8 36px 72px) 0 0/100% 18px no-repeat,linear-gradient(#3B2A4A,#6B3E5A);border-radius:12px;padding-top:30px}
+p.sub.hello{align-self:center;background:#fff;color:#3a2230;padding:6px 14px;border-radius:14px;margin-top:-6px}
+.shop{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.shop .ware{position:relative;display:grid;justify-items:center;gap:5px;padding:12px 5px 8px;background:var(--card);box-shadow:var(--px);min-width:0}
+.shop .ware>img{width:64px;height:56px;object-fit:contain;image-rendering:pixelated}
+.shop .ware>b{font-weight:400;font-size:12px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shop .ware button{display:flex;align-items:center;gap:4px;padding:4px 10px;min-height:0;font-size:var(--f14);border-radius:99px}
+.shop .ware button img{width:16px;height:16px;object-fit:contain;image-rendering:pixelated}
+.shop .ware u{text-decoration:none;position:absolute;left:-3px;top:-6px;z-index:1;font-style:normal;font-size:11px;background:#E8604E;color:#fff;padding:2px 7px;border-radius:99px}
+.shop .ware.pick{box-shadow:0 0 0 2px var(--acc)}
+.shop .ware.got{opacity:.5}
 </style><link rel="stylesheet" href="web.css"></head><body><div id="a"></div><script src="frame.js"></script><script type="module" src="home.js"></script></body></html>

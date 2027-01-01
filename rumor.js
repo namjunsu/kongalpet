@@ -12,7 +12,7 @@ export const RUMOR = [
   ['focus', '25분만 같이 집중해 볼래요? 저는 옆에 앉아만 있을게요', '@focus', s => !s.focused && !s.focus],
   ['calm', '말로 하면 안 되는 말이 있을 땐 뽁뽁이가 있어요', '@calm', s => !s.bopAt && isOpen(s, 'job.mon')],
   ['cal', '구글 캘린더를 보여 주면 회의 10분 전에 제가 알려 줄 수 있대요', 'cal', (s, c) => !!c.cal && isOpen(s, 'job.bell')],
-  ['work', '표나 문서처럼 보이는 변장 화면이 있어요. 뒤로 누가 지나가도 괜찮아요', 'look', (s, c) => !c.phone && !(s.opt.theme >= 4)],
+  ['work', '표나 문서처럼 보이는 변장 화면이 있어요. 뒤로 누가 지나가도 괜찮아요', 'look', (s, c) => !c.phone && !(s.opt.theme >> 1 === 2)],
   ['say', '개발자에게 바라는 걸 적어 보내면 진짜로 읽는대요. 하고 싶은 말 있어요?', 'help', s => s.days >= 5 && !s.today.fb],
 ]
 /** 지금 들려줄 소문. 처음 이레는 하루에 하나, 그다음은 사흘에 하나. 다른 것을 물어본 날에는 쉰다 */
