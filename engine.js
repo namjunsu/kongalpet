@@ -28,6 +28,7 @@ export const JOBS = {
   cook: { name: '요리', d: ['냄비를 걸고 요리를 시작해요', '전설의 라면을 끓일 수 있어요', '요리 달인. 귀한 요리를 더 자주 해요'] },
   garden: { name: '텃밭', d: ['텃밭을 일구고 물을 줘요', '네잎클로버를 찾기 시작해요', '텃밭 달인. 귀한 것을 더 자주 거둬요'] }, ...JOBS2,
 }
+export const TOPJOB = 6, stars = r => r > 3 ? '★★★+' + (r - 3) : '★'.repeat(r); for (const k in JOBS) JOBS[k].d = [...JOBS[k].d, ...[1, 2, 3].map(n => `${JOBS[k].name} 수련 ${n}단. 귀한 것이 ${['조금', '한층', '훨씬'][n - 1]} 더 나와요${n === 3 ? ' (끝)' : ''}`)] // 달인 위의 수련 세 단계. 다 자란 뒤에도 배울 것이 남는다
 export const TRAITS = {
   quick: { name: '빠른 발', d: ['물건을 15% 더 자주 찾아요', '물건을 30% 더 자주 찾아요'] },
   busy: { name: '부지런함', d: ['광산 일을 15% 더 빨리 해요', '광산 일을 30% 더 빨리 해요'] },
@@ -103,14 +104,14 @@ const note = (s, now, t) => { s.log.unshift({ t: now, m: t }); s.log.length = Ma
 
 export function options(s) {
   const o = [], own = Object.keys(s.jobs)
-  for (const k in JOBS) if (own.includes(k) ? s.jobs[k] < 3 : own.length < 2) o.push({ t: 'job', k, r: (s.jobs[k] ?? 0) + 1 })
+  for (const k in JOBS) if (own.includes(k) ? s.jobs[k] < TOPJOB : own.length < 2) o.push({ t: 'job', k, r: (s.jobs[k] ?? 0) + 1 })
   for (const k in TRAITS) if ((s.traits[k] ?? 0) < 2) o.push({ t: 'trait', k, r: (s.traits[k] ?? 0) + 1 })
   return o
 }
 const shuffle = (a, rnd) => { for (let i = a.length - 1; i > 0; i--) { const j = rnd() * (i + 1) | 0;[a[i], a[j]] = [a[j], a[i]] } return a }
 function deal(s, rnd, ev) {
   if (s.offer) return; const J = jobDue(s); if (!J && !traitDue(s)) return; let all = options(s)
-  all = all.filter(o => J ? o.t === 'job' && (Object.keys(s.jobs).length < 2 ? o.r === 1 : o.r === 3) : o.t === 'trait'); if (all.length) { all = shuffle(all, rnd); const Y = J ? [] : whyTrait(s).slice(0, 2).map(q => q[0]); /* 첫 버릇은 그동안 해 준 일에서 나온 것이 앞에 온다 */ if (Y.length) all = [...Y.map(k => all.find(o => o.k === k)).filter(Boolean), ...all.filter(o => !Y.includes(o.k))]; s.offer = J ? all : all.slice(0, 3); ev.push({ k: 'offer', job: J ? 1 : 0 }) }
+  all = all.filter(o => J ? o.t === 'job' && (Object.keys(s.jobs).length < 2 ? o.r === 1 : o.r >= 3) : o.t === 'trait'); if (J && all.length) { const lo = Math.min(...all.map(o => o.r)); all = all.filter(o => o.r === lo) /* 낮은 쪽부터 올린다: 한 재주만 앞서가지 않는다 */ } if (all.length) { all = shuffle(all, rnd); const Y = J ? [] : whyTrait(s).slice(0, 2).map(q => q[0]); /* 첫 버릇은 그동안 해 준 일에서 나온 것이 앞에 온다 */ if (Y.length) all = [...Y.map(k => all.find(o => o.k === k)).filter(Boolean), ...all.filter(o => !Y.includes(o.k))]; s.offer = J ? all : all.slice(0, 3); ev.push({ k: 'offer', job: J ? 1 : 0 }) }
 }
 /** 오늘 처음 만난 날을 센다. 하루에 한 번, 시계를 되돌려도 늘지 않는다 */
 export function meet(s, now, rnd = Math.random) {
@@ -131,7 +132,7 @@ function evolve(s, now, rnd, ev) {
 export function roll(s, rnd, now = s.last) {
   const c = combo(s), src = [['base', 1], [seasonOf(now), 1], ...(isNight(now) ? [['moon', .8]] : []), ...Object.entries(s.jobs).map(([k, r]) => [k, 1 + r]), ...(c ? [[c.id, 3]] : [])]
   let x = rnd() * src.reduce((a, b) => a + b[1], 0), from = src[0][0]; for (const [k, w] of src) { from = k; if ((x -= w) < 0) break }
-  const r = s.jobs[from] ?? (c?.id === from ? 3 : 1), luck = 1 + .35 * (s.traits.eye ?? 0) + (r === 3 ? .5 : 0)
+  const r = s.jobs[from] ?? (c?.id === from ? 3 : 1), luck = 1 + .35 * (s.traits.eye ?? 0) + (r >= 3 ? .5 + .12 * (r - 3) : 0)
   const pool = Object.keys(FINDS).filter(k => FINDS[k][1] === from && !(FINDS[k][2] === 3 && r < 2 && from !== 'moon')).map(k => [k, WEIGHT[FINDS[k][2]] * (FINDS[k][2] > 1 ? luck : 1) * (s.finds[k] ? 1 : 1 + .5 * (s.traits.nose ?? 0))])
   x = rnd() * pool.reduce((a, b) => a + b[1], 0); for (const [k, w] of pool) if ((x -= w) < 0) return { id: k, src: from }
   return { id: pool[0][0], src: from }
@@ -440,7 +441,7 @@ const grew = o => Number.isInteger(o.stage) ? null : legacy(o)
 /** 버전이 달라도 오가게: 이 판(HERE)보다 뒤에 생긴 맨 위 칸은 뜻을 몰라도 그대로 실어 나른다.
  * 새 맨 위 칸을 만들면 NEWKEY에 「칸: 처음 생긴 VER」을 적는다(안 적으면 home.test가 멈춘다). 그러면 옛 판 기기에 다녀와도 그 칸이 남는다.
  * 옛 판이 걸러 버리는 것(새 동물·재주·물건 같은 목록 안의 새 이름)을 더할 때는 host.js의 NEED를 올린다. */
-export const HERE = 65, NEWKEY = { hab: 61, nest: 63, wk: 64 }
+export const HERE = 66, NEWKEY = { hab: 61, nest: 63, wk: 64 }
 const NKEY = /^[a-z][A-Za-z0-9]{0,15}$/, newer = nk => Object.fromEntries(Object.entries(nk && typeof nk === 'object' ? nk : {}).filter(([k, v]) => NKEY.test(k) && Number.isInteger(v) && v > HERE && v < 1e6).slice(0, 40))
 function carry(o, b) { const N = newer(o.nk); let room = 30000, any = 0; b.nk = { ...NEWKEY }; for (const k in N) { if (k in b || o[k] === undefined) continue; let n; try { n = JSON.stringify(o[k]).length } catch { continue } if (n > room) continue; room -= n; b[k] = structuredClone(o[k]); b.nk[k] = N[k]; any = 1 } if (any) { b.nkp = typeof o.nkp === 'string' ? o.nkp.slice(0, 60) : b.pid; b.nkv = Math.min(HERE, Number.isInteger(o.nkv) ? o.nkv : HERE) } }
 /** 옛 판 기기에서 새 아이로 바뀌었으면, 그 기기가 몰라서 그대로 둔 「펫에 딸린 칸」은 앞 아이 것이니 버린다 */
@@ -452,7 +453,7 @@ export function clean(o) {
   const s = load(o); if (!s) return null; const num = (v, a, b, d = 0) => typeof v === 'number' && v >= a && v <= b ? v : d, str = (v, n) => typeof v === 'string' ? v.slice(0, n) : '', has = Object.hasOwn, b = create(o.pet, str(o.name, 8), num(o.born, 0, FAR)), T = 1e9
   const map = (x, L, m) => Object.fromEntries(Object.entries(x ?? {}).filter(([k, v]) => has(L, k) && Number.isInteger(v) && v > 0 && v <= m)), arr = (x, n) => Array.isArray(x) ? x.slice(0, n) : []
   for (const k of ['acorn', 'bond', 'petted', 'secs', 'xp']) b[k] = num(s[k], 0, T); b.lv = Math.floor(num(s.lv, 1, 999, 1)); b.stage = Math.floor(num(s.stage, 0, 5, 3)); b.days = Math.floor(num(s.days, 0, 9999, 1)); b.up = Math.floor(num(s.up, 0, GROWN, 0)); b.cdy = POTION[has(POTION, s.cdy?.k) ? s.cdy.k : '']?.h ? { k: s.cdy.k, to: num(s.cdy.to, 0, FAR) } : null; b.metAt = num(s.metAt, 0, FAR); b.grewAt = num(s.grewAt, 0, FAR); b.wait = num(s.wait, 0, 999, 60); b.gift = num(s.gift, 0, 9999, 300); b.petAt = num(s.petAt, 0, FAR); b.favOn = s.favOn ? 1 : 0
-  b.jobs = Object.fromEntries(Object.entries(map(s.jobs, JOBS, 3)).slice(0, 2)); b.traits = map(s.traits, TRAITS, 2); if (b.stage > 3 && !combo(b)) b.stage = 3; if (b.stage < 3) b.jobs = {}; b.finds = map(s.finds, FINDS, T); b.decor = [...new Set(arr(s.decor, 60))].filter(k => has(DECOR, k)); b.stow = [...new Set(arr(s.stow, 60))].filter(k => b.decor.includes(k)); b.small = map(s.small, LITTLE, T); b.tips = { food: s.tips.food ? 1 : 0, hide: num(s.tips.hide, 0, 9), how: num(s.tips.how, 1, 9, 9), gift: s.tips.gift ? 1 : 0 }; b.nature = has(NATURES, s.nature) ? s.nature : b.nature; b.fav = FOOD.includes(s.fav) ? s.fav : b.fav; b.call = str(s.call, 8)
+  b.jobs = Object.fromEntries(Object.entries(map(s.jobs, JOBS, TOPJOB)).slice(0, 2)); b.traits = map(s.traits, TRAITS, 2); if (b.stage > 3 && !combo(b)) b.stage = 3; if (b.stage < 3) b.jobs = {}; b.finds = map(s.finds, FINDS, T); b.decor = [...new Set(arr(s.decor, 60))].filter(k => has(DECOR, k)); b.stow = [...new Set(arr(s.stow, 60))].filter(k => b.decor.includes(k)); b.small = map(s.small, LITTLE, T); b.tips = { food: s.tips.food ? 1 : 0, hide: num(s.tips.hide, 0, 9), how: num(s.tips.how, 1, 9, 9), gift: s.tips.gift ? 1 : 0 }; b.nature = has(NATURES, s.nature) ? s.nature : b.nature; b.fav = FOOD.includes(s.fav) ? s.fav : b.fav; b.call = str(s.call, 8)
   b.pouch = Math.floor(num(s.pouch, 0, MINE.full, 0)); b.dug = Math.floor(num(s.dug, 0, T, 0)); b.earned = Math.floor(num(s.earned, 0, T, 0)); b.shift = num(s.shift, 0, 900, 180); for (const k in CHORES) if (num(s.best?.[k], 1, CHORES[k].max, 0)) b.best[k] = Math.floor(s.best[k]); cleanRoom(b, s); P.cleanPals(b, s, washed, GIFTS, goodSecret)
   b.rare = Math.floor(num(s.rare, 0, 3, 0)); b.egg = num(s.egg, 0, EGG, 0); b.hatched = s.hatched ? 1 : 0; b.mood = num(s.mood, 0, 100, 60); b.care = num(s.care, 0, FAR, b.last); b.sulk = num(s.sulk, 0, FAR, 0)
   b.forms = [...new Set(arr(s.forms, 20))].filter(k => typeof k === 'string' && has(HIDDEN, k)); b.secrets = Object.fromEntries(Object.entries(s.secrets ?? {}).filter(([k, v]) => has(SECRETS, k) && num(v, 1, FAR))); b.dia = Math.floor(num(s.dia, 0, 1e6, LUCK.start)); b.cured = Math.floor(num(s.cured, 0, 9999, 0)); { const q = s.luck?.last, ok = q && ['decor', 'wear', 'room'].includes(q.t) && typeof q.id === 'string' && (q.t === 'decor' ? has(DECOR, q.id) : q.t === 'wear' ? has(WEAR, q.id) : has(ROOM, q.id.split('.')[0]) && has(ROOM[q.id.split('.')[0]], q.id.split('.')[1] ?? '')); b.luck = { n: Math.floor(num(s.luck?.n, 0, 1e6, 0)), miss: Math.floor(num(s.luck?.miss, 0, 9999, 0)), last: ok ? { t: q.t, id: q.id, g: num(q.g, 0, 3), name: str(q.name, 20) } : null } } b.wear = [...new Set(arr(s.wear, 200))].filter(k => has(WEAR, k)); b.sets = cleanSets(s.sets, b.wear); b.duos = [...new Set(arr(s.duos, 60))].filter(k => typeof k === 'string' && has(DUOS, k)); b.badge = Object.fromEntries(Object.entries(s.badge).filter(([k, v]) => has(BADGES, k) && num(v, 1, FAR))); b.focused = Math.floor(num(s.focused, 0, T)); b.focus = num(s.focus, 0, FAR); b.wants = Math.floor(num(s.wants, 0, T)); for (const k in s.spot) spot(b, k, s.spot[k]); b.evo = cleanEvo(s.evo); b.tour = cleanTour(s.tour); for (const k of LOOKS) setLook(b, k, s.look?.[k]); for (const k in OPTS) setOpt(b, k, s.opt[k]); b.offer = null
