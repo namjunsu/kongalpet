@@ -185,7 +185,7 @@ html.gf nav{position:absolute;left:12px;right:12px;bottom:12px;margin:0;z-index:
 html.gf:not([data-t="6"],[data-t="7"]) nav{box-shadow:0 0 0 3px var(--line)}
 main.gf{padding:0;overflow:hidden;position:relative;gap:0;background:var(--bg)}
 .gfx{position:absolute;inset:0 0 150px;container-type:size;image-rendering:pixelated;overflow:hidden}
-.gfx.rm{background:#0000 50% 100%/auto 100% no-repeat}
+.gfx.rm{background:none;inset:0 0 166px}.gfx.rm::after{height:10px!important}.gfx .live{position:absolute;inset:0;align-items:flex-end;cursor:pointer}
 .gfx.rm::after{content:'';position:absolute;inset:auto 0 0;height:30px;background:linear-gradient(#0000,var(--bg));pointer-events:none}
 .gfx .gme{position:absolute;left:50%;bottom:6.6%;width:48.07cqh;translate:-50% 0;cursor:pointer;animation:gidle 1.6s steps(2) infinite}
 .gfx .gme.pat{animation:gpat .4s steps(4)}
