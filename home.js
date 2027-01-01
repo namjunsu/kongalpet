@@ -264,7 +264,7 @@ let had = 0
 const setMode = k => { localStorage.nowork = 1; for (const [i, v] of modeSet(k, S?.opt ?? E.DEF)) api.cmd('opt', i, v) }
 /** 처음 만나는 장면(meet.js). 다 고르면 펫이 태어난다. 폰에서는 어디서 지낼지를 묻지 않는다 */
 function first1() {
-  meet(A, { phone: api.phone ? 1 : 0, season: E.seasonOf(Date.now()), names: E.PETS, known: E.known(null), josa: E.josa, odds: odds().replace('나와요. ', '나와요.<br>'), boot: () => DV.boot, up: () => !!DV.up, had: () => { had = 1; draw(1) }, done: q => { metOff(); api.cmd('start', q.pet, q.name); if (!api.phone) setMode(q.mode); if (DV.boot != null && !!DV.boot !== !!q.boot) api.cmd('boot', q.boot); adding = false; name = ''; tab = 'pet' } })
+  meet(A, { phone: api.phone ? 1 : 0, season: E.seasonOf(Date.now()), names: E.PETS, known: E.known(null), josa: E.josa, odds: odds().replace('나와요. ', '나와요.<br>'), boot: () => DV.boot, up: () => !!DV.up, had: () => { had = 1; draw(1) }, done: q => { metOff(); api.cmd('start', q.pet, q.name); if (!api.phone) { localStorage.gf1 = 1 /* 새로 시작한 사람은 고른 모드의 색 그대로(0.9.161~162는 「눈에 띄면 안 돼요」를 골라도 미드나이트로 바뀌었다) */; setMode(q.mode); if (q.mode !== 'low') api.cmd('opt', 'theme', 6) } if (DV.boot != null && !!DV.boot !== !!q.boot) api.cmd('boot', q.boot); adding = false; name = ''; tab = 'pet' } })
 }
 /** 이미 키우던 펫이 있는 사람 */
 function had1() {
@@ -455,7 +455,7 @@ const DGS = `<b class="dgn"></b><small class="dgt"></small><div class="dgz"></di
 /** 맞은 만큼 숫자가 튀어 오른다 */
 function dgPop(box, n, cls) { if (!box || !(n >= 1)) return; const b = h('b', 'dmg ' + cls, '-' + dgNum(Math.round(n))); b.style.left = 30 + Math.random() * 40 + '%'; box.append(b); box.classList.remove('hit'); void box.offsetWidth; box.classList.add('hit'); setTimeout(() => b.remove(), 800) }
 /** PC의 첫 화면: 장면이 창을 꽉 채우고 글은 숫자와 작은 단추만 얹는다(만든 사람: 「게임같이 꽉 차야 하는데 글이 우선이다」). 던전에 가 있으면 싸우는 장면, 집에 있으면 방 */
-const gfOK = () => !api.phone && (S.opt.theme ?? 0) >> 1 !== 2 && S.tips.how > 8 && !S.out && !S.egg && !S.hide
+const gfOK = () => !api.phone && (S.opt.theme ?? 0) >> 1 !== 2 && S.tips.how > 3 && !S.out && !S.egg && !S.hide
 function gfront(m, pre, G, pk) {
   const sc = h('div', 'gfx'), top = h('div', 'gft'), nt = h('div', 'gfn'), q = S.dg, seg = pre.find(e => e.matches('.seg')), cam = pre.find(e => e.matches('.today1'))?.querySelector('.cam')
   if (q?.on) { const d = h('div', 'dgs full', DGS); sc.append(d); dgLive(d); m.style.background = E.DG.zoneOf(q.f).c[0] }
@@ -609,7 +609,7 @@ const feedGrid = lead => { const g = h('div', 'grid' + (lead ? ' lead' : '')); f
 /** 폰의 펫 칸은 방이 화면 전체다: 큰 단추만 방의 앞마루에 남기고, 나머지(날짜, 소식)는 표지를 눌렀을 때 판으로 올라온다 */
 let cpt = 0, pillAt = ''
 /** PC의 펫 칸도 폰처럼 방과 큰 단추만 먼저 보인다. 소식은 한 줄로 접혀 있다가 누르면 올라온다 */
-const pcOK = () => !api.phone && S && !S.out && !S.egg && !nowPg() && S.tips.how > 8 && (S.open || S.days >= 2) && tab === 'pet' && !adding && !(sub.ped && E.peddling(S, Date.now()))
+const pcOK = () => !api.phone && S && !S.out && !S.egg && !nowPg() && S.tips.how > 3 && tab === 'pet' && !adding && !(sub.ped && E.peddling(S, Date.now()))
 const phOK = () => api.phone && !S.out && !S.egg && !nowPg() && S.tips.how > 8 && tab === 'pet' && !(sub.ped && E.peddling(S, Date.now()))
 const pill = (t, n) => { const q = t + '|' + n; if (q !== pillAt) { pillAt = q; api.cmd('pill', t, n) } }
 /** 굴 탐험은 따로 된 화면을 창 가득 띄운다 */
@@ -670,7 +670,7 @@ const V = {
     if (!few && api.phone && sub.pet !== 'now') { const b = h('div', 'backrow'); b.append(btn(BK('펫으로'), () => { sub.pet = 'now'; draw(1) }, 'back'), h('b', '', `${esc(S.name)} 소개`)); M.append(b, segs('pet', [['us', '내 펫'], ['home', '가족과 추억']], 'seg')) }
     if (api.phone || !S.wx) { const w = (S.wx || S.days > 1 && (!S.offer || S.hide)) && wxRow(); if (w && api.phone) m.append(w); else if (w) ask = w }
     const j = Object.entries(S.jobs), t = Object.entries(S.traits); if (DV.up) m.append(upRow())
-    if (S.tips.how < 4 && !api.phone && !S.hide) { const c = h('div', 'look', `<img src="${looks(S, 'happy')}" alt=""><b>화면 맨 아래에 ${esc(E.josa(S.name, '이', '가'))} 왔어요</b><p class="sub">거기서 만나요. 하나씩 알려 줄 거예요</p><i>▼</i>`); m.append(c, btn('혼자 해 볼래요', () => api.cmd('how', 9), 'thin')); return }
+    if (S.tips.how < 4 && !api.phone && !S.hide) { if ((S.opt.theme ?? 0) >> 1 !== 2 && !S.egg) { const sc = h('div', 'gfx rm hi'), c = h('div', 'ghi', `<b>화면 맨 아래에 ${esc(E.josa(S.name, '이', '가'))} 왔어요</b><small>거기서 만나요</small><i>▼</i>`); sc.style.backgroundImage = `url(${roomPic(S.room, Date.now(), 0, S.wx?.now ?? null)})`; const me = h('img', 'gme'); me.alt = S.name; me.src = looks(S, 'happy'); sc.append(me); c.append(btn('혼자 해 볼래요', () => api.cmd('how', 9), 'thin')); M.classList?.add('gf'); M.append(sc, c); return } const c = h('div', 'look', `<img src="${looks(S, 'happy')}" alt=""><b>화면 맨 아래에 ${esc(E.josa(S.name, '이', '가'))} 왔어요</b><p class="sub">거기서 만나요. 하나씩 알려 줄 거예요</p><i>▼</i>`); m.append(c, btn('혼자 해 볼래요', () => api.cmd('how', 9), 'thin')); return }
     if (S.tips.how < 4) m.append(row('', '위를 보세요!', `${E.josa(esc(S.name), '이', '가')} 하나씩 알려 줄 거예요`)); if (S.tips.how === 4) m.append(h('p', 'row lead', `${esc(S.name)}에게 줄 간식을 하나 눌러 주세요`), feedGrid(1))
     if (DV.roam === 0 && !DV.asked && !S.egg && S.tips.how > 8) { const g = h('div', 'two'); g.append(btn('같이 다닐래', () => api.cmd('roam', 1), 'main'), btn('괜찮아', () => api.cmd('roam', 0))); m.append(row('', '앱 밖에서도 같이 다닐까요?', '다른 앱을 보는 동안 화면 아래를 걸어 다녀요'), g) }
     if (S.tips.how > 8) { const t = Date.now(), f = E.festReady(S, t); { const d = h('div', 'today1', `<div><b>${E.dateOf(t)}</b><small class="mid">${E.offLine(t, S.opt).split(' · ').map(q => `<span>${esc(q)}</span>`).join('')}</small></div>`); d.append(btn('사진 찍기', openNow, 'cam')); if (api.phone) dayRow = d; else m.append(d) } if (f && !S.hide) nw.append(row(`<img src="${festPic(f)}" alt="">`, E.FEST[f].name, esc(E.FEST[f].hi), btn('열어 보기', () => api.cmd('fest'), 'main'))) }
