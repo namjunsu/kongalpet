@@ -424,7 +424,7 @@ function focusBox(m) { if (!api.phone) m.append(stand('desk', { label: '책상�
 const PLA = placeArt(bake, ART), SHA = shoreArt(bake, ART), CLA = callArt(bake, ART)
 const WI = { sun: finds.suntemp, cloud: tools.cloudlet, fog: finds.fogjar, rain: finds.umbrella, storm: finds.umbrella, snow: finds.flake }
 const wxRow = () => { const w = S.wx; if (w) return h('div', 'row wx', `<img src="${WI[w.now]}" alt=""><div>${CITY[w.city][0]} ${w.t}도 · ${NAME[w.now]}<small>낮 ${w.hi}도 · 밤 ${w.lo}도${w.wet.some(([i]) => i < 24 && i >= new Date().getHours()) ? ' · 비나 눈 소식 있어요' : ''}</small></div>`); if (S.opt.city) return null; const c = h('div', 'two'); c.append(btn('좋아요', () => { tab = 'set'; sub.set = 'live'; draw(1); document.querySelector('#city')?.scrollIntoView() }, 'main'), btn('안 볼래요', () => api.cmd('opt', 'city', -1))); const e = h('div', 'wxask', '<p>비 오는 날 우산 챙기라고 말해 줄까요?</p>'); e.append(c); return e }
-const LIVE = api.phone ? null : live(() => S, () => api.cmd('stroke'))
+const LIVE = api.phone ? null : live(() => S, () => api.cmd('stroke')); if (LIVE) window.liveDev = LIVE.dev // 시험에서 창밖 보기·우다다·돌기를 바로 시킨다
 function roomNow() { const e = h('div', 'room now'), w = S.wx; e.append(LIVE.box); if (w) e.append(h('div', 'chip', `<img src="${WI[w.now]}" alt="">${w.t}도 ${NAME[w.now]}<small>낮 ${w.hi} · 밤 ${w.lo}</small>`)); if (S.visit?.st === 'on') e.append(h('div', 'chip lo', '친구네 놀러 갔어요')); return e }
 const roomBox = (s, r = S.room) => h('div', 'room', `<img class="bg" src="${roomPic(r, Date.now(), 0, S.wx?.now ?? null)}" alt=""><img class="me" src="${looks(s, S.mood >= 75 ? 'happy' : 'open')}" alt="">`)
 const quit = () => { gameOff?.(); gameOff = game = null }
