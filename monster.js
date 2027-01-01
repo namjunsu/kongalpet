@@ -1,4 +1,5 @@
 // 스트레스 몬스터: 펫 대신 던지고 누르고 터뜨린다. 규칙과 그림. 펫을 거칠게 다루면 무서워하지만 다정하면 풀린다.
+import { DGM } from './dungeon.js'
 const M = (name, a, A, top, hi, bye) => ({ name, a, A, top, hi, bye })
 export const MON = {
   monday: M('월요일', '#7FA6D9', '#5478B0', ['..oo..........oo..', '..oSo........oSo..', '..oSSo......oSSo..'], '또 왔지롱. 매주 올 거야', '다음 주에 보자고...'),
@@ -9,7 +10,7 @@ export const MON = {
   nag: M('잔소리', '#F39AB0', '#C46482', ['...oo........oo...', '..orro......orro..', '...oo........oo...'], '다 너 잘되라고 하는 말이야', '앞으론... 응원만 할게...'),
 }
 /* 나쁜 무리: 집을 노리고 스스로 찾아온다. 펫이 혼자 막아선다(strip.js의 guard). 부르기 목록에는 없다 */
-export const RAID = { robber: M('도토리 도둑', '#8C8C9A', '#5E5E70', ['...oo........oo...', '..oaao......oaao..', '..oaaao....oaaao..'], '도토리, 내가 좀 가져간다!', '다, 다신 안 올게...'), imp: M('심술 도깨비', '#C56BD6', '#8E3FA3', ['........oo........', '.......oyyo.......', '......oyyYyo......'], '이 집 간식은 이제 내 거다!', '간식은... 네 거야...'), crow: M('욕심 까마귀', '#5A5A72', '#37374C', ['......o.o.o.......', '.....oaoaoao......', '.....oaaaaao......'], '반짝이는 건 다 내놔! 까악!', '까악... 잘못했어...') }; Object.assign(MON, RAID)
+export const RAID = { robber: M('도토리 도둑', '#8C8C9A', '#5E5E70', ['...oo........oo...', '..oaao......oaao..', '..oaaao....oaaao..'], '도토리, 내가 좀 가져간다!', '다, 다신 안 올게...'), imp: M('심술 도깨비', '#C56BD6', '#8E3FA3', ['........oo........', '.......oyyo.......', '......oyyYyo......'], '이 집 간식은 이제 내 거다!', '간식은... 네 거야...'), crow: M('욕심 까마귀', '#5A5A72', '#37374C', ['......o.o.o.......', '.....oaoaoao......', '.....oaaaaao......'], '반짝이는 건 다 내놔! 까악!', '까악... 잘못했어...') }; Object.assign(MON, RAID, DGM) /* 던전 몬스터도 같은 몸통으로 그린다. 부르기 목록에는 없다 */
 export const HP = 12, BPAY = 4, BMAX = 5, FEAR = 36, SLAM = 12
 const BODY = ['.....oooooooo.....', '...ooaaaaaaaaoo...', '..oaawwaaaaaaaao..', '.oaawaaaaaaaaaaao.', '.oaaaaaaaaaaaaaao.'], END = ['oaaaaaaaaaaaaaaaao', 'oAaaaaaaaaaaaaaAAo', '.oAAaaaaaaaaaAAAo.', '..oooooooooooooo..']
 const FACE = [['oaaoooaaaaaaoooaao', 'oaaaowaaaaaaowaaao', 'oaaaaaaooooaaaaaao'], ['oaaaooaaaaaaooaaao', 'oaaaowaaaaaaowaaao', 'oaaaaaaaooaaaaaaao'], ['oaaoaoaaaaaaoaoaao', 'oaaaoaaaaaaaaoaaao', 'oaaoaoaowwoaoaoaao']]
@@ -26,4 +27,4 @@ export const bops = s => Object.values(s.mons ?? {}).reduce((a, b) => a + b, 0)
 /** 펫을 세게 던졌다. 무서움이 쌓이면 몬스터를 데려와 대신 던지라고 한다 */
 export function slam(s) { const was = s.fear ?? 0; s.fear = Math.min(100, was + SLAM); s.mood = Math.max(10, s.mood - 10); return was < FEAR && s.fear >= FEAR ? [{ k: 'scared' }] : [] }
 export function soothe(s, n) { const was = s.fear ?? 0; if (!was) return []; s.fear = Math.max(0, was - n); return was >= FEAR && s.fear < FEAR ? [{ k: 'trust' }] : [] }
-export function cleanMon(b, s) { const n = (v, m) => Number.isFinite(v) && v > 0 ? Math.min(m, Math.floor(v)) : 0; b.fear = n(s.fear, 100); b.bopAt = n(s.bopAt, 8e15); b.monN = String(s.monN ?? '').slice(0, 8); b.mons = Object.fromEntries(Object.keys(MON).map(k => [k, n(s.mons?.[k], 99999)]).filter(q => q[1])); b.today.bop = n(s.today?.bop, 999) }
+export function cleanMon(b, s) { const n = (v, m) => Number.isFinite(v) && v > 0 ? Math.min(m, Math.floor(v)) : 0; b.fear = n(s.fear, 100); b.bopAt = n(s.bopAt, 8e15); b.monN = String(s.monN ?? '').slice(0, 8); b.mons = Object.fromEntries(Object.keys(MON).map(k => [k, n(s.mons?.[k], 99999)]).filter(q => q[1])); { const x = n(s.today?.bop, 999); if (x) b.today.bop = x; else delete b.today.bop /* 0이면 적지 않는다(읽는 쪽은 모두 ?? 0). 저장 크기를 아낀다 */ } }
